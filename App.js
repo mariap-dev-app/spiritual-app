@@ -154,7 +154,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.1-light' },
+        properties: { ...properties, app_version: '0.9.2-light' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -453,24 +453,25 @@ function BreathingBubble({ size = 220, restartKey }) {
 // Background (graphic chart 25 Nov 2026): purple-to-chocolate vertical gradient, with four
 // soft organic berry blobs that drift up and down and sway slightly (9 s per cycle).
 // Still when "Reduce motion" is on.
+// Positions and sizes of the visible bubbles (images cropped to the bubble, 30 Nov)
 const BG_BLOBS = [
-  { left: 8, top: 82, size: 45, img: 'pink', delay: 0 },
-  { left: 303, top: 71, size: 23, img: 'blue', delay: 2000 },
-  { left: 44, top: 308, size: 17, img: 'peach', delay: 4000 },
-  { left: 324, top: 306, size: 13, img: 'green', delay: 1000 },
-  { left: 316, top: 486, size: 33, img: 'lavender', delay: 3000 },
-  { left: 52, top: 528, size: 56, img: 'pink', delay: 5000 },
-  { left: 242, top: 606, size: 20, img: 'blue', delay: 6000 },
-  { left: 141, top: 661, size: 42, img: 'peach', delay: 7000 },
-  { left: 329, top: 731, size: 62, img: 'green', delay: 2500 },
-  { left: 40, top: 774, size: 29, img: 'lavender', delay: 3500 },
-  { left: 181, top: 789, size: 22, img: 'pink', delay: 1500 },
-  { left: 103, top: 477, size: 14, img: 'blue', delay: 4500 },
-  { left: -50, top: 400, size: 160, img: 'peach', delay: 6000 },
-  { left: 247, top: 37, size: 136, img: 'green', delay: 0 },
-  { left: 315, top: 435, size: 120, img: 'lavender', delay: 3000 },
-  { left: -31, top: 669, size: 152, img: 'pink', delay: 7500 },
-  { left: 173, top: 713, size: 184, img: 'blue', delay: 5000 },
+  { left: 12, top: 86, size: 37, img: 'pink', delay: 0 },
+  { left: 305, top: 73, size: 19, img: 'blue', delay: 2000 },
+  { left: 45, top: 309, size: 14, img: 'peach', delay: 4000 },
+  { left: 325, top: 307, size: 11, img: 'green', delay: 1000 },
+  { left: 319, top: 489, size: 27, img: 'lavender', delay: 3000 },
+  { left: 57, top: 533, size: 46, img: 'pink', delay: 5000 },
+  { left: 244, top: 608, size: 17, img: 'blue', delay: 6000 },
+  { left: 145, top: 665, size: 35, img: 'peach', delay: 7000 },
+  { left: 334, top: 736, size: 51, img: 'green', delay: 2500 },
+  { left: 43, top: 777, size: 24, img: 'lavender', delay: 3500 },
+  { left: 183, top: 791, size: 18, img: 'pink', delay: 1500 },
+  { left: 104, top: 478, size: 12, img: 'blue', delay: 4500 },
+  { left: -36, top: 414, size: 132, img: 'peach', delay: 6000 },
+  { left: 259, top: 49, size: 113, img: 'green', delay: 0 },
+  { left: 325, top: 445, size: 99, img: 'lavender', delay: 3000 },
+  { left: -18, top: 682, size: 126, img: 'pink', delay: 7500 },
+  { left: 189, top: 729, size: 152, img: 'blue', delay: 5000 },
 ];
 const BG_BUBBLE_OPACITY = 0.4;
 
@@ -1045,9 +1046,10 @@ function MoodTracker({ checkins }) {
 }
 
 // Loading screen (30 Nov): a fast flow of bubbles of every tint rising from the bottom to
-// the top while "Mousse" appears. Each bubble crosses the screen in 1.6 to 2.8 s.
+// the top while "Mousse" appears. Every bubble crosses the screen at the same speed (3.2 s).
 const RISING_IMAGES = ['blue', 'green', 'lavender', 'peach', 'pink', 'stateGreen', 'stateLavender', 'statePeach', 'statePink', 'tintGrey', 'tintOlive', 'tintTeal'];
 const RISING_COUNT = 18;
+const RISING_DURATION = 3200; // every bubble crosses the screen in 3.2 s
 
 function RisingBubble({ img, size, x, drift, duration, delay, height }) {
   const y = useRef(new Animated.Value(0)).current;
@@ -1082,8 +1084,8 @@ function SplashBubbles() {
         size,
         x: Math.round(Math.random() * Math.max(1, width - size)),
         drift: Math.round(Math.random() * 40 - 20),
-        duration: 1600 + Math.round(Math.random() * 1200),
-        delay: Math.round(Math.random() * 1600),
+        duration: RISING_DURATION, // same speed for small and big bubbles
+        delay: Math.round((i / RISING_COUNT) * RISING_DURATION), // evenly spread, so the flow is regular
       };
     })
   ).current;
