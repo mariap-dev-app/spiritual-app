@@ -154,7 +154,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.6-dark' },
+        properties: { ...properties, app_version: '0.9.7-dark' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -379,9 +379,64 @@ function OrganicShape({ width, height, shape, stops }) {
   );
 }
 
+// Soap bubble image whose reflection moves (30 Nov, dark): the image turns slowly back and
+// forth by 10 to 18°, so the light arc glides around the bubble as on a real soap bubble.
+function SoapImage({ source, size }) {
+  const still = useReduceMotion();
+  const r = useRef(new Animated.Value(0)).current;
+  const cfg = useRef({ dur: 5000 + Math.random() * 3000, delay: Math.random() * 3000, amp: 10 + Math.random() * 8 }).current;
+  useEffect(() => {
+    if (still) return undefined;
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(r, { toValue: 1, duration: cfg.dur, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
+        Animated.timing(r, { toValue: 0, duration: cfg.dur, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
+      ])
+    );
+    const timer = setTimeout(() => loop.start(), cfg.delay);
+    return () => {
+      clearTimeout(timer);
+      loop.stop();
+    };
+  }, [still, r, cfg]);
+  const rotate = r.interpolate({ inputRange: [0, 1], outputRange: [`-${cfg.amp}deg`, `${cfg.amp}deg`] });
+  return (
+    <Animated.Image
+      source={source}
+      resizeMode="contain"
+      style={{ position: 'absolute', top: 0, left: 0, width: size, height: size, transform: [{ rotate }] }}
+    />
+  );
+}
+
+// Gentle drift around a place (30 Nov, dark): state and emotion bubbles float a few pixels
+// in every direction, each at its own pace (2.5 to 4.5 s per move).
+function Drift({ range = 8, children }) {
+  const still = useReduceMotion();
+  const pos = useRef(new Animated.ValueXY({ x: 0, y: 0 })).current;
+  useEffect(() => {
+    if (still) return undefined;
+    let stopped = false;
+    let anim = null;
+    const step = () => {
+      if (stopped) return;
+      const target = { x: (Math.random() * 2 - 1) * range, y: (Math.random() * 2 - 1) * range };
+      anim = Animated.timing(pos, { toValue: target, duration: 2500 + Math.random() * 2000, easing: Easing.inOut(Easing.ease), useNativeDriver: true });
+      anim.start(({ finished }) => finished && step());
+    };
+    step();
+    return () => {
+      stopped = true;
+      if (anim) anim.stop();
+    };
+  }, [still, pos, range]);
+  return <Animated.View style={{ transform: [{ translateX: pos.x }, { translateY: pos.y }] }}>{children}</Animated.View>;
+}
+
 // Mood bubbles: organic shape and berry gradient of the emotion group, soft shadow, light label.
 function Bubble({ label, groupId, img, size = 130, fontSize = 16, onPress }) {
   return (
+    <Drift range={size <= 100 ? 6 : 8}>
     <Pressable
       onPress={onPress}
       style={({ pressed }) => [
@@ -390,13 +445,14 @@ function Bubble({ label, groupId, img, size = 130, fontSize = 16, onPress }) {
         pressed && { transform: [{ scale: 0.96 }] },
       ]}
     >
-      {/* Explicit size: on the iPhone an Image only filling its parent showed at its full image size */}
-      <Image source={img || GROUP_BUBBLE[groupId] || BUBBLE_IMG.blue} style={{ position: 'absolute', top: 0, left: 0, width: size, height: size }} resizeMode="contain" />
+      {/* Explicit size (an Image only filling its parent showed at its full size on the iPhone) */}
+      <SoapImage source={img || GROUP_BUBBLE[groupId] || BUBBLE_IMG.blue} size={size} />
       {/* Text kept inside the visible circle: side padding of 14 % (6 % on small bubbles) */}
       <View style={[styles.bubble, { paddingHorizontal: Math.round(size * (size <= 100 ? 0.06 : 0.14)) }]}>
         <Text numberOfLines={2} style={[styles.bubbleText, { fontSize, lineHeight: Math.round(fontSize * 1.3) }]}>{label}</Text>
       </View>
     </Pressable>
+    </Drift>
   );
 }
 
@@ -454,7 +510,7 @@ function BreathingBubble({ size = 220, restartKey, breathing = true }) {
       ]}
     >
       {/* Explicit size, so the bubble is exactly 220 px and centred */}
-      <Image source={BUBBLE_IMG.main} style={{ position: 'absolute', top: 0, left: 0, width: size, height: size }} resizeMode="contain" />
+      <SoapImage source={BUBBLE_IMG.main} size={size} />
     </Animated.View>
   );
 }
@@ -500,30 +556,28 @@ function useReduceMotion() {
 
 // fast: quicker drift on the loading screen (1.5 s each way instead of 4.5 s). Changing the
 // speed continues from where each blob is, so there is no jump.
-function Blob({ left, top, size, img, delay, still, fast }) {
-  const t = useRef(new Animated.Value(0)).current;
-  const started = useRef(false);
+// Background bubbles (30 Nov, dark): each one wanders slowly across the whole screen, gliding to
+// a random point (14 to 22 s per move), then to another; the reflection moves too.
+function Blob({ left, top, size, img, still }) {
+  const { width, height } = useWindowDimensions();
+  const pos = useRef(new Animated.ValueXY({ x: 0, y: 0 })).current;
   useEffect(() => {
     if (still) return undefined;
-    const half = fast ? 1500 : 3750; // 30 Nov: between the two earlier speeds (7.5 s per cycle)
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(t, { toValue: 1, duration: half, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
-        Animated.timing(t, { toValue: 0, duration: half, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
-      ])
-    );
-    const timer = setTimeout(() => {
-      started.current = true;
-      loop.start();
-    }, started.current ? 0 : delay % half);
-    return () => {
-      clearTimeout(timer);
-      loop.stop();
+    let stopped = false;
+    let anim = null;
+    const step = () => {
+      if (stopped) return;
+      const x = -size * 0.3 + Math.random() * (width - size * 0.4);
+      const y = -size * 0.3 + Math.random() * (height - size * 0.4);
+      anim = Animated.timing(pos, { toValue: { x: x - left, y: y - top }, duration: 14000 + Math.random() * 8000, easing: Easing.inOut(Easing.ease), useNativeDriver: true });
+      anim.start(({ finished }) => finished && step());
     };
-  }, [still, t, delay, fast]);
-  const translateY = t.interpolate({ inputRange: [0, 1], outputRange: [0, -40] }); // background blobs keep drifting
-  const translateX = t.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, 10, 0] });
-  const scale = t.interpolate({ inputRange: [0, 1], outputRange: [1, 1.06] });
+    step();
+    return () => {
+      stopped = true;
+      if (anim) anim.stop();
+    };
+  }, [still, pos, size, left, top, width, height]);
   return (
     <Animated.View
       style={{
@@ -533,26 +587,25 @@ function Blob({ left, top, size, img, delay, still, fast }) {
         width: size,
         height: size,
         opacity: BG_BUBBLE_OPACITY,
-        transform: [{ translateY }, { translateX }, { scale }],
+        transform: [{ translateX: pos.x }, { translateY: pos.y }],
       }}
     >
-      <Image source={BUBBLE_IMG[img]} style={{ width: size, height: size }} resizeMode="contain" />
+      <SoapImage source={BUBBLE_IMG[img]} size={size} />
     </Animated.View>
   );
 }
 
-function Background({ fast = false, blobsOpacity }) {
+function Background() {
   const still = useReduceMotion();
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
       {/* Near-black navy, diagonal (dark chart) */}
       <LinearGradient colors={G.background} locations={[0, 0.45, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
-      {/* Hidden on the loading screen, so only the rising bubbles move there (30 Nov) */}
-      <Animated.View style={[StyleSheet.absoluteFill, blobsOpacity ? { opacity: blobsOpacity } : null]}>
+      <View style={StyleSheet.absoluteFill}>
         {BG_BLOBS.map((b, i) => (
-          <Blob key={i} {...b} still={still} fast={fast} />
+          <Blob key={i} {...b} still={still} />
         ))}
-      </Animated.View>
+      </View>
     </View>
   );
 }
@@ -755,9 +808,17 @@ function SpecifyEmotion({ groupId, onPick }) {
     <>
       <Title>{TEXTS.specifyQuestion}</Title>
       <View style={[styles.bubbleGrid, { gap, marginTop: 32, marginBottom: 0 }]}>
-        {group.emotions.map((e, i) => (
-          <Bubble key={e} label={e} groupId={group.id} size={size} fontSize={12} onPress={() => onPick(e)} />
-        ))}
+        {/* Different sizes (30 Nov, dark): 82 % to 100 % of the cell, longer words in bigger bubbles,
+            so every label stays inside its bubble; each bubble is centred in its cell */}
+        {group.emotions.map((e) => {
+          const k = Math.min(1, Math.max(0, (e.length - 5) / 7));
+          const bubbleSize = Math.round(size * (0.82 + 0.18 * k));
+          return (
+            <View key={e} style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+              <Bubble label={e} groupId={group.id} size={bubbleSize} fontSize={12} onPress={() => onPick(e)} />
+            </View>
+          );
+        })}
       </View>
       {/* Skip as a pink text link, 24 px under the bubbles (as on S15) */}
       <View style={{ marginTop: 20 }}>
@@ -1081,60 +1142,6 @@ function MoodTracker({ checkins }) {
         })}
       </View>
     </>
-  );
-}
-
-// Loading screen (30 Nov): a fast flow of bubbles of every tint rising from the bottom to
-// the top while "Mousse" appears. Every bubble crosses the screen at the same speed (3.2 s).
-const RISING_IMAGES = ['blue', 'green', 'lavender', 'peach', 'pink', 'stateGreen', 'stateLavender', 'statePeach', 'statePink', 'tintGrey', 'tintOlive', 'tintTeal'];
-const RISING_COUNT = 18;
-const RISING_DURATION = 3200; // every bubble crosses the screen in 3.2 s
-
-function RisingBubble({ img, size, x, drift, duration, delay, height }) {
-  const y = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    const loop = Animated.loop(Animated.timing(y, { toValue: 1, duration, easing: Easing.linear, useNativeDriver: true }));
-    const timer = setTimeout(() => loop.start(), delay);
-    return () => {
-      clearTimeout(timer);
-      loop.stop();
-    };
-  }, [y, duration, delay]);
-  const translateY = y.interpolate({ inputRange: [0, 1], outputRange: [height + size, -size] });
-  const translateX = y.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, drift, 0] });
-  return (
-    <Animated.Image
-      source={BUBBLE_IMG[img]}
-      resizeMode="contain"
-      style={{ position: 'absolute', left: x, top: 0, width: size, height: size, opacity: 0.85, transform: [{ translateY }, { translateX }] }}
-    />
-  );
-}
-
-function SplashBubbles() {
-  const { width, height } = useWindowDimensions();
-  const still = useReduceMotion();
-  const bubbles = useRef(
-    Array.from({ length: RISING_COUNT }, (_, i) => {
-      const size = 24 + Math.round(Math.random() * 72);
-      return {
-        key: i,
-        img: RISING_IMAGES[i % RISING_IMAGES.length],
-        size,
-        x: Math.round(Math.random() * Math.max(1, width - size)),
-        drift: Math.round(Math.random() * 40 - 20),
-        duration: RISING_DURATION, // same speed for small and big bubbles
-        delay: Math.round((i / RISING_COUNT) * RISING_DURATION), // evenly spread, so the flow is regular
-      };
-    })
-  ).current;
-  if (still) return null;
-  return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      {bubbles.map((b) => (
-        <RisingBubble key={b.key} {...b} height={height} />
-      ))}
-    </View>
   );
 }
 
@@ -2065,7 +2072,7 @@ export default function App() {
     <View style={styles.root}>
       <StatusBar style="light" />
       {/* One background for every screen, so it never restarts when the screen changes */}
-      <Background blobsOpacity={contentFade} />
+      <Background />
       {loaded && splashTimeUp ? (
         <Animated.View style={{ flex: 1, opacity: contentFade, transform: [{ translateY: contentRise }] }}>
           <ScreenFade
@@ -2086,7 +2093,6 @@ export default function App() {
           pointerEvents="none"
           style={[StyleSheet.absoluteFill, styles.splash, { opacity: contentFade.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }) }]}
         >
-          <SplashBubbles />
           <Animated.Text style={[styles.splashTitle, { opacity: splashFade }]}>
             {APP_NAME}
           </Animated.Text>
