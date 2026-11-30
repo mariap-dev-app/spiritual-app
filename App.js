@@ -20,7 +20,7 @@ import {
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
-import Svg, { Defs, Path, RadialGradient, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, Ellipse, LinearGradient as SvgLinearGradient, Path, RadialGradient, Stop } from 'react-native-svg';
 import * as Notifications from 'expo-notifications';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
@@ -154,7 +154,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.7-dark' },
+        properties: { ...properties, app_version: '0.9.8-dark' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -379,33 +379,84 @@ function OrganicShape({ width, height, shape, stops }) {
   );
 }
 
-// Soap bubble image whose reflection moves (30 Nov, dark): the image turns slowly back and
-// forth by 10 to 18°, so the light arc glides around the bubble as on a real soap bubble.
-function SoapImage({ source, size }) {
+// Soap bubble drawn in code (30 Nov, dark): no white arc. A soft highlight spot (top left)
+// that stays still like a reflected window, a thin iridescent rim whose colours slowly swirl
+// around the edge, and a faint inner glow at the bottom where light passes through.
+const BUBBLE_TINT = {
+  main: '#9FCBEB', blue: '#9FCBEB',
+  strongPositive: '#9FE3B8', lowPositive: '#C3B5F5', lowNegative: '#F5C99A', strongNegative: '#F2A3B8',
+  green: '#9FE3B8', lavender: '#C3B5F5', peach: '#F5C99A', pink: '#F2A3B8',
+};
+
+function SoapBubble({ size, tint = '#9FCBEB' }) {
   const still = useReduceMotion();
-  const r = useRef(new Animated.Value(0)).current;
-  const cfg = useRef({ dur: 5000 + Math.random() * 3000, delay: Math.random() * 3000, amp: 10 + Math.random() * 8 }).current;
+  const ids = useRef(null);
+  if (!ids.current) {
+    shapeIds += 1;
+    ids.current = { body: `sb${shapeIds}`, glow: `sg${shapeIds}`, spot: `ss${shapeIds}`, rim: `sr${shapeIds}` };
+  }
+  const id = ids.current;
+  const spin = useRef(new Animated.Value(0)).current;
+  const cfg = useRef({ dur: 14000 + Math.random() * 8000, dir: Math.random() < 0.5 ? 1 : -1 }).current;
   useEffect(() => {
     if (still) return undefined;
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(r, { toValue: 1, duration: cfg.dur, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
-        Animated.timing(r, { toValue: 0, duration: cfg.dur, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
-      ])
-    );
-    const timer = setTimeout(() => loop.start(), cfg.delay);
-    return () => {
-      clearTimeout(timer);
-      loop.stop();
-    };
-  }, [still, r, cfg]);
-  const rotate = r.interpolate({ inputRange: [0, 1], outputRange: [`-${cfg.amp}deg`, `${cfg.amp}deg`] });
+    const loop = Animated.loop(Animated.timing(spin, { toValue: 1, duration: cfg.dur, easing: Easing.linear, useNativeDriver: true }));
+    loop.start();
+    return () => loop.stop();
+  }, [still, spin, cfg]);
+  const rotate = spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', `${cfg.dir * 360}deg`] });
+  const r = size / 2;
+  const sw = Math.max(1.2, size * 0.022); // rim width
   return (
-    <Animated.Image
-      source={source}
-      resizeMode="contain"
-      style={{ position: 'absolute', top: 0, left: 0, width: size, height: size, transform: [{ rotate }] }}
-    />
+    <View style={{ position: 'absolute', top: 0, left: 0, width: size, height: size }}>
+      {/* Body and inner glow */}
+      <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
+        <Defs>
+          <RadialGradient id={id.body} cx="50%" cy="45%" r="50%">
+            <Stop offset="0" stopColor={tint} stopOpacity={0.04} />
+            <Stop offset="0.75" stopColor={tint} stopOpacity={0.1} />
+            <Stop offset="1" stopColor={tint} stopOpacity={0.3} />
+          </RadialGradient>
+          <RadialGradient id={id.glow} cx="50%" cy="88%" r="45%">
+            <Stop offset="0" stopColor="#FFFFFF" stopOpacity={0.14} />
+            <Stop offset="1" stopColor="#FFFFFF" stopOpacity={0} />
+          </RadialGradient>
+        </Defs>
+        <Circle cx={r} cy={r} r={r - sw / 2} fill={`url(#${id.body})`} />
+        <Circle cx={r} cy={r} r={r - sw / 2} fill={`url(#${id.glow})`} />
+      </Svg>
+      {/* Iridescent rim, slowly swirling */}
+      <Animated.View style={[StyleSheet.absoluteFill, { transform: [{ rotate }] }]}>
+        <Svg width={size} height={size}>
+          <Defs>
+            <SvgLinearGradient id={id.rim} x1="0" y1="0" x2="1" y2="1">
+              <Stop offset="0" stopColor="#F7B6D2" stopOpacity={0.75} />
+              <Stop offset="0.35" stopColor="#B8F0D0" stopOpacity={0.55} />
+              <Stop offset="0.65" stopColor="#A8D8FF" stopOpacity={0.75} />
+              <Stop offset="1" stopColor="#CDB8FF" stopOpacity={0.55} />
+            </SvgLinearGradient>
+          </Defs>
+          <Circle cx={r} cy={r} r={r - sw / 2} fill="none" stroke={`url(#${id.rim})`} strokeWidth={sw} />
+        </Svg>
+      </Animated.View>
+      {/* Soft highlight spot, top left */}
+      <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
+        <Defs>
+          <RadialGradient id={id.spot} cx="50%" cy="50%" r="50%">
+            <Stop offset="0" stopColor="#FFFFFF" stopOpacity={0.75} />
+            <Stop offset="1" stopColor="#FFFFFF" stopOpacity={0} />
+          </RadialGradient>
+        </Defs>
+        <Ellipse
+          cx={size * 0.33}
+          cy={size * 0.28}
+          rx={size * 0.12}
+          ry={size * 0.07}
+          fill={`url(#${id.spot})`}
+          transform={`rotate(-35 ${size * 0.33} ${size * 0.28})`}
+        />
+      </Svg>
+    </View>
   );
 }
 
@@ -446,7 +497,7 @@ function Bubble({ label, groupId, img, size = 130, fontSize = 16, onPress }) {
       ]}
     >
       {/* Explicit size (an Image only filling its parent showed at its full size on the iPhone) */}
-      <SoapImage source={img || GROUP_BUBBLE[groupId] || BUBBLE_IMG.blue} size={size} />
+      <SoapBubble size={size} tint={BUBBLE_TINT[groupId] || BUBBLE_TINT.blue} />
       {/* Text kept inside the visible circle: side padding of 14 % (6 % on small bubbles) */}
       <View style={[styles.bubble, { paddingHorizontal: Math.round(size * (size <= 100 ? 0.06 : 0.14)) }]}>
         <Text numberOfLines={2} style={[styles.bubbleText, { fontSize, lineHeight: Math.round(fontSize * 1.3) }]}>{label}</Text>
@@ -510,7 +561,7 @@ function BreathingBubble({ size = 220, restartKey, breathing = true }) {
       ]}
     >
       {/* Explicit size, so the bubble is exactly 220 px and centred */}
-      <SoapImage source={BUBBLE_IMG.main} size={size} />
+      <SoapBubble size={size} tint={BUBBLE_TINT.main} />
     </Animated.View>
   );
 }
@@ -519,26 +570,19 @@ function BreathingBubble({ size = 220, restartKey, breathing = true }) {
 // soft organic berry blobs that drift up and down and sway slightly (9 s per cycle).
 // Still when "Reduce motion" is on.
 // Positions and sizes of the visible bubbles (images cropped to the bubble, 30 Nov)
+// 30 Nov (dark): fewer background bubbles (8 instead of 17), clearly smaller (14 to 40 px) or
+// larger (150 to 210 px) than the mood bubbles, so the background is calmer.
 const BG_BLOBS = [
-  { left: 12, top: 86, size: 37, img: 'pink', delay: 0 },
-  { left: 305, top: 73, size: 19, img: 'blue', delay: 2000 },
-  { left: 45, top: 309, size: 14, img: 'peach', delay: 4000 },
-  { left: 325, top: 307, size: 11, img: 'green', delay: 1000 },
-  { left: 319, top: 489, size: 27, img: 'lavender', delay: 3000 },
-  { left: 57, top: 533, size: 46, img: 'pink', delay: 5000 },
-  { left: 244, top: 608, size: 17, img: 'blue', delay: 6000 },
-  { left: 145, top: 665, size: 35, img: 'peach', delay: 7000 },
-  { left: 334, top: 736, size: 51, img: 'green', delay: 2500 },
-  { left: 43, top: 777, size: 24, img: 'lavender', delay: 3500 },
-  { left: 183, top: 791, size: 18, img: 'pink', delay: 1500 },
-  { left: 104, top: 478, size: 12, img: 'blue', delay: 4500 },
-  { left: -36, top: 414, size: 132, img: 'peach', delay: 6000 },
-  { left: 259, top: 49, size: 113, img: 'green', delay: 0 },
-  { left: 325, top: 445, size: 99, img: 'lavender', delay: 3000 },
-  { left: -18, top: 682, size: 126, img: 'pink', delay: 7500 },
-  { left: 189, top: 729, size: 152, img: 'blue', delay: 5000 },
+  { left: 20, top: 120, size: 22, img: 'pink' },
+  { left: 300, top: 90, size: 14, img: 'blue' },
+  { left: 250, top: 300, size: 36, img: 'lavender' },
+  { left: 40, top: 560, size: 18, img: 'peach' },
+  { left: 320, top: 640, size: 28, img: 'green' },
+  { left: -60, top: 380, size: 170, img: 'blue' },
+  { left: 230, top: 20, size: 150, img: 'lavender' },
+  { left: 180, top: 690, size: 210, img: 'pink' },
 ];
-const BG_BUBBLE_OPACITY = 0.4;
+const BG_BUBBLE_OPACITY = 0.6; // drawn bubbles are already light, so a little more than 40 %
 
 function useReduceMotion() {
   const [reduce, setReduce] = useState(false);
@@ -590,7 +634,7 @@ function Blob({ left, top, size, img, still }) {
         transform: [{ translateX: pos.x }, { translateY: pos.y }],
       }}
     >
-      <SoapImage source={BUBBLE_IMG[img]} size={size} />
+      <SoapBubble size={size} tint={BUBBLE_TINT[img] || BUBBLE_TINT.blue} />
     </Animated.View>
   );
 }
