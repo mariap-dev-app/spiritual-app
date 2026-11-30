@@ -154,7 +154,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.3-light' },
+        properties: { ...properties, app_version: '0.9.4-light' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -406,8 +406,8 @@ const MOTION = {
   fadeIn: 1400, // text or screen arriving
   overlap: 600, // the arriving text starts while the leaving one is halfway out
   appear: 1600, // mood bubbles appearing after one breath in
-  breathIn: 4000,
-  breathOut: 6000,
+  breathIn: 3000, // 30 Nov: a bit faster (was 4 s)
+  breathOut: 4500, // was 6 s
   rise: 0, // no movement: content only fades (27 Nov: "use only fading in")
 };
 
@@ -422,7 +422,8 @@ function BreathingBubble({ size = 220, restartKey }) {
     const run = () =>
       Animated.loop(
         Animated.sequence([
-          Animated.timing(scale, { toValue: 1.1, duration: MOTION.breathIn, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
+          Animated.timing(scale, { toValue: 1.25, duration: MOTION.breathIn, // 30 Nov: grows by 25 % (was 10 %)
+            easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
           Animated.timing(scale, { toValue: 1, duration: MOTION.breathOut, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
         ])
       );
@@ -534,15 +535,18 @@ function Blob({ left, top, size, img, delay, still, fast }) {
   );
 }
 
-function Background({ fast = false }) {
+function Background({ fast = false, blobsOpacity }) {
   const still = useReduceMotion();
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
       {/* White → very light blue, top to bottom (light chart v2) */}
       <LinearGradient colors={G.background} locations={[0, 0.45, 1]} start={{ x: 0, y: 0 }} end={{ x: 0.3, y: 1 }} style={StyleSheet.absoluteFill} />
-      {BG_BLOBS.map((b, i) => (
-        <Blob key={i} {...b} still={still} fast={fast} />
-      ))}
+      {/* Hidden on the loading screen, so only the rising bubbles move there (30 Nov) */}
+      <Animated.View style={[StyleSheet.absoluteFill, blobsOpacity ? { opacity: blobsOpacity } : null]}>
+        {BG_BLOBS.map((b, i) => (
+          <Blob key={i} {...b} still={still} fast={fast} />
+        ))}
+      </Animated.View>
     </View>
   );
 }
@@ -645,6 +649,31 @@ function StageTopLink({ phase, onMenu, onHome }) {
 function CheckinStage({ phase, question, onTapBubble, onPick }) {
   const fade = useRef(new Animated.Value(0)).current;
   const still = useReduceMotion();
+  const { width } = useWindowDimensions();
+  // Home (30 Nov): the main bubble drifts slowly to random places on the screen until it is
+  // tapped; then it glides back to its place (0.9 s) for the check-in.
+  const pos = useRef(new Animated.ValueXY({ x: 0, y: 0 })).current;
+  useEffect(() => {
+    if (phase !== 'home' || still) {
+      const back = Animated.timing(pos, { toValue: { x: 0, y: 0 }, duration: still ? 0 : 900, easing: Easing.inOut(Easing.ease), useNativeDriver: true });
+      back.start();
+      return () => back.stop();
+    }
+    let stopped = false;
+    let anim = null;
+    const maxX = Math.max(0, (width - 220) / 2 - 8);
+    const step = () => {
+      if (stopped) return;
+      const target = { x: (Math.random() * 2 - 1) * maxX, y: -40 + Math.random() * 300 };
+      anim = Animated.timing(pos, { toValue: target, duration: 3500 + Math.random() * 2000, easing: Easing.inOut(Easing.ease), useNativeDriver: true });
+      anim.start(({ finished }) => finished && step());
+    };
+    step();
+    return () => {
+      stopped = true;
+      if (anim) anim.stop();
+    };
+  }, [phase, still, width, pos]);
   useEffect(() => {
     if (phase !== 'checkin') {
       fade.setValue(0);
@@ -669,9 +698,11 @@ function CheckinStage({ phase, question, onTapBubble, onPick }) {
           <Title>{question}</Title>
         </CrossFade>
       </View>
-      <Pressable disabled={phase !== 'home'} onPress={onTapBubble}>
-        <BreathingBubble restartKey={phase} />
-      </Pressable>
+      <Animated.View style={{ zIndex: 1, transform: [{ translateX: pos.x }, { translateY: pos.y }] }}>
+        <Pressable disabled={phase !== 'home'} onPress={onTapBubble}>
+          <BreathingBubble restartKey={phase} />
+        </Pressable>
+      </Animated.View>
       <Animated.View
         pointerEvents={phase === 'checkin' ? 'auto' : 'none'}
         style={[styles.bubbleGrid, styles.bubbleGrid2, { opacity: fade, transform: [{ translateY: rise }] }]}
@@ -2028,7 +2059,7 @@ export default function App() {
     <View style={styles.root}>
       <StatusBar style="dark" />
       {/* One background for every screen, so it never restarts when the screen changes */}
-      <Background />
+      <Background blobsOpacity={contentFade} />
       {loaded && splashTimeUp ? (
         <Animated.View style={{ flex: 1, opacity: contentFade, transform: [{ translateY: contentRise }] }}>
           <ScreenFade
