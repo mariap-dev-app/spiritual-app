@@ -154,7 +154,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.9-dark' },
+        properties: { ...properties, app_version: '0.9.10-dark' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -582,7 +582,7 @@ const BG_BLOBS = [
   { left: 230, top: 20, size: 150, img: 'lavender' },
   { left: 180, top: 690, size: 210, img: 'pink' },
 ];
-const BG_BUBBLE_OPACITY = 0.6; // drawn bubbles are already light, so a little more than 40 %
+const BG_BUBBLE_OPACITY = 0.35; // same drawing as the tappable bubbles, at 35 % (30 Nov)
 
 function useReduceMotion() {
   const [reduce, setReduce] = useState(false);
