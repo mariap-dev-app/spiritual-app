@@ -154,7 +154,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.2-light' },
+        properties: { ...properties, app_version: '0.9.3-light' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -390,7 +390,8 @@ function Bubble({ label, groupId, img, size = 130, fontSize = 16, onPress }) {
         pressed && { transform: [{ scale: 0.96 }] },
       ]}
     >
-      <Image source={img || GROUP_BUBBLE[groupId] || BUBBLE_IMG.blue} style={StyleSheet.absoluteFill} resizeMode="contain" />
+      {/* Explicit size: on the iPhone an Image only filling its parent showed at its full image size */}
+      <Image source={img || GROUP_BUBBLE[groupId] || BUBBLE_IMG.blue} style={{ position: 'absolute', top: 0, left: 0, width: size, height: size }} resizeMode="contain" />
       {/* Text kept inside the visible circle: side padding of 14 % (6 % on small bubbles) */}
       <View style={[styles.bubble, { paddingHorizontal: Math.round(size * (size <= 100 ? 0.06 : 0.14)) }]}>
         <Text numberOfLines={2} style={[styles.bubbleText, { fontSize, lineHeight: Math.round(fontSize * 1.3) }]}>{label}</Text>
@@ -445,7 +446,8 @@ function BreathingBubble({ size = 220, restartKey }) {
         { transform: [{ scale }] },
       ]}
     >
-      <Image source={BUBBLE_IMG.main} style={StyleSheet.absoluteFill} resizeMode="contain" />
+      {/* Explicit size, so the bubble is exactly 220 px and centred */}
+      <Image source={BUBBLE_IMG.main} style={{ position: 'absolute', top: 0, left: 0, width: size, height: size }} resizeMode="contain" />
     </Animated.View>
   );
 }
