@@ -154,7 +154,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.10-dark' },
+        properties: { ...properties, app_version: '0.9.11-dark' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -388,7 +388,7 @@ const BUBBLE_TINT = {
   green: '#9FE3B8', lavender: '#C3B5F5', peach: '#F5C99A', pink: '#F2A3B8',
 };
 
-function SoapBubble({ size, tint = '#9FCBEB' }) {
+function SoapBubble({ size, tint = '#9FCBEB', showSpot = true }) {
   const still = useReduceMotion();
   const ids = useRef(null);
   if (!ids.current) {
@@ -439,24 +439,36 @@ function SoapBubble({ size, tint = '#9FCBEB' }) {
           <Circle cx={r} cy={r} r={r - sw / 2} fill="none" stroke={`url(#${id.rim})`} strokeWidth={sw} />
         </Svg>
       </Animated.View>
-      {/* Soft highlight spot, top left */}
-      <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
-        <Defs>
-          <RadialGradient id={id.spot} cx="50%" cy="50%" r="50%">
-            <Stop offset="0" stopColor="#FFFFFF" stopOpacity={0.75} />
-            <Stop offset="1" stopColor="#FFFFFF" stopOpacity={0} />
-          </RadialGradient>
-        </Defs>
-        <Ellipse
-          cx={size * 0.33}
-          cy={size * 0.28}
-          rx={size * 0.12}
-          ry={size * 0.07}
-          fill={`url(#${id.spot})`}
-          transform={`rotate(-35 ${size * 0.33} ${size * 0.28})`}
-        />
-      </Svg>
+      {showSpot ? <BubbleSpot size={size} /> : null}
     </View>
+  );
+}
+
+// Soft highlight spot, top left. Drawn on its own so that, on labelled bubbles, it can sit
+// over the text: the shine is on the surface and the label looks inside the bubble.
+function BubbleSpot({ size }) {
+  const id = useRef(null);
+  if (!id.current) {
+    shapeIds += 1;
+    id.current = `sp${shapeIds}`;
+  }
+  return (
+    <Svg width={size} height={size} style={{ position: 'absolute', top: 0, left: 0 }} pointerEvents="none">
+      <Defs>
+        <RadialGradient id={id.current} cx="50%" cy="50%" r="50%">
+          <Stop offset="0" stopColor="#FFFFFF" stopOpacity={0.75} />
+          <Stop offset="1" stopColor="#FFFFFF" stopOpacity={0} />
+        </RadialGradient>
+      </Defs>
+      <Ellipse
+        cx={size * 0.33}
+        cy={size * 0.28}
+        rx={size * 0.12}
+        ry={size * 0.07}
+        fill={`url(#${id.current})`}
+        transform={`rotate(-35 ${size * 0.33} ${size * 0.28})`}
+      />
+    </Svg>
   );
 }
 
@@ -497,11 +509,22 @@ function Bubble({ label, groupId, img, size = 130, fontSize = 16, onPress }) {
       ]}
     >
       {/* Explicit size (an Image only filling its parent showed at its full size on the iPhone) */}
-      <SoapBubble size={size} tint={BUBBLE_TINT[groupId] || BUBBLE_TINT.blue} />
+      <SoapBubble size={size} tint={BUBBLE_TINT[groupId] || BUBBLE_TINT.blue} showSpot={false} />
       {/* Text kept inside the visible circle: side padding of 14 % (6 % on small bubbles) */}
       <View style={[styles.bubble, { paddingHorizontal: Math.round(size * (size <= 100 ? 0.06 : 0.14)) }]}>
-        <Text numberOfLines={2} style={[styles.bubbleText, { fontSize, lineHeight: Math.round(fontSize * 1.3) }]}>{label}</Text>
+        {/* Text inside the bubble (30 Nov): 88 %, Medium, soft glow in the bubble's colour */}
+        <Text
+          numberOfLines={2}
+          style={[
+            styles.bubbleText,
+            { fontSize, lineHeight: Math.round(fontSize * 1.3), opacity: 0.88, fontWeight: '500', textShadowColor: BUBBLE_TINT[groupId] || BUBBLE_TINT.blue, textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 6 },
+          ]}
+        >
+          {label}
+        </Text>
       </View>
+      {/* The highlight is drawn over the text */}
+      <BubbleSpot size={size} />
     </Pressable>
     </Drift>
   );
