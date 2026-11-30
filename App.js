@@ -154,7 +154,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.6-light' },
+        properties: { ...properties, app_version: '0.9.6-dark' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -237,7 +237,7 @@ function formatCountdown(seconds) {
 
 // ---------- Small UI pieces ----------
 
-// Buttons (light chart v2, 30 Nov): primary = cream pill, secondary = light blue outlined
+// Buttons (dark chart, 30 Nov): primary = light blue gradient pill, secondary = light blue outlined
 // pill, link = accent text.
 function Button({ label, onPress, kind = 'primary', disabled }) {
   if (kind === 'primary') {
@@ -247,10 +247,10 @@ function Button({ label, onPress, kind = 'primary', disabled }) {
         disabled={disabled}
         style={({ pressed }) => [styles.buttonWrap, (pressed || disabled) && { opacity: 0.7 }]}
       >
-        {/* Light chart v2: cream pill with a thin beige outline */}
-        <View style={styles.button}>
+        {/* Dark chart: light blue gradient pill at 60 % with a light outline */}
+        <LinearGradient colors={G.cta} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={styles.button}>
           <Text style={styles.buttonText}>{label}</Text>
-        </View>
+        </LinearGradient>
       </Pressable>
     );
   }
@@ -545,8 +545,8 @@ function Background({ fast = false, blobsOpacity }) {
   const still = useReduceMotion();
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      {/* White → very light blue, top to bottom (light chart v2) */}
-      <LinearGradient colors={G.background} locations={[0, 0.45, 1]} start={{ x: 0, y: 0 }} end={{ x: 0.3, y: 1 }} style={StyleSheet.absoluteFill} />
+      {/* Near-black navy, diagonal (dark chart) */}
+      <LinearGradient colors={G.background} locations={[0, 0.45, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
       {/* Hidden on the loading screen, so only the rising bubbles move there (30 Nov) */}
       <Animated.View style={[StyleSheet.absoluteFill, blobsOpacity ? { opacity: blobsOpacity } : null]}>
         {BG_BLOBS.map((b, i) => (
@@ -756,7 +756,7 @@ function SpecifyEmotion({ groupId, onPick }) {
       <Title>{TEXTS.specifyQuestion}</Title>
       <View style={[styles.bubbleGrid, { gap, marginTop: 32, marginBottom: 0 }]}>
         {group.emotions.map((e, i) => (
-          <Bubble key={e} label={e} groupId={group.id} img={EMOTION_BUBBLES[i % EMOTION_BUBBLES.length]} size={size} fontSize={12} onPress={() => onPick(e)} />
+          <Bubble key={e} label={e} groupId={group.id} size={size} fontSize={12} onPress={() => onPick(e)} />
         ))}
       </View>
       {/* Skip as a pink text link, 24 px under the bubbles (as on S15) */}
@@ -2063,7 +2063,7 @@ export default function App() {
   const contentRise = contentFade.interpolate({ inputRange: [0, 1], outputRange: [MOTION.rise, 0] });
   return (
     <View style={styles.root}>
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
       {/* One background for every screen, so it never restarts when the screen changes */}
       <Background blobsOpacity={contentFade} />
       {loaded && splashTimeUp ? (
@@ -2096,39 +2096,40 @@ export default function App() {
   );
 }
 
-// ---------- Styles: light bubble chart v2 (30 November 2026, branch light-bubbles) ----------
+// ---------- Styles: dark bubble chart (30 November 2026, branch dark-bubbles) ----------
 
 const C = {
-  // Light graphic chart v2 (30 Nov, branch light-bubbles, artifact "Mousse app flow (light bubble chart v2)")
-  text: '#1E3A5F', // navy: titles and body
-  accent: '#2E6A93', // links, small text, tag text
-  line: 'rgba(159,203,235,0.6)', // outlines (secondary buttons, pills, picker)
+  // Dark graphic chart (30 Nov, branch dark-bubbles, artifact "Mousse app flow (bubble chart)")
+  text: '#EAF6FD', // titles and body
+  accent: '#9FCBEB', // links, small text, tag text
+  line: 'rgba(159,203,235,0.6)', // outlines (secondary buttons, pills)
   divider: '#3E5A7A', // menu and settings dividers
-  onCta: '#0A1A2E', // text on the cream buttons
-  cta: 'rgba(255,246,236,0.6)', // cream button #FFF6EC at 60 %
-  ctaBorder: 'rgba(217,204,188,0.35)', // #D9CCBC at 35 %
-  surface: 'rgba(201,235,255,0.12)', // cards (#C9EBFF at 12 %)
+  onCta: '#0A1A2E', // text on the light blue buttons and the back pill
+  cta: 'rgba(180,219,245,0.6)', // back pill (middle of the button gradient, 60 %)
+  ctaBorder: 'rgba(201,235,255,0.5)',
+  surface: 'rgba(201,235,255,0.12)', // cards
   surfaceBorder: 'rgba(201,235,255,0.25)',
   surfaceStrong: 'rgba(201,235,255,0.14)', // tag
   stepFill: 'rgba(201,235,255,0.12)', // stepper buttons
   stepBorder: 'rgba(201,235,255,0.3)',
   surfaceSoft: 'rgba(201,235,255,0.10)', // empty calendar days
   band: 'rgba(201,235,255,0.25)', // picker band
-  selected: 'rgba(201,235,255,0.5)', // selected option pill
+  selected: 'rgba(201,235,255,0.25)', // selected option pill
   picker: 'rgba(36,64,106,0.55)', // picker panel #24406A at 55 %
   pickerBorder: '#3E5A7A',
   secondaryFill: 'rgba(201,235,255,0.06)',
-  warning: '#B5473A',
-  consistent: '#6FA8DC', // mood tracker: at least 3 check-ins (dark)
-  onConsistent: '#FFFFFF',
-  inconsistent: '#C9EBFF', // mood tracker: 1 or 2 check-ins (light)
-  onInconsistent: '#1E3A5F',
+  warning: '#F4B6A6',
+  consistent: '#2E6A93', // mood tracker: at least 3 check-ins (dark blue)
+  onConsistent: '#EAF6FD',
+  inconsistent: '#C9EBFF', // mood tracker: 1 or 2 check-ins (light blue)
+  onInconsistent: '#0A1A2E',
   toggle: '#9FCBEB', // switch on
 };
 
 // Gradients
 const G = {
-  background: ['#FFFFFF', '#F5FBFE', '#E0F1FA'], // white → very light blue
+  background: ['#05070B', '#0A0D14', '#070A10'], // near-black navy, diagonal
+  cta: ['rgba(201,235,255,0.6)', 'rgba(159,203,235,0.6)'], // #C9EBFF → #9FCBEB at 60 %
 };
 
 // Fonts: titles use a serif (the chart uses Newsreader; Georgia is built into iOS and is
@@ -2144,7 +2145,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20, minHeight: 36,
   },
   backText: { fontSize: 16, lineHeight: 22, fontWeight: '600', color: C.onCta },
-  // Light chart v2: "‹ Home" and "Menu" in a cream pill, like the primary button
+  // Dark chart: "‹ Home" and "Menu" in a light blue pill, like the primary button
   backPill: {
     alignSelf: 'flex-start', paddingHorizontal: 14, paddingVertical: 5, borderRadius: 999,
     backgroundColor: C.cta, borderWidth: 1, borderColor: C.ctaBorder,
@@ -2173,7 +2174,7 @@ const styles = StyleSheet.create({
   buttonWrap: { marginVertical: 6, borderRadius: 999 },
   button: {
     height: 56, borderRadius: 999, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20,
-    backgroundColor: C.cta, borderWidth: 1, borderColor: C.ctaBorder,
+    borderWidth: 1, borderColor: C.ctaBorder, overflow: 'hidden', // the gradient gives the fill
   },
   buttonText: { color: C.onCta, fontSize: 16, fontWeight: '600' },
   buttonSecondary: {

@@ -4,13 +4,13 @@
     "slug": "spiritual-app",
     "version": "0.9.6",
     "orientation": "portrait",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
     "ios": {
       "supportsTablet": false
     },
     "plugins": [
       "expo-notifications"
     ],
-    "backgroundColor": "#F5FBFE"
+    "backgroundColor": "#070A10"
   }
 }
