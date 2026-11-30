@@ -154,7 +154,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.8-dark' },
+        properties: { ...properties, app_version: '0.9.9-dark' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -406,7 +406,7 @@ function SoapBubble({ size, tint = '#9FCBEB' }) {
   }, [still, spin, cfg]);
   const rotate = spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', `${cfg.dir * 360}deg`] });
   const r = size / 2;
-  const sw = Math.max(1.2, size * 0.022); // rim width
+  const sw = 0.7; // rim width: 0.7 px on every bubble (30 Nov)
   return (
     <View style={{ position: 'absolute', top: 0, left: 0, width: size, height: size }}>
       {/* Body and inner glow */}
