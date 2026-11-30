@@ -154,7 +154,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.4-light' },
+        properties: { ...properties, app_version: '0.9.5-light' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -499,7 +499,7 @@ function Blob({ left, top, size, img, delay, still, fast }) {
   const started = useRef(false);
   useEffect(() => {
     if (still) return undefined;
-    const half = fast ? 1500 : 4500;
+    const half = fast ? 1500 : 3000; // 30 Nov: a bit faster (was 4.5 s each way)
     const loop = Animated.loop(
       Animated.sequence([
         Animated.timing(t, { toValue: 1, duration: half, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
@@ -665,7 +665,7 @@ function CheckinStage({ phase, question, onTapBubble, onPick }) {
     const step = () => {
       if (stopped) return;
       const target = { x: (Math.random() * 2 - 1) * maxX, y: -40 + Math.random() * 300 };
-      anim = Animated.timing(pos, { toValue: target, duration: 3500 + Math.random() * 2000, easing: Easing.inOut(Easing.ease), useNativeDriver: true });
+      anim = Animated.timing(pos, { toValue: target, duration: 2500 + Math.random() * 1500 /* 30 Nov: a bit faster */, easing: Easing.inOut(Easing.ease), useNativeDriver: true });
       anim.start(({ finished }) => finished && step());
     };
     step();
