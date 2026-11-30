@@ -1,5 +1,7 @@
 # Mousse (working name): prototype
 
+> **Branch `light-bubbles` (0.9.0, 30 Nov 2026): light graphic chart to try.** Same content, font sizes and spacing as `main` (0.8.3); only colours and shapes change: sky-blue to white diagonal background with drifting soap bubbles at 40 %, soap-bubble images for the main bubble and the mood bubbles (green, lavender, yellow, red), navy text #1E3A5F, accent #3D6E9E, light blue buttons #C9EBFF → #9FCBEB with navy labels, radius 12 for buttons and pills, "‹ Home" and "Menu" in a white pill. Images in `assets/bubbles/`, taken from the project files `S3-on-template-v3.svg` and `bg-light-blue-white.svg`. The berry version stays on `main`.
+
 Prototype, version 5 (26 Nov 2026: content and design feedback applied, final S5 explanations). Version 4 base: the user flow of 20 November 2026, the final content of 22 November 2026 (Notion "Finalise content (texts and audio)") and the berry graphic chart of 25 November 2026 (artifact "Mousse app flow").
 Screen numbers (S0–S17, E1–E3) match the FigJam board and the text version on the Notion "User Flow" page.
 

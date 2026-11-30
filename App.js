@@ -7,6 +7,7 @@ import {
   AccessibilityInfo,
   Animated,
   Easing,
+  Image,
   Linking,
   Pressable,
   ScrollView,
@@ -153,7 +154,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.8.3' },
+        properties: { ...properties, app_version: '0.9.0-light' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -327,6 +328,25 @@ function shapePath(w, h, r) {
   ].join(' ');
 }
 
+// Light graphic chart (30 Nov, branch light-bubbles): soap bubbles drawn as images.
+const BUBBLE_IMG = {
+  main: require('./assets/bubbles/main.png'),
+  blue: require('./assets/bubbles/blue.png'),
+  green: require('./assets/bubbles/green.png'),
+  yellow: require('./assets/bubbles/yellow.png'),
+  red: require('./assets/bubbles/red.png'),
+  pink: require('./assets/bubbles/pink.png'),
+  peach: require('./assets/bubbles/peach.png'),
+  lavender: require('./assets/bubbles/lavender.png'),
+};
+// One soap bubble per emotion group
+const GROUP_BUBBLE = {
+  strongPositive: BUBBLE_IMG.green,
+  lowPositive: BUBBLE_IMG.lavender,
+  lowNegative: BUBBLE_IMG.yellow,
+  strongNegative: BUBBLE_IMG.red,
+};
+
 let shapeIds = 0;
 // An organic shape filled with a radial gradient centred at 40 % / 35 %, as in the chart.
 // stops: [[offset 0-1, colour, opacity], ...]
@@ -357,12 +377,7 @@ function Bubble({ label, groupId, colors, size = 130, fontSize = 16, onPress }) 
         pressed && { transform: [{ scale: 0.96 }] },
       ]}
     >
-      <OrganicShape
-        width={size}
-        height={size}
-        shape={SHAPES[groupId] || SHAPES.main}
-        stops={[[0, colors[0]], [1, colors[1]]]}
-      />
+      <Image source={GROUP_BUBBLE[groupId] || BUBBLE_IMG.blue} style={StyleSheet.absoluteFill} resizeMode="contain" />
       <View style={[styles.bubble, size <= 100 && { padding: 4 }]}>
         <Text style={[styles.bubbleText, { fontSize, lineHeight: Math.round(fontSize * 1.3) }]}>{label}</Text>
       </View>
@@ -416,12 +431,7 @@ function BreathingBubble({ size = 220, restartKey }) {
         { transform: [{ scale }] },
       ]}
     >
-      <OrganicShape
-        width={size}
-        height={size}
-        shape={SHAPES.main}
-        stops={[[0, G.mainBubble[0]], [0.55, G.mainBubble[1]], [1, G.mainBubble[2]]]}
-      />
+      <Image source={BUBBLE_IMG.main} style={StyleSheet.absoluteFill} resizeMode="contain" />
     </Animated.View>
   );
 }
@@ -430,11 +440,25 @@ function BreathingBubble({ size = 220, restartKey }) {
 // soft organic berry blobs that drift up and down and sway slightly (9 s per cycle).
 // Still when "Reduce motion" is on.
 const BG_BLOBS = [
-  { left: -70, top: 90, width: 230, height: 200, shape: 'blobA', color: '#C94A6E', from: 0.24, to: 0.04, delay: 0 },
-  { right: -60, top: 330, width: 200, height: 190, shape: 'blobB', color: '#C94A6E', from: 0.2, to: 0.03, delay: 6000 },
-  { left: -30, top: 520, width: 170, height: 150, shape: 'blobC', color: '#C94A6E', from: 0.18, to: 0.03, delay: 10000 },
-  { right: -20, top: 70, width: 120, height: 110, shape: 'blobD', color: '#EFA7BA', from: 0.14, to: 0.02, delay: 3000 },
+  { left: 8, top: 82, size: 45, img: 'pink', delay: 0 },
+  { left: 303, top: 71, size: 23, img: 'blue', delay: 2000 },
+  { left: 44, top: 308, size: 17, img: 'peach', delay: 4000 },
+  { left: 324, top: 306, size: 13, img: 'green', delay: 1000 },
+  { left: 316, top: 486, size: 33, img: 'lavender', delay: 3000 },
+  { left: 52, top: 528, size: 56, img: 'pink', delay: 5000 },
+  { left: 242, top: 606, size: 20, img: 'blue', delay: 6000 },
+  { left: 141, top: 661, size: 42, img: 'peach', delay: 7000 },
+  { left: 329, top: 731, size: 62, img: 'green', delay: 2500 },
+  { left: 40, top: 774, size: 29, img: 'lavender', delay: 3500 },
+  { left: 181, top: 789, size: 22, img: 'pink', delay: 1500 },
+  { left: 103, top: 477, size: 14, img: 'blue', delay: 4500 },
+  { left: -50, top: 400, size: 160, img: 'peach', delay: 6000 },
+  { left: 247, top: 37, size: 136, img: 'green', delay: 0 },
+  { left: 315, top: 435, size: 120, img: 'lavender', delay: 3000 },
+  { left: -31, top: 669, size: 152, img: 'pink', delay: 7500 },
+  { left: 173, top: 713, size: 184, img: 'blue', delay: 5000 },
 ];
+const BG_BUBBLE_OPACITY = 0.4;
 
 function useReduceMotion() {
   const [reduce, setReduce] = useState(false);
@@ -452,7 +476,7 @@ function useReduceMotion() {
 
 // fast: quicker drift on the loading screen (1.5 s each way instead of 4.5 s). Changing the
 // speed continues from where each blob is, so there is no jump.
-function Blob({ left, right, top, width, height, shape, color, from, to, delay, still, fast }) {
+function Blob({ left, top, size, img, delay, still, fast }) {
   const t = useRef(new Animated.Value(0)).current;
   const started = useRef(false);
   useEffect(() => {
@@ -481,19 +505,14 @@ function Blob({ left, right, top, width, height, shape, color, from, to, delay, 
       style={{
         position: 'absolute',
         left,
-        right,
         top,
-        width,
-        height,
+        width: size,
+        height: size,
+        opacity: BG_BUBBLE_OPACITY,
         transform: [{ translateY }, { translateX }, { scale }],
       }}
     >
-      <OrganicShape
-        width={width}
-        height={height}
-        shape={SHAPES[shape]}
-        stops={[[0, color, from], [0.72, color, to], [1, color, to]]}
-      />
+      <Image source={BUBBLE_IMG[img]} style={{ width: size, height: size }} resizeMode="contain" />
     </Animated.View>
   );
 }
@@ -502,7 +521,8 @@ function Background({ fast = false }) {
   const still = useReduceMotion();
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      <LinearGradient colors={G.background} locations={[0, 0.5, 1]} style={StyleSheet.absoluteFill} />
+      {/* Diagonal sky-blue → white → blue (light chart) */}
+      <LinearGradient colors={G.background} locations={[0, 0.45, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
       {BG_BLOBS.map((b, i) => (
         <Blob key={i} {...b} still={still} fast={fast} />
       ))}
@@ -530,7 +550,7 @@ function Screen({ children, onBack, left, right, centered = false, after, scroll
         {left ||
           (onBack ? (
             <Pressable onPress={onBack} hitSlop={8}>
-              <Text style={styles.backText}>‹ Home</Text>
+              <View style={styles.backPill}><Text style={styles.backText}>‹ Home</Text></View>
             </Pressable>
           ) : (
             <View />
@@ -587,15 +607,15 @@ function CrossFade({ active, children, style }) {
 // Top-left link on Home and the check-in: "Menu" cross-fades into "‹ Home".
 function StageTopLink({ phase, onMenu, onHome }) {
   return (
-    <View style={{ minWidth: 80, height: 22 }}>
+    <View style={{ minWidth: 90, height: 34 }}>
       <CrossFade active={phase === 'home'} style={StyleSheet.absoluteFill}>
         <Pressable onPress={onMenu} hitSlop={8}>
-          <Text style={styles.backText}>{TEXTS.menuLink}</Text>
+          <View style={styles.backPill}><Text style={styles.backText}>{TEXTS.menuLink}</Text></View>
         </Pressable>
       </CrossFade>
       <CrossFade active={phase === 'checkin'} style={StyleSheet.absoluteFill}>
         <Pressable onPress={onHome} hitSlop={8}>
-          <Text style={styles.backText}>‹ Home</Text>
+          <View style={styles.backPill}><Text style={styles.backText}>‹ Home</Text></View>
         </Pressable>
       </CrossFade>
     </View>
@@ -1849,7 +1869,7 @@ export default function App() {
           <View style={styles.settingsCard}>
             <View style={styles.settingRowTop}>
               <Text style={[styles.subtitle, styles.rowHeading]}>{TEXTS.settingsNotifications}</Text>
-              <Switch trackColor={{ true: G.cta[0], false: C.line }} value={settings.notificationsOn} onValueChange={toggleNotifications} />
+              <Switch trackColor={{ true: C.toggle, false: C.line }} value={settings.notificationsOn} onValueChange={toggleNotifications} />
             </View>
             {notifMessage ? (
               <>
@@ -1859,7 +1879,7 @@ export default function App() {
             ) : null}
             <View style={styles.cardRow}>
               <Text style={[styles.body, styles.m0, styles.bold]}>{TEXTS.settingsSound}</Text>
-              <Switch trackColor={{ true: G.cta[0], false: C.line }} value={settings.sound} onValueChange={(v) => updateAndReplan({ sound: v })} />
+              <Switch trackColor={{ true: C.toggle, false: C.line }} value={settings.sound} onValueChange={(v) => updateAndReplan({ sound: v })} />
             </View>
           </View>
 
@@ -1935,7 +1955,7 @@ export default function App() {
   const contentRise = contentFade.interpolate({ inputRange: [0, 1], outputRange: [MOTION.rise, 0] });
   return (
     <View style={styles.root}>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
       {/* One background for every screen, so it never restarts when the screen changes */}
       <Background />
       {loaded && splashTimeUp ? (
@@ -1967,27 +1987,30 @@ export default function App() {
 // ---------- Styles: berry graphic chart ("Mousse app flow", 25 November 2026) ----------
 
 const C = {
-  text: '#FBEFF2', // ink: titles and body
-  accent: '#EFA7BA', // links, secondary text, highlights
-  line: '#7A4357', // outlines and dividers
-  onCta: '#FFF5F6', // text on the gradient buttons
-  surface: 'rgba(239,167,186,0.12)', // cards
-  surfaceStrong: 'rgba(239,167,186,0.14)', // tags, stepper buttons
-  surfaceSoft: 'rgba(239,167,186,0.10)', // empty calendar days
-  band: 'rgba(239,167,186,0.25)', // picker band, selected option
-  picker: 'rgba(42,30,61,0.55)',
-  warning: '#F4B6A6',
-  consistent: '#963F62', // mood tracker: at least 3 check-ins (dark berry, 27 Nov)
-  onConsistent: '#FBEFF2', // day number on a consistent day
-  inconsistent: '#EFA7BA', // mood tracker: 1 or 2 check-ins (light pink)
-  onInconsistent: '#3A2B52', // day number on a day with 1 or 2 check-ins
+  // Light graphic chart (30 Nov, branch light-bubbles)
+  text: '#1E3A5F', // navy: titles and body
+  accent: '#3D6E9E', // links, secondary text, highlights
+  line: '#9FCBEB', // outlines and dividers
+  onCta: '#1E3A5F', // text on the blue buttons
+  surface: 'rgba(255,255,255,0.6)', // cards
+  surfaceStrong: 'rgba(159,203,235,0.25)', // tags, stepper buttons
+  surfaceSoft: 'rgba(159,203,235,0.15)', // empty calendar days
+  band: 'rgba(159,203,235,0.35)', // picker band, selected option
+  picker: 'rgba(255,255,255,0.7)',
+  warning: '#B5473A',
+  consistent: '#6FA8DC', // mood tracker: at least 3 check-ins (deeper blue)
+  onConsistent: '#FFFFFF',
+  inconsistent: '#CDEBF9', // mood tracker: 1 or 2 check-ins (light blue)
+  onInconsistent: '#1E3A5F',
+  toggle: '#6FA8DC', // switch on
+  pill: '#F0F7FC', // back link pill
+  pillBorder: '#D6E4EF',
 };
 
 // Gradients
 const G = {
-  background: ['#3A2B52', '#42323C', '#3A2A20'], // purple to chocolate, top to bottom
-  mainBubble: ['#B86A88', '#963F62', '#72294A'],
-  cta: ['#B0587A', '#8F3A5E'],
+  background: ['#CDEBF9', '#FFFFFF', '#D6ECFB'], // sky blue → white → blue, diagonal
+  cta: ['#C9EBFF', '#9FCBEB'], // light blue, left to right
 };
 
 // Fonts: titles use a serif (the chart uses Newsreader; Georgia is built into iOS and is
@@ -1995,14 +2018,19 @@ const G = {
 const SERIF = 'Georgia';
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: G.background[1] },
+  root: { flex: 1, backgroundColor: '#E8F5FC' },
   screen: { flex: 1, paddingTop: 56 },
   content: { paddingHorizontal: 28, paddingBottom: 48 },
   topBar: {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
     paddingHorizontal: 20, minHeight: 36,
   },
-  backText: { fontSize: 16, lineHeight: 22, fontWeight: '600', color: C.accent },
+  backText: { fontSize: 16, lineHeight: 22, fontWeight: '600', color: C.text },
+  // Light chart: "‹ Home" and "Menu" in a white pill with a thin border, radius 12
+  backPill: {
+    alignSelf: 'flex-start', paddingHorizontal: 14, paddingVertical: 5, borderRadius: 12,
+    backgroundColor: C.pill, borderWidth: 1, borderColor: C.pillBorder,
+  },
   // Type scale: titles serif Regular 24/32; second phrase of a title, body: Regular 16/24;
   // card and section titles Semi Bold 16; small text Regular 14.
   title: {
@@ -2024,11 +2052,11 @@ const styles = StyleSheet.create({
   },
   menuText: { fontSize: 16, lineHeight: 24, color: C.text },
   chevron: { fontSize: 22, color: C.text, marginLeft: 12 },
-  buttonWrap: { marginVertical: 6, borderRadius: 999 },
-  button: { height: 56, borderRadius: 999, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 },
+  buttonWrap: { marginVertical: 6, borderRadius: 12 }, // light chart: radius 12
+  button: { height: 56, borderRadius: 12, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 },
   buttonText: { color: C.onCta, fontSize: 16, fontWeight: '600' },
   buttonSecondary: {
-    height: 56, borderRadius: 999, borderWidth: 1, borderColor: C.line, backgroundColor: 'transparent',
+    height: 56, borderRadius: 12, borderWidth: 1, borderColor: C.line, backgroundColor: 'rgba(255,255,255,0.5)',
     alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20, marginVertical: 6,
   },
   buttonTextSecondary: { color: C.text, fontSize: 16 },
@@ -2037,7 +2065,7 @@ const styles = StyleSheet.create({
   bubbleGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 12, marginVertical: 16 },
   bubbleGrid2: { rowGap: 18, columnGap: 20, marginTop: 8 }, // bubble (24) + 8 = 32
   bubbleShadow: {
-    shadowColor: '#0A0514', shadowOpacity: 0.32, shadowRadius: 18, shadowOffset: { width: 0, height: 12 },
+    shadowColor: '#1E3A5F', shadowOpacity: 0.08, shadowRadius: 18, shadowOffset: { width: 0, height: 10 },
     elevation: 8,
   },
   bubble: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 10 },
@@ -2087,7 +2115,7 @@ const styles = StyleSheet.create({
   bold: { fontWeight: '600' },
   hoursRange: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 16 },
   timePill: {
-    minHeight: 40, minWidth: 72, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: C.line,
+    minHeight: 40, minWidth: 72, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1, borderColor: C.line,
     alignItems: 'center', justifyContent: 'center',
   },
   settingsCard: { backgroundColor: C.surface, borderRadius: 16, padding: 20, marginVertical: 8 },
@@ -2095,7 +2123,7 @@ const styles = StyleSheet.create({
   settingRowTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   rowHeading: { marginTop: 0, marginBottom: 0 }, // no extra margin, so the title is centred on its switch
   splash: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  splashTitle: { fontFamily: SERIF, fontSize: 44, lineHeight: 52, fontWeight: '400', color: C.accent }, // as the logo: serif Regular, pink #EFA7BA
+  splashTitle: { fontFamily: SERIF, fontSize: 44, lineHeight: 52, fontWeight: '400', color: C.text }, // light chart: navy
   inlineStepper: { flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: 8 },
   stepButtonSmall: {
     width: 32, height: 32, borderRadius: 16, backgroundColor: C.surfaceStrong, alignItems: 'center', justifyContent: 'center',
@@ -2111,7 +2139,7 @@ const styles = StyleSheet.create({
     minHeight: 44,
     justifyContent: 'center',
     paddingHorizontal: 16,
-    borderRadius: 999,
+    borderRadius: 12,
     borderWidth: 1,
     borderColor: C.line,
   },
