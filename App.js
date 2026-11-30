@@ -154,7 +154,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.5-light' },
+        properties: { ...properties, app_version: '0.9.6-light' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -414,11 +414,17 @@ const MOTION = {
 // Main bubble: 220 px organic berry shape, no ring. It breathes: grows by 10 % on the
 // breath in (4 s) and returns on the breath out (6 s). Still when "Reduce motion" is on.
 // restartKey: when it changes, the breath starts again from a breath in (S1 → S2).
-function BreathingBubble({ size = 220, restartKey }) {
+function BreathingBubble({ size = 220, restartKey, breathing = true }) {
   const scale = useRef(new Animated.Value(1)).current;
   const still = useReduceMotion();
   useEffect(() => {
     if (still) return undefined;
+    if (!breathing) {
+      // Home (30 Nov): the bubble only floats; it does not breathe
+      const rest = Animated.timing(scale, { toValue: 1, duration: 400, easing: Easing.out(Easing.ease), useNativeDriver: true });
+      rest.start();
+      return () => rest.stop();
+    }
     const run = () =>
       Animated.loop(
         Animated.sequence([
@@ -438,7 +444,7 @@ function BreathingBubble({ size = 220, restartKey }) {
       settle.stop();
       if (loop) loop.stop();
     };
-  }, [scale, still, restartKey]);
+  }, [scale, still, restartKey, breathing]);
   return (
     <Animated.View
       style={[
@@ -499,7 +505,7 @@ function Blob({ left, top, size, img, delay, still, fast }) {
   const started = useRef(false);
   useEffect(() => {
     if (still) return undefined;
-    const half = fast ? 1500 : 3000; // 30 Nov: a bit faster (was 4.5 s each way)
+    const half = fast ? 1500 : 3750; // 30 Nov: between the two earlier speeds (7.5 s per cycle)
     const loop = Animated.loop(
       Animated.sequence([
         Animated.timing(t, { toValue: 1, duration: half, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
@@ -665,7 +671,7 @@ function CheckinStage({ phase, question, onTapBubble, onPick }) {
     const step = () => {
       if (stopped) return;
       const target = { x: (Math.random() * 2 - 1) * maxX, y: -40 + Math.random() * 300 };
-      anim = Animated.timing(pos, { toValue: target, duration: 2500 + Math.random() * 1500 /* 30 Nov: a bit faster */, easing: Easing.inOut(Easing.ease), useNativeDriver: true });
+      anim = Animated.timing(pos, { toValue: target, duration: 3000 + Math.random() * 1500 /* 30 Nov: slower again, 3 to 4.5 s per move */, easing: Easing.inOut(Easing.ease), useNativeDriver: true });
       anim.start(({ finished }) => finished && step());
     };
     step();
@@ -700,7 +706,7 @@ function CheckinStage({ phase, question, onTapBubble, onPick }) {
       </View>
       <Animated.View style={{ zIndex: 1, transform: [{ translateX: pos.x }, { translateY: pos.y }] }}>
         <Pressable disabled={phase !== 'home'} onPress={onTapBubble}>
-          <BreathingBubble restartKey={phase} />
+          <BreathingBubble restartKey={phase} breathing={phase !== 'home'} />
         </Pressable>
       </Animated.View>
       <Animated.View
