@@ -154,7 +154,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.0-light' },
+        properties: { ...properties, app_version: '0.9.1-light' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -237,7 +237,7 @@ function formatCountdown(seconds) {
 
 // ---------- Small UI pieces ----------
 
-// Buttons (graphic chart 25 Nov 2026): primary = berry gradient pill, secondary = outlined
+// Buttons (light chart v2, 30 Nov): primary = cream pill, secondary = light blue outlined
 // pill, link = accent text.
 function Button({ label, onPress, kind = 'primary', disabled }) {
   if (kind === 'primary') {
@@ -247,9 +247,10 @@ function Button({ label, onPress, kind = 'primary', disabled }) {
         disabled={disabled}
         style={({ pressed }) => [styles.buttonWrap, (pressed || disabled) && { opacity: 0.7 }]}
       >
-        <LinearGradient colors={G.cta} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={styles.button}>
+        {/* Light chart v2: cream pill with a thin beige outline */}
+        <View style={styles.button}>
           <Text style={styles.buttonText}>{label}</Text>
-        </LinearGradient>
+        </View>
       </Pressable>
     );
   }
@@ -338,14 +339,26 @@ const BUBBLE_IMG = {
   pink: require('./assets/bubbles/pink.png'),
   peach: require('./assets/bubbles/peach.png'),
   lavender: require('./assets/bubbles/lavender.png'),
+  stateGreen: require('./assets/bubbles/state-green.png'),
+  stateLavender: require('./assets/bubbles/state-lavender.png'),
+  statePeach: require('./assets/bubbles/state-peach.png'),
+  statePink: require('./assets/bubbles/state-pink.png'),
+  tintGrey: require('./assets/bubbles/tint-grey.png'),
+  tintOlive: require('./assets/bubbles/tint-olive.png'),
+  tintTeal: require('./assets/bubbles/tint-teal.png'),
 };
-// One soap bubble per emotion group
+// The four states (light chart v2, S2)
 const GROUP_BUBBLE = {
-  strongPositive: BUBBLE_IMG.green,
-  lowPositive: BUBBLE_IMG.lavender,
-  lowNegative: BUBBLE_IMG.yellow,
-  strongNegative: BUBBLE_IMG.red,
+  strongPositive: BUBBLE_IMG.stateGreen,
+  lowPositive: BUBBLE_IMG.stateLavender,
+  lowNegative: BUBBLE_IMG.statePeach,
+  strongNegative: BUBBLE_IMG.statePink,
 };
+// The nine emotions take soft tints in turn, as on the v2 S4 screen
+const EMOTION_BUBBLES = [
+  BUBBLE_IMG.tintGrey, BUBBLE_IMG.stateGreen, BUBBLE_IMG.tintOlive,
+  BUBBLE_IMG.stateLavender, BUBBLE_IMG.tintTeal, BUBBLE_IMG.statePink,
+];
 
 let shapeIds = 0;
 // An organic shape filled with a radial gradient centred at 40 % / 35 %, as in the chart.
@@ -367,7 +380,7 @@ function OrganicShape({ width, height, shape, stops }) {
 }
 
 // Mood bubbles: organic shape and berry gradient of the emotion group, soft shadow, light label.
-function Bubble({ label, groupId, colors, size = 130, fontSize = 16, onPress }) {
+function Bubble({ label, groupId, img, size = 130, fontSize = 16, onPress }) {
   return (
     <Pressable
       onPress={onPress}
@@ -377,9 +390,10 @@ function Bubble({ label, groupId, colors, size = 130, fontSize = 16, onPress }) 
         pressed && { transform: [{ scale: 0.96 }] },
       ]}
     >
-      <Image source={GROUP_BUBBLE[groupId] || BUBBLE_IMG.blue} style={StyleSheet.absoluteFill} resizeMode="contain" />
-      <View style={[styles.bubble, size <= 100 && { padding: 4 }]}>
-        <Text style={[styles.bubbleText, { fontSize, lineHeight: Math.round(fontSize * 1.3) }]}>{label}</Text>
+      <Image source={img || GROUP_BUBBLE[groupId] || BUBBLE_IMG.blue} style={StyleSheet.absoluteFill} resizeMode="contain" />
+      {/* Text kept inside the visible circle: side padding of 14 % (6 % on small bubbles) */}
+      <View style={[styles.bubble, { paddingHorizontal: Math.round(size * (size <= 100 ? 0.06 : 0.14)) }]}>
+        <Text numberOfLines={2} style={[styles.bubbleText, { fontSize, lineHeight: Math.round(fontSize * 1.3) }]}>{label}</Text>
       </View>
     </Pressable>
   );
@@ -521,8 +535,8 @@ function Background({ fast = false }) {
   const still = useReduceMotion();
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      {/* Diagonal sky-blue → white → blue (light chart) */}
-      <LinearGradient colors={G.background} locations={[0, 0.45, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+      {/* White → very light blue, top to bottom (light chart v2) */}
+      <LinearGradient colors={G.background} locations={[0, 0.45, 1]} start={{ x: 0, y: 0 }} end={{ x: 0.3, y: 1 }} style={StyleSheet.absoluteFill} />
       {BG_BLOBS.map((b, i) => (
         <Blob key={i} {...b} still={still} fast={fast} />
       ))}
@@ -660,7 +674,7 @@ function CheckinStage({ phase, question, onTapBubble, onPick }) {
         style={[styles.bubbleGrid, styles.bubbleGrid2, { opacity: fade, transform: [{ translateY: rise }] }]}
       >
         {GROUPS.map((g) => (
-          <Bubble key={g.id} label={g.label} groupId={g.id} colors={g.colors} onPress={() => onPick(g.id)} />
+          <Bubble key={g.id} label={g.label} groupId={g.id} onPress={() => onPick(g.id)} />
         ))}
       </Animated.View>
     </>
@@ -683,7 +697,7 @@ function StateQuestion({ question, onPick }) {
       <BreathingBubble />
       <Animated.View style={[styles.bubbleGrid, styles.bubbleGrid2, { opacity: fade }]}>
         {GROUPS.map((g) => (
-          <Bubble key={g.id} label={g.label} groupId={g.id} colors={g.colors} onPress={() => onPick(g.id)} />
+          <Bubble key={g.id} label={g.label} groupId={g.id} onPress={() => onPick(g.id)} />
         ))}
       </Animated.View>
     </>
@@ -701,8 +715,8 @@ function SpecifyEmotion({ groupId, onPick }) {
     <>
       <Title>{TEXTS.specifyQuestion}</Title>
       <View style={[styles.bubbleGrid, { gap, marginTop: 32, marginBottom: 0 }]}>
-        {group.emotions.map((e) => (
-          <Bubble key={e} label={e} groupId={group.id} colors={group.colors} size={size} fontSize={12} onPress={() => onPick(e)} />
+        {group.emotions.map((e, i) => (
+          <Bubble key={e} label={e} groupId={group.id} img={EMOTION_BUBBLES[i % EMOTION_BUBBLES.length]} size={size} fontSize={12} onPress={() => onPick(e)} />
         ))}
       </View>
       {/* Skip as a pink text link, 24 px under the bubbles (as on S15) */}
@@ -1027,6 +1041,59 @@ function MoodTracker({ checkins }) {
         })}
       </View>
     </>
+  );
+}
+
+// Loading screen (30 Nov): a fast flow of bubbles of every tint rising from the bottom to
+// the top while "Mousse" appears. Each bubble crosses the screen in 1.6 to 2.8 s.
+const RISING_IMAGES = ['blue', 'green', 'lavender', 'peach', 'pink', 'stateGreen', 'stateLavender', 'statePeach', 'statePink', 'tintGrey', 'tintOlive', 'tintTeal'];
+const RISING_COUNT = 18;
+
+function RisingBubble({ img, size, x, drift, duration, delay, height }) {
+  const y = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const loop = Animated.loop(Animated.timing(y, { toValue: 1, duration, easing: Easing.linear, useNativeDriver: true }));
+    const timer = setTimeout(() => loop.start(), delay);
+    return () => {
+      clearTimeout(timer);
+      loop.stop();
+    };
+  }, [y, duration, delay]);
+  const translateY = y.interpolate({ inputRange: [0, 1], outputRange: [height + size, -size] });
+  const translateX = y.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, drift, 0] });
+  return (
+    <Animated.Image
+      source={BUBBLE_IMG[img]}
+      resizeMode="contain"
+      style={{ position: 'absolute', left: x, top: 0, width: size, height: size, opacity: 0.85, transform: [{ translateY }, { translateX }] }}
+    />
+  );
+}
+
+function SplashBubbles() {
+  const { width, height } = useWindowDimensions();
+  const still = useReduceMotion();
+  const bubbles = useRef(
+    Array.from({ length: RISING_COUNT }, (_, i) => {
+      const size = 24 + Math.round(Math.random() * 72);
+      return {
+        key: i,
+        img: RISING_IMAGES[i % RISING_IMAGES.length],
+        size,
+        x: Math.round(Math.random() * Math.max(1, width - size)),
+        drift: Math.round(Math.random() * 40 - 20),
+        duration: 1600 + Math.round(Math.random() * 1200),
+        delay: Math.round(Math.random() * 1600),
+      };
+    })
+  ).current;
+  if (still) return null;
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      {bubbles.map((b) => (
+        <RisingBubble key={b.key} {...b} height={height} />
+      ))}
+    </View>
   );
 }
 
@@ -1974,43 +2041,53 @@ export default function App() {
         </Animated.View>
       ) : null}
       {!splashGone ? (
-        <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.splash]}>
+        <Animated.View
+          pointerEvents="none"
+          style={[StyleSheet.absoluteFill, styles.splash, { opacity: contentFade.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }) }]}
+        >
+          <SplashBubbles />
           <Animated.Text style={[styles.splashTitle, { opacity: splashFade }]}>
             {APP_NAME}
           </Animated.Text>
-        </View>
+        </Animated.View>
       ) : null}
     </View>
   );
 }
 
-// ---------- Styles: berry graphic chart ("Mousse app flow", 25 November 2026) ----------
+// ---------- Styles: light bubble chart v2 (30 November 2026, branch light-bubbles) ----------
 
 const C = {
-  // Light graphic chart (30 Nov, branch light-bubbles)
+  // Light graphic chart v2 (30 Nov, branch light-bubbles, artifact "Mousse app flow (light bubble chart v2)")
   text: '#1E3A5F', // navy: titles and body
-  accent: '#3D6E9E', // links, secondary text, highlights
-  line: '#9FCBEB', // outlines and dividers
-  onCta: '#1E3A5F', // text on the blue buttons
-  surface: 'rgba(255,255,255,0.6)', // cards
-  surfaceStrong: 'rgba(159,203,235,0.25)', // tags, stepper buttons
-  surfaceSoft: 'rgba(159,203,235,0.15)', // empty calendar days
-  band: 'rgba(159,203,235,0.35)', // picker band, selected option
-  picker: 'rgba(255,255,255,0.7)',
+  accent: '#2E6A93', // links, small text, tag text
+  line: 'rgba(159,203,235,0.6)', // outlines (secondary buttons, pills, picker)
+  divider: '#3E5A7A', // menu and settings dividers
+  onCta: '#0A1A2E', // text on the cream buttons
+  cta: 'rgba(255,246,236,0.6)', // cream button #FFF6EC at 60 %
+  ctaBorder: 'rgba(217,204,188,0.35)', // #D9CCBC at 35 %
+  surface: 'rgba(201,235,255,0.12)', // cards (#C9EBFF at 12 %)
+  surfaceBorder: 'rgba(201,235,255,0.25)',
+  surfaceStrong: 'rgba(201,235,255,0.14)', // tag
+  stepFill: 'rgba(201,235,255,0.12)', // stepper buttons
+  stepBorder: 'rgba(201,235,255,0.3)',
+  surfaceSoft: 'rgba(201,235,255,0.10)', // empty calendar days
+  band: 'rgba(201,235,255,0.25)', // picker band
+  selected: 'rgba(201,235,255,0.5)', // selected option pill
+  picker: 'rgba(36,64,106,0.55)', // picker panel #24406A at 55 %
+  pickerBorder: '#3E5A7A',
+  secondaryFill: 'rgba(201,235,255,0.06)',
   warning: '#B5473A',
-  consistent: '#6FA8DC', // mood tracker: at least 3 check-ins (deeper blue)
+  consistent: '#6FA8DC', // mood tracker: at least 3 check-ins (dark)
   onConsistent: '#FFFFFF',
-  inconsistent: '#CDEBF9', // mood tracker: 1 or 2 check-ins (light blue)
+  inconsistent: '#C9EBFF', // mood tracker: 1 or 2 check-ins (light)
   onInconsistent: '#1E3A5F',
-  toggle: '#6FA8DC', // switch on
-  pill: '#F0F7FC', // back link pill
-  pillBorder: '#D6E4EF',
+  toggle: '#9FCBEB', // switch on
 };
 
 // Gradients
 const G = {
-  background: ['#CDEBF9', '#FFFFFF', '#D6ECFB'], // sky blue → white → blue, diagonal
-  cta: ['#C9EBFF', '#9FCBEB'], // light blue, left to right
+  background: ['#FFFFFF', '#F5FBFE', '#E0F1FA'], // white → very light blue
 };
 
 // Fonts: titles use a serif (the chart uses Newsreader; Georgia is built into iOS and is
@@ -2025,11 +2102,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
     paddingHorizontal: 20, minHeight: 36,
   },
-  backText: { fontSize: 16, lineHeight: 22, fontWeight: '600', color: C.text },
-  // Light chart: "‹ Home" and "Menu" in a white pill with a thin border, radius 12
+  backText: { fontSize: 16, lineHeight: 22, fontWeight: '600', color: C.onCta },
+  // Light chart v2: "‹ Home" and "Menu" in a cream pill, like the primary button
   backPill: {
-    alignSelf: 'flex-start', paddingHorizontal: 14, paddingVertical: 5, borderRadius: 12,
-    backgroundColor: C.pill, borderWidth: 1, borderColor: C.pillBorder,
+    alignSelf: 'flex-start', paddingHorizontal: 14, paddingVertical: 5, borderRadius: 999,
+    backgroundColor: C.cta, borderWidth: 1, borderColor: C.ctaBorder,
   },
   // Type scale: titles serif Regular 24/32; second phrase of a title, body: Regular 16/24;
   // card and section titles Semi Bold 16; small text Regular 14.
@@ -2048,15 +2125,18 @@ const styles = StyleSheet.create({
   link: { fontSize: 16, lineHeight: 22, fontWeight: '600', color: C.accent },
   menuRow: {
     flexDirection: 'row', alignItems: 'center', paddingVertical: 18,
-    borderBottomWidth: 1, borderBottomColor: C.line,
+    borderBottomWidth: 1, borderBottomColor: C.divider,
   },
   menuText: { fontSize: 16, lineHeight: 24, color: C.text },
   chevron: { fontSize: 22, color: C.text, marginLeft: 12 },
-  buttonWrap: { marginVertical: 6, borderRadius: 12 }, // light chart: radius 12
-  button: { height: 56, borderRadius: 12, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 },
+  buttonWrap: { marginVertical: 6, borderRadius: 999 },
+  button: {
+    height: 56, borderRadius: 999, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20,
+    backgroundColor: C.cta, borderWidth: 1, borderColor: C.ctaBorder,
+  },
   buttonText: { color: C.onCta, fontSize: 16, fontWeight: '600' },
   buttonSecondary: {
-    height: 56, borderRadius: 12, borderWidth: 1, borderColor: C.line, backgroundColor: 'rgba(255,255,255,0.5)',
+    height: 56, borderRadius: 999, borderWidth: 1, borderColor: C.line, backgroundColor: C.secondaryFill,
     alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20, marginVertical: 6,
   },
   buttonTextSecondary: { color: C.text, fontSize: 16 },
@@ -2065,8 +2145,7 @@ const styles = StyleSheet.create({
   bubbleGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 12, marginVertical: 16 },
   bubbleGrid2: { rowGap: 18, columnGap: 20, marginTop: 8 }, // bubble (24) + 8 = 32
   bubbleShadow: {
-    shadowColor: '#1E3A5F', shadowOpacity: 0.08, shadowRadius: 18, shadowOffset: { width: 0, height: 10 },
-    elevation: 8,
+    shadowOpacity: 0, elevation: 0, // light chart v2: no shadow, the bubbles have their own rim
   },
   bubble: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 10 },
   bubbleText: { color: C.text, fontWeight: '600', textAlign: 'center' },
@@ -2075,7 +2154,7 @@ const styles = StyleSheet.create({
     backgroundColor: C.surfaceStrong,
   },
   tagText: { color: C.accent, fontSize: 14 },
-  card: { backgroundColor: C.surface, borderRadius: 16, padding: 20, marginVertical: 6 },
+  card: { backgroundColor: C.surface, borderWidth: 1, borderColor: C.surfaceBorder, borderRadius: 22, padding: 20, marginVertical: 6 },
   cardTitle: { fontSize: 16, lineHeight: 24, fontWeight: '600', color: C.text, marginBottom: 4 },
   countdown: {
     fontSize: 96, lineHeight: 112, fontWeight: '400', textAlign: 'center', color: C.text, letterSpacing: -2,
@@ -2083,7 +2162,7 @@ const styles = StyleSheet.create({
   },
   stepper: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginTop: 6, marginBottom: 10, gap: 14 }, // card → 32, → Start 16
   stepButton: {
-    width: 40, height: 40, borderRadius: 20, backgroundColor: C.surfaceStrong, alignItems: 'center', justifyContent: 'center',
+    width: 40, height: 40, borderRadius: 20, backgroundColor: C.stepFill, borderWidth: 1, borderColor: C.stepBorder, alignItems: 'center', justifyContent: 'center',
   },
   stepButtonText: { fontSize: 20, color: C.text },
   stepValue: { fontSize: 16, lineHeight: 24, fontWeight: '600', color: C.text },
@@ -2096,7 +2175,7 @@ const styles = StyleSheet.create({
   calendarDot: { width: 40, height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   wheel: {
     flexDirection: 'row', backgroundColor: C.picker, borderRadius: 16, overflow: 'hidden',
-    borderWidth: 1, borderColor: C.line, marginVertical: 8, paddingHorizontal: 8,
+    borderWidth: 1, borderColor: C.pickerBorder, marginVertical: 8, paddingHorizontal: 8,
   },
   wheelBand: {
     position: 'absolute', left: 8, right: 8, top: WHEEL_ROW * ((WHEEL_VISIBLE - 1) / 2), height: WHEEL_ROW,
@@ -2115,10 +2194,10 @@ const styles = StyleSheet.create({
   bold: { fontWeight: '600' },
   hoursRange: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 16 },
   timePill: {
-    minHeight: 40, minWidth: 72, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1, borderColor: C.line,
+    minHeight: 40, minWidth: 72, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: C.line,
     alignItems: 'center', justifyContent: 'center',
   },
-  settingsCard: { backgroundColor: C.surface, borderRadius: 16, padding: 20, marginVertical: 8 },
+  settingsCard: { backgroundColor: C.surface, borderWidth: 1, borderColor: C.surfaceBorder, borderRadius: 22, padding: 20, marginVertical: 8 },
   cardHeading: { marginTop: 0, marginBottom: 8 },
   settingRowTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   rowHeading: { marginTop: 0, marginBottom: 0 }, // no extra margin, so the title is centred on its switch
@@ -2126,24 +2205,24 @@ const styles = StyleSheet.create({
   splashTitle: { fontFamily: SERIF, fontSize: 44, lineHeight: 52, fontWeight: '400', color: C.text }, // light chart: navy
   inlineStepper: { flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: 8 },
   stepButtonSmall: {
-    width: 32, height: 32, borderRadius: 16, backgroundColor: C.surfaceStrong, alignItems: 'center', justifyContent: 'center',
+    width: 32, height: 32, borderRadius: 16, backgroundColor: C.stepFill, borderWidth: 1, borderColor: C.stepBorder, alignItems: 'center', justifyContent: 'center',
   },
   legendRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
   legendSwatch: { width: 14, height: 14, borderRadius: 4 },
-  calendarSelected: { borderWidth: 2, borderColor: C.text }, // white: visible on light and dark days
+  calendarSelected: { borderWidth: 2, borderColor: C.text }, // navy outline on the selected day
   calendarDay: { color: C.text, fontSize: 14, fontWeight: '600' },
-  entry: { backgroundColor: C.surface, borderRadius: 16, padding: 20, marginVertical: 6 },
+  entry: { backgroundColor: C.surface, borderWidth: 1, borderColor: C.surfaceBorder, borderRadius: 22, padding: 20, marginVertical: 6 },
   entryTitle: { fontSize: 16, lineHeight: 24, fontWeight: '600', color: C.text },
   choiceRow: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 8, justifyContent: 'space-between' }, // 2 x 2 grid
   choice: {
     minHeight: 44,
     justifyContent: 'center',
     paddingHorizontal: 16,
-    borderRadius: 12,
+    borderRadius: 999,
     borderWidth: 1,
     borderColor: C.line,
   },
-  choiceSelected: { backgroundColor: C.band, borderColor: C.accent },
+  choiceSelected: { backgroundColor: C.selected, borderColor: '#9FCBEB' },
   choiceText: { color: C.text, fontSize: 16 },
   choiceTextSelected: {}, // 28 Nov: no bold when selected (it made the labels wrap); the fill and outline show the choice
 });

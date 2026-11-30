@@ -2,7 +2,7 @@
   "expo": {
     "name": "Mousse (prototype)",
     "slug": "spiritual-app",
-    "version": "0.9.0",
+    "version": "0.9.1",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "ios": {
@@ -11,6 +11,6 @@
     "plugins": [
       "expo-notifications"
     ],
-    "backgroundColor": "#E8F5FC"
+    "backgroundColor": "#F5FBFE"
   }
 }
