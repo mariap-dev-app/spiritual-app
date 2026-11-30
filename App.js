@@ -20,7 +20,7 @@ import {
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
-import Svg, { Circle, Defs, Ellipse, LinearGradient as SvgLinearGradient, Path, RadialGradient, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, Ellipse, LinearGradient as SvgLinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import * as Notifications from 'expo-notifications';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
@@ -154,7 +154,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.11-dark' },
+        properties: { ...properties, app_version: '0.9.12-dark' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -237,8 +237,32 @@ function formatCountdown(seconds) {
 
 // ---------- Small UI pieces ----------
 
-// Buttons (dark chart, 30 Nov): primary = light blue gradient pill, secondary = light blue outlined
+// Buttons (dark chart, 30 Nov): primary = glass pill, secondary = light blue outlined
 // pill, link = accent text.
+// Glass buttons (30 Nov, dark): thin iridescent outline, like the bubble rims. The stroke is
+// 1.4 px centred on the edge, so 0.7 px shows inside the button.
+let frameIds = 0;
+function IriFrame({ radius }) {
+  const id = useRef(null);
+  if (!id.current) {
+    frameIds += 1;
+    id.current = `if${frameIds}`;
+  }
+  return (
+    <Svg style={StyleSheet.absoluteFill} pointerEvents="none">
+      <Defs>
+        <SvgLinearGradient id={id.current} x1="0" y1="0" x2="1" y2="1">
+          <Stop offset="0" stopColor="#F7B6D2" stopOpacity={0.8} />
+          <Stop offset="0.35" stopColor="#B8F0D0" stopOpacity={0.6} />
+          <Stop offset="0.65" stopColor="#A8D8FF" stopOpacity={0.8} />
+          <Stop offset="1" stopColor="#CDB8FF" stopOpacity={0.6} />
+        </SvgLinearGradient>
+      </Defs>
+      <Rect x="0" y="0" width="100%" height="100%" rx={radius} ry={radius} fill="none" stroke={`url(#${id.current})`} strokeWidth={1.4} />
+    </Svg>
+  );
+}
+
 function Button({ label, onPress, kind = 'primary', disabled }) {
   if (kind === 'primary') {
     return (
@@ -247,10 +271,11 @@ function Button({ label, onPress, kind = 'primary', disabled }) {
         disabled={disabled}
         style={({ pressed }) => [styles.buttonWrap, (pressed || disabled) && { opacity: 0.7 }]}
       >
-        {/* Dark chart: light blue gradient pill at 60 % with a light outline */}
-        <LinearGradient colors={G.cta} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={styles.button}>
+        {/* Glass (30 Nov): translucent light blue fill, iridescent outline, faint glow, light text */}
+        <View style={styles.button}>
+          <IriFrame radius={28} />
           <Text style={styles.buttonText}>{label}</Text>
-        </LinearGradient>
+        </View>
       </Pressable>
     );
   }
@@ -263,6 +288,7 @@ function Button({ label, onPress, kind = 'primary', disabled }) {
         (pressed || disabled) && { opacity: 0.6 },
       ]}
     >
+      {kind === 'secondary' ? <IriFrame radius={28} /> : null}
       <Text style={kind === 'secondary' ? styles.buttonTextSecondary : styles.buttonTextLink}>{label}</Text>
     </Pressable>
   );
@@ -697,7 +723,7 @@ function Screen({ children, onBack, left, right, centered = false, after, scroll
         {left ||
           (onBack ? (
             <Pressable onPress={onBack} hitSlop={8}>
-              <View style={styles.backPill}><Text style={styles.backText}>‹ Home</Text></View>
+              <View style={styles.backPill}><IriFrame radius={17} /><Text style={styles.backText}>‹ Home</Text></View>
             </Pressable>
           ) : (
             <View />
@@ -757,12 +783,12 @@ function StageTopLink({ phase, onMenu, onHome }) {
     <View style={{ minWidth: 90, height: 34 }}>
       <CrossFade active={phase === 'home'} style={StyleSheet.absoluteFill}>
         <Pressable onPress={onMenu} hitSlop={8}>
-          <View style={styles.backPill}><Text style={styles.backText}>{TEXTS.menuLink}</Text></View>
+          <View style={styles.backPill}><IriFrame radius={17} /><Text style={styles.backText}>{TEXTS.menuLink}</Text></View>
         </Pressable>
       </CrossFade>
       <CrossFade active={phase === 'checkin'} style={StyleSheet.absoluteFill}>
         <Pressable onPress={onHome} hitSlop={8}>
-          <View style={styles.backPill}><Text style={styles.backText}>‹ Home</Text></View>
+          <View style={styles.backPill}><IriFrame radius={17} /><Text style={styles.backText}>‹ Home</Text></View>
         </Pressable>
       </CrossFade>
     </View>
@@ -2217,11 +2243,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
     paddingHorizontal: 20, minHeight: 36,
   },
-  backText: { fontSize: 16, lineHeight: 22, fontWeight: '600', color: C.onCta },
+  backText: { fontSize: 16, lineHeight: 22, fontWeight: '600', color: C.text },
   // Dark chart: "‹ Home" and "Menu" in a light blue pill, like the primary button
   backPill: {
     alignSelf: 'flex-start', paddingHorizontal: 14, paddingVertical: 5, borderRadius: 999,
-    backgroundColor: C.cta, borderWidth: 1, borderColor: C.ctaBorder,
+    backgroundColor: 'rgba(201,235,255,0.2)', // glass, with an iridescent outline (IriFrame)
   },
   // Type scale: titles serif Regular 24/32; second phrase of a title, body: Regular 16/24;
   // card and section titles Semi Bold 16; small text Regular 14.
@@ -2247,11 +2273,12 @@ const styles = StyleSheet.create({
   buttonWrap: { marginVertical: 6, borderRadius: 999 },
   button: {
     height: 56, borderRadius: 999, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20,
-    borderWidth: 1, borderColor: C.ctaBorder, overflow: 'hidden', // the gradient gives the fill
+    backgroundColor: 'rgba(201,235,255,0.2)', // glass (30 Nov)
+    shadowColor: '#9FCBEB', shadowOpacity: 0.35, shadowRadius: 12, shadowOffset: { width: 0, height: 0 }, // faint glow
   },
-  buttonText: { color: C.onCta, fontSize: 16, fontWeight: '600' },
+  buttonText: { color: C.text, fontSize: 16, fontWeight: '600' },
   buttonSecondary: {
-    height: 56, borderRadius: 999, borderWidth: 1, borderColor: C.line, backgroundColor: C.secondaryFill,
+    height: 56, borderRadius: 999, backgroundColor: 'rgba(201,235,255,0.04)', // outline only (IriFrame)
     alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20, marginVertical: 6,
   },
   buttonTextSecondary: { color: C.text, fontSize: 16 },
