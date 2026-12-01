@@ -170,7 +170,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.19-dark' },
+        properties: { ...properties, app_version: '0.9.20-dark' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -1759,9 +1759,8 @@ export default function App() {
             />
           }
         >
+          {/* 1 Dec: no explanation under the title */}
           <Title small>{TEXTS.frequencyTitle}</Title>
-          <Gap h={16} />
-          <Text style={[styles.body, styles.m0, styles.center]}>{TEXTS.frequencyBody}</Text>
           <Gap h={16} />
           <Choice
             options={TEXTS.frequencyOptions.map((o) => ({ value: o.hours, label: o.label }))}
