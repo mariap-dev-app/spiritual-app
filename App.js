@@ -154,7 +154,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.14-dark' },
+        properties: { ...properties, app_version: '0.9.15-dark' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -2214,7 +2214,8 @@ export default function App() {
 
 const C = {
   // Dark graphic chart (30 Nov, branch dark-bubbles, artifact "Mousse app flow (bubble chart)")
-  text: '#EAF6FD', // titles and body
+  text: '#DCE9F3', // body text, softened (1 Dec; was #EAF6FD)
+  title: '#D6E6F2', // titles: pale blue-grey (1 Dec)
   accent: '#9FCBEB', // links, small text, tag text
   line: 'rgba(159,203,235,0.6)', // outlines (secondary buttons, pills)
   divider: '#3E5A7A', // menu and settings dividers
@@ -2267,10 +2268,10 @@ const styles = StyleSheet.create({
   // Type scale: titles serif Regular 24/32; second phrase of a title, body: Regular 16/24;
   // card and section titles Semi Bold 16; small text Regular 14.
   title: {
-    fontFamily: SERIF, fontSize: 24, lineHeight: 32, fontWeight: '400', color: C.text,
+    fontFamily: SERIF, fontSize: 22, lineHeight: 30, fontWeight: '400', color: C.title, // 1 Dec: softer (was 24/32, #EAF6FD)
     marginTop: 24, marginBottom: 0, textAlign: 'center', // gaps after a title come from <Gap>
   },
-  titleSmallSize: { fontSize: 20, lineHeight: 28 },
+  titleSmallSize: { fontSize: 19, lineHeight: 27 }, // 1 Dec: was 20/28
   subtitle: { fontSize: 16, lineHeight: 24, fontWeight: '600', color: C.text, marginTop: 8, marginBottom: 4 },
   titleSpace: { height: 88 },
   stageTitles: { height: 96 }, // room for a two-line title (24 + 64 + 8) above the main bubble
