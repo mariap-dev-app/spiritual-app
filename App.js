@@ -50,6 +50,7 @@ Notifications.setNotificationHandler({
 
 const TRIGGER = Notifications.SchedulableTriggerInputTypes || {};
 const DATE_TRIGGER = TRIGGER.DATE || 'date';
+const DAILY_TRIGGER = TRIGGER.DAILY || 'daily';
 const INTERVAL_TRIGGER = TRIGGER.TIME_INTERVAL || 'timeInterval';
 
 async function hasPermission() {
@@ -94,6 +95,16 @@ function planRandomTimes({ frequencyHours, quietStart, quietEnd, reminder }, fro
   const times = [];
   if (!frequencyHours) return times; // "No reminders"
   const practiceAt = reminder ? new Date(reminder.at).getTime() : null;
+  // Repeating practice reminder (1 Dec): same time every day
+  const practiceMin = reminder && reminder.repeat ? new Date(reminder.at).getHours() * 60 + new Date(reminder.at).getMinutes() : null;
+  const clash = (t) => {
+    if (practiceMin != null) {
+      const d = new Date(t);
+      const diff = Math.abs(d.getHours() * 60 + d.getMinutes() - practiceMin);
+      return Math.min(diff, 1440 - diff) <= 30;
+    }
+    return practiceAt != null && Math.abs(t - practiceAt) <= PRACTICE_GAP_MS;
+  };
   const earliest = from.getTime() + MIN_LEAD_MS;
   for (let d = 0; d < MAX_DAYS_AHEAD && times.length < MAX_RANDOM; d += 1) {
     const day = new Date(from.getFullYear(), from.getMonth(), from.getDate() + d);
@@ -107,7 +118,7 @@ function planRandomTimes({ frequencyHours, quietStart, quietEnd, reminder }, fro
       const hi = periodEnd.getTime();
       if (hi - lo > 5 * 60 * 1000) {
         const at = lo + Math.random() * (hi - lo);
-        if (practiceAt == null || Math.abs(at - practiceAt) > PRACTICE_GAP_MS) times.push(new Date(at));
+        if (!clash(at)) times.push(new Date(at));
       }
       start = periodEnd;
     }
@@ -159,7 +170,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.17-dark' },
+        properties: { ...properties, app_version: '0.9.18-dark' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -1229,7 +1240,9 @@ function MoodTracker({ checkins }) {
                             : c.completed === false
                             ? `Stopped after ${Math.round((c.timeSpentSec || 0) / 60)} min`
                             : 'Not started'}
-                          {c.afterGroup
+                          {c.afterChange
+                            ? ` · After: ${{ better: TEXTS.afterBetter, same: TEXTS.afterSame, worse: TEXTS.afterWorse }[c.afterChange]}`
+                            : c.afterGroup
                             ? ` · After: ${groupById(c.afterGroup)?.label}${c.afterEmotion ? ` (${c.afterEmotion})` : ''}`
                             : ''}
                         </Text>
@@ -1329,7 +1342,7 @@ export default function App() {
   useEffect(() => {
     (async () => {
       const s = { ...DEFAULT_SETTINGS, ...(await loadJSON(KEYS.settings, DEFAULT_SETTINGS)) };
-      if (s.reminder && new Date(s.reminder.at).getTime() < Date.now()) s.reminder = null;
+      if (s.reminder && !s.reminder.repeat && new Date(s.reminder.at).getTime() < Date.now()) s.reminder = null;
       if (!s.analyticsId) s.analyticsId = newId();
       playSound = s.sound;
       await cancelOldNotifications(s.reminder?.id);
@@ -1386,7 +1399,7 @@ export default function App() {
     const data = response.notification.request.content.data || {};
     if (data.kind === 'checkin' || data.kind === 'random') {
       // E3 Tapping a reminder → S2
-      if (data.kind === 'checkin') updateSettings({ reminder: null });
+      if (data.kind === 'checkin' && !settingsRef.current.reminder?.repeat) updateSettings({ reminder: null });
       const source = data.kind === 'random' ? 'random_reminder' : 'oneoff_reminder';
       t('reminder_opened', { type: data.kind === 'random' ? 'random' : 'oneoff' });
       setSession({ source });
@@ -1490,6 +1503,35 @@ export default function App() {
   };
 
   // ⚙️ Save the reminder and schedule the notification
+  // Schedules the practice reminder: once at `at`, or every day at that time when `repeat` is on.
+  const schedulePractice = (at, repeat, body, testInSeconds) =>
+    Notifications.scheduleNotificationAsync({
+      content: { title: TEXTS.practiceNotificationTitle, body, sound: settingsRef.current.sound, data: { kind: 'checkin' } },
+      trigger: testInSeconds
+        ? { type: INTERVAL_TRIGGER, seconds: testInSeconds, repeats: false }
+        : repeat
+        ? { type: DAILY_TRIGGER, hour: at.getHours(), minute: at.getMinutes() }
+        : { type: DATE_TRIGGER, date: at },
+    });
+
+  // Settings (1 Dec): "Repeat every day" for the practice reminder
+  const togglePracticeRepeat = async (repeat) => {
+    const r = settingsRef.current.reminder;
+    if (!r) return;
+    if (r.id) await Notifications.cancelScheduledNotificationAsync(r.id).catch(() => {});
+    let at = new Date(r.at);
+    if (!repeat && at.getTime() <= Date.now()) {
+      // back to a single reminder: the next time it comes at that hour
+      const next = new Date();
+      next.setHours(at.getHours(), at.getMinutes(), 0, 0);
+      if (next.getTime() <= Date.now()) next.setDate(next.getDate() + 1);
+      at = next;
+    }
+    const body = r.body || TEXTS.reminderNotificationBody;
+    const id = await schedulePractice(at, repeat, body);
+    await updateAndReplan({ reminder: { ...r, id, at: at.toISOString(), repeat } });
+  };
+
   const saveReminder = async (testInSeconds) => {
     if (!testInSeconds && reminderDraft.getTime() <= Date.now()) {
       setMessage(TEXTS.reminderPast);
@@ -1504,22 +1546,14 @@ export default function App() {
       await Notifications.cancelScheduledNotificationAsync(settings.reminder.id);
     }
     const at = testInSeconds ? new Date(Date.now() + testInSeconds * 1000) : reminderDraft;
-    const id = await Notifications.scheduleNotificationAsync({
-      content: {
-        // Practice reminder (1 Dec): its own title; from S9 it also mentions the planned moment.
-        // Tapping it opens the check-in, like every reminder.
-        title: TEXTS.practiceNotificationTitle,
-        body: reminderOrigin === 's9' ? TEXTS.practiceNotificationBodyS9 : TEXTS.reminderNotificationBody,
-        sound: settings.sound,
-        data: { kind: 'checkin' },
-      },
-      trigger: testInSeconds
-        ? { type: INTERVAL_TRIGGER, seconds: testInSeconds, repeats: false }
-        : { type: DATE_TRIGGER, date: at },
-    });
+    // Practice reminder (1 Dec): its own title; from S9 it also mentions the planned moment.
+    // Tapping it opens the check-in, like every reminder. Keeps "Repeat every day" if it was on.
+    const body = reminderOrigin === 's9' ? TEXTS.practiceNotificationBodyS9 : TEXTS.reminderNotificationBody;
+    const repeat = Boolean(settings.reminder?.repeat) && !testInSeconds;
+    const id = await schedulePractice(at, repeat, body, testInSeconds);
     t('oneoff_reminder_set', { test: Boolean(testInSeconds) });
     const wasOff = !settingsRef.current.notificationsOn;
-    updateSettings({ reminder: { id, at: at.toISOString() }, notificationsOn: true });
+    updateSettings({ reminder: { id, at: at.toISOString(), repeat, body }, notificationsOn: true });
     await updateAndReplan({}); // plan the check-in reminders again around the practice reminder
     void wasOff;
     setScreen('reminderSet');
@@ -1679,9 +1713,6 @@ export default function App() {
             value={settings.frequencyHours}
             onChange={(hours) => updateSettings({ frequencyHours: hours })}
           />
-          {/* 1 Dec: recommendation under the options */}
-          <Gap h={12} />
-          <Text style={[styles.small, styles.center]}>{TEXTS.frequencyNote}</Text>
           {settings.frequencyHours ? (
             // "From ... to ..." as in Settings (28 Nov)
             <HoursRange
@@ -1691,6 +1722,9 @@ export default function App() {
               onTo={(h) => updateSettings({ quietStart: h })}
             />
           ) : null}
+          {/* 1 Dec: recommendation after "From … to …" */}
+          <Gap h={16} />
+          <Text style={[styles.small, styles.center]}>{TEXTS.frequencyNote}</Text>
         </Screen>
       );
       break;
@@ -1982,23 +2016,37 @@ export default function App() {
       break;
     }
 
-    // S15 + S15a: after the practice
-    case 'after':
+    // S15 After the practice (1 Dec): "How are you feeling after the practice?" with three pills;
+    // S16 (specify emotion) is no longer shown
+    case 'after': {
+      const pickAfter = (change) => {
+        updateRecord(session.recordId, { afterChange: change });
+        t('after_check_done', { change });
+        setScreen('thanks');
+      };
       body = (
         <Screen onBack={goHome}>
-          <StateQuestion
-            question={TEXTS.afterQuestion}
-            onPick={(groupId) => {
-              setSession((s) => ({ ...s, afterGroup: groupId }));
-              setScreen('afterSpecify');
-            }}
-          />
-          <View style={{ marginTop: 4 }}>
+          <View style={styles.stageTitles}>
+            <Title>{TEXTS.afterQuestion}</Title>
+          </View>
+          <BreathingBubble />
+          <View style={{ marginTop: 8, gap: 12 }}>
+            {[
+              { key: 'better', label: TEXTS.afterBetter },
+              { key: 'same', label: TEXTS.afterSame },
+              { key: 'worse', label: TEXTS.afterWorse },
+            ].map((o) => (
+              <Pressable key={o.key} onPress={() => pickAfter(o.key)} style={({ pressed }) => [styles.choice, pressed && styles.choiceSelected]}>
+                <Text style={[styles.choiceText, styles.center]}>{o.label}</Text>
+              </Pressable>
+            ))}
+          </View>
+          <View style={{ marginTop: 20 }}>
             <Button
               label={TEXTS.afterSkip}
               kind="link"
               onPress={() => {
-                // Skip: the practice stays saved as done, without the after state → S17
+                // Skip: the practice stays saved as done, without the after answer → S17
                 updateRecord(session.recordId, { afterSkipped: true });
                 t('after_check_skipped');
                 setScreen('thanks');
@@ -2008,23 +2056,7 @@ export default function App() {
         </Screen>
       );
       break;
-
-    // S16 Do you want to specify? (after)
-    case 'afterSpecify':
-      body = (
-        <Screen onBack={goHome} centered>
-          <SpecifyEmotion
-            groupId={session.afterGroup}
-            onPick={(emotion) => {
-              // ⚙️ Save the check-in after the practice
-              updateRecord(session.recordId, { afterGroup: session.afterGroup, afterEmotion: emotion });
-              t('after_check_done');
-              setScreen('thanks');
-            }}
-          />
-        </Screen>
-      );
-      break;
+    }
 
     // S17 Thanks for recording!
     case 'thanks':
@@ -2032,17 +2064,12 @@ export default function App() {
         // Title first, as on every screen (27 Nov)
         <Screen
           centered
-          after={
-            <>
-              <Button label={TEXTS.yes} onPress={() => openReminder('home', 's17')} />
-              <Button label={TEXTS.no} kind="secondary" onPress={goHome} />
-            </>
-          }
+          after={<Button label={TEXTS.endSession} onPress={goHome} />}
         >
+          {/* 1 Dec: no reminder offer after a practice */}
           <Title>{TEXTS.thanksTitle}</Title>
           <Gap h={16} />
-          {/* One font for the text before the buttons (28 Nov) */}
-          <Text style={[styles.body, styles.m0, styles.center]}>{`${TEXTS.thanksBody}\n${TEXTS.anotherSessionAsk}`}</Text>
+          <Text style={[styles.body, styles.m0, styles.center]}>{TEXTS.thanksBody}</Text>
         </Screen>
       );
       break;
@@ -2188,8 +2215,18 @@ export default function App() {
             <Text style={[styles.subtitle, styles.cardHeading]}>{TEXTS.settingsOneOff}</Text>
             <Text style={[styles.small, { marginBottom: 12 }]}>{TEXTS.settingsOneOffNote}</Text>
             <Text style={[styles.body, styles.m0]}>
-              {settings.reminder ? formatReminder(settings.reminder.at) : TEXTS.settingsOneOffNone}
+              {settings.reminder
+                ? settings.reminder.repeat
+                  ? `${TEXTS.settingsEveryDayAt} ${formatTime(new Date(settings.reminder.at))}`
+                  : formatReminder(settings.reminder.at)
+                : TEXTS.settingsOneOffNone}
             </Text>
+            {settings.reminder ? (
+              <View style={styles.cardRow}>
+                <Text style={[styles.body, styles.m0, styles.bold]}>{TEXTS.settingsRepeatDaily}</Text>
+                <Switch trackColor={{ true: C.toggle, false: C.line }} value={Boolean(settings.reminder.repeat)} onValueChange={togglePracticeRepeat} />
+              </View>
+            ) : null}
             <Gap h={10} />
             <Button
               label={settings.reminder ? TEXTS.settingsOneOffChange : TEXTS.settingsOneOffSet}

@@ -24,28 +24,26 @@ export const APP_NAME = 'Mousse';
 export const TEXTS = {
   welcomeTitle: `Welcome to ${APP_NAME}!`,
   // Two paragraphs, split by a blank line (\n\n)
-  welcomeBody: `You cannot always control your circumstances, but you can choose how you respond to them.\n\n${APP_NAME} is a safe place where we guide you to become aware of your emotional state and keep up your daily practice throughout the day.`,
+  welcomeBody: `Some things lie beyond our control, but the way we meet them is something we can take part in. And this is where we can find a little more steadiness.\n\n${APP_NAME} is a safe place where we guide you to become aware of your emotional state and keep up your practice throughout the day.`,
   methodTitle: 'How it works',
   methodSteps: [
     'A few times a day, a reminder invites you to check in and notice how you feel.',
     'You choose the bubble that matches your state.',
     'The app suggests the most relevant practice for the moment.',
-    'You register your new emotional state and set a reminder for the future.',
+    'You register your new emotional state.',
   ],
   welcomeButton: 'Continue',
 
-  permissionTitle: 'Check-in reminders',
+  permissionTitle: 'Allow notifications',
   permissionBody:
     'A few times a day, Mousse invites you to pause and notice how you feel. To do this, it needs permission to send notifications. You can change this later in Settings.',
-  permissionAllow: 'Allow notifications',
-  permissionLater: 'Not now',
-
-  frequencyTitle: 'How often should we invite you to check in?',
+  permissionAllow: 'Allow',
+  permissionLater: "Don't allow",
   frequencyBody:
     "Each check-in reminder comes at a random time between the hours below. When you don't have time for a practice, you can also set a practice reminder later.",
   // S0b note under the options (1 Dec)
-  frequencyNote:
-    'We recommend starting with every 2 hours. Every session may vary between 1 minute and 15 minutes depending on your availability.',
+  frequencyNote: 
+    'We recommend starting with every 3 hours. Every session may vary between 1 minute and 15 minutes depending on your availability.',
   frequencyOptions: [
     { hours: 3, label: 'Every 3 hours' },
     { hours: 2, label: 'Every 2 hours' },
@@ -64,8 +62,12 @@ export const TEXTS = {
   menuSoon: 'Coming after the beta',
 
   checkInQuestion: 'Take a deep breath in.\nHow are you feeling?',
-  afterQuestion: 'Your practice is over.\nHow are you feeling now?',
+  afterQuestion: 'How are you feeling after the practice?',
   afterSkip: 'Skip',
+  // S15 answers (1 Dec)
+  afterBetter: 'Slightly better',
+  afterSame: 'The same',
+  afterWorse: 'Slightly worse',
 
   specifyQuestion: 'Do you want to specify?',
   specifySkip: 'Skip',
@@ -81,6 +83,7 @@ export const TEXTS = {
   thanksTitle: 'Thanks for recording!', // S17 title (27 Nov: title first)
   thanksBody: "It's consistency that matters!",
   anotherSessionAsk: 'Do you want a reminder for your next session?',
+  endSession: 'End this session', // S17 (1 Dec)
   yes: 'Yes!',
   no: 'No',
 
@@ -121,8 +124,10 @@ export const TEXTS = {
   settingsNotifications: 'Notifications',
   settingsOpenPhoneSettings: 'Open iPhone Settings',
   settingsFrequency: 'Check-in reminders',
-  settingsFrequencyNote: 'A few times a day, at a random time, to notice how you feel.',
+  settingsFrequencyNote: 'We will send you reminders to check-in based on your choice.',
   settingsOneOffNote: "One reminder you set yourself, when you can't practise right away.",
+  settingsRepeatDaily: 'Repeat every day', // practice reminder (1 Dec)
+  settingsEveryDayAt: 'Every day at',
   settingsStartingAt: 'Starting at',
   settingsOneOff: 'Practice reminder',
   settingsOneOffNone: 'No practice reminder set.',
