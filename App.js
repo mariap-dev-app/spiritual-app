@@ -2,7 +2,7 @@
 // Screen numbers (S0, S1...) match the FigJam user flow and its Notion text version.
 // Data stays on the phone (AsyncStorage). Content lives in src/content.js.
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
   Animated,
@@ -170,7 +170,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.18-dark' },
+        properties: { ...properties, app_version: '0.9.19-dark' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -721,7 +721,11 @@ function Background() {
 // (or another link, such as "Menu" on Home) and an optional action on the right.
 // centered: the text block sits in the middle, slightly above the exact centre
 // (screens 08 to 12 and 15 in Figma).
+// Back button (1 Dec): App provides the step to go back to for the current screen.
+const BackContext = createContext(null);
+
 function Screen({ children, onBack, left, right, centered = false, after, scroll = true, footer }) {
+  const onPrev = useContext(BackContext);
   const Body = scroll ? ScrollView : View;
   const bodyStyle = [styles.content, centered && styles.centered];
   const content = (
@@ -735,14 +739,25 @@ function Screen({ children, onBack, left, right, centered = false, after, scroll
     <View style={styles.screen}>
       <View style={styles.topBar}>
         {left ||
-          (onBack ? (
+          (onPrev ? (
+            // "‹ Back" on the left, one step back
+            <Pressable onPress={onPrev} hitSlop={8}>
+              <LinearGradient colors={G.cta} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={styles.backPill}><Text style={styles.backText}>‹ Back</Text></LinearGradient>
+            </Pressable>
+          ) : onBack ? (
             <Pressable onPress={onBack} hitSlop={8}>
               <LinearGradient colors={G.cta} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={styles.backPill}><Text style={styles.backText}>‹ Home</Text></LinearGradient>
             </Pressable>
           ) : (
             <View />
           ))}
-        {right || null}
+        {right ||
+          (onPrev && onBack ? (
+            // "Home" on the right when Back is shown
+            <Pressable onPress={onBack} hitSlop={8}>
+              <LinearGradient colors={G.cta} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={styles.backPill}><Text style={styles.backText}>Home</Text></LinearGradient>
+            </Pressable>
+          ) : null)}
       </View>
       <Body style={{ flex: 1 }} contentContainerStyle={scroll ? bodyStyle : undefined}>
         {scroll ? content : <View style={bodyStyle}>{content}</View>}
@@ -975,11 +990,11 @@ function HoursRange({ from, to, onFrom, onTo, style }) {
       {/* 1 Dec: "From" and "to" each take one half, aligned with the two columns of pills above */}
       <View style={[styles.hoursRange, style]}>
         <View style={styles.hoursHalf}>
-          <Text style={[styles.body, styles.m0, styles.hoursLabel]}>{TEXTS.settingsFrom}</Text>
+          <Text style={[styles.small, styles.hoursLabel]}>{TEXTS.settingsFrom}</Text>
           {timePill('from', from)}
         </View>
         <View style={styles.hoursHalf}>
-          <Text style={[styles.body, styles.m0, styles.hoursLabel]}>{TEXTS.settingsTo}</Text>
+          <Text style={[styles.small, styles.hoursLabel]}>{TEXTS.settingsTo}</Text>
           {timePill('to', to)}
         </View>
       </View>
@@ -1024,7 +1039,7 @@ function Choice({ options, value, onChange }) {
           onPress={() => onChange(o.value)}
           style={[styles.choice, styles.choiceHalf, value === o.value && styles.choiceSelected]}
         >
-          <Text style={[styles.choiceText, value === o.value && styles.choiceTextSelected]}>{o.label}</Text>
+          <Text numberOfLines={1} style={[styles.choiceText, styles.center, value === o.value && styles.choiceTextSelected]}>{o.label}</Text>
         </Pressable>
       ))}
     </View>
@@ -1289,6 +1304,7 @@ export default function App() {
   const [reminderReturn, setReminderReturn] = useState('home');
   const [reminderDraft, setReminderDraft] = useState(new Date());
   const [reminderOrigin, setReminderOrigin] = useState('settings');
+  const [reminderBack, setReminderBack] = useState('home'); // screen S9a was opened from (for Back)
   const [reminderChoice, setReminderChoice] = useState(null); // S9a quick choice: 'in30', 'in60', 'evening', 'custom'
   const [message, setMessage] = useState('');
   const [now, setNow] = useState(Date.now());
@@ -1378,6 +1394,13 @@ export default function App() {
   // ----- Check-in records (background steps ⚙️) -----
   const createRecord = (record) => {
     const next = [...checkinsRef.current, record];
+    checkinsRef.current = next;
+    setCheckins(next);
+    saveJSON(KEYS.checkins, next);
+  };
+
+  const deleteRecord = (id) => {
+    const next = checkinsRef.current.filter((c) => c.id !== id);
     checkinsRef.current = next;
     setCheckins(next);
     saveJSON(KEYS.checkins, next);
@@ -1497,6 +1520,7 @@ export default function App() {
     setReminderDraft(base);
     setReminderReturn(returnTo);
     setReminderOrigin(origin);
+    setReminderBack(screen);
     setReminderChoice(null);
     setMessage('');
     setScreen('reminder');
@@ -1617,6 +1641,37 @@ export default function App() {
   };
 
   const group = session.group ? groupById(session.group) : null;
+
+  // Back targets (1 Dec). No Back on Home, the check-in, while the timer runs, after the
+  // practice, or on the confirmation screen. Going back before a practice starts removes the
+  // check-in record created for it, so nothing is saved twice.
+  const BACK = {
+    method: 'welcome',
+    permission: 'method',
+    frequency: 'permission',
+    specify: 'checkin',
+    explain: 'specify',
+    quick: 'explain',
+    reminderAsk: 'quick',
+    time: 'explain',
+    options: 'time',
+    technique: 'options',
+    tracker: 'menu',
+    settings: 'menu',
+  };
+  let backHandler = null;
+  if (screen === 'reminder') backHandler = () => setScreen(reminderBack);
+  else if (screen === 'technique' && session.timerEndAt) backHandler = null;
+  else if (BACK[screen]) {
+    backHandler = () => {
+      if ((screen === 'technique' || screen === 'quick') && session.recordId) {
+        deleteRecord(session.recordId);
+        setSession((s) => ({ ...s, recordId: null }));
+      }
+      setMessage('');
+      setScreen(BACK[screen]);
+    };
+  }
   let body = null;
 
   switch (loaded ? screen : null) {
@@ -2077,55 +2132,37 @@ export default function App() {
     // S9a Set up a reminder (one-off, on a chosen date and time)
     case 'reminder':
       body = (
-        <Screen onBack={goHome}>
+        <Screen onBack={goHome} centered>
           <Title>{TEXTS.reminderTitle}</Title>
           <Gap h={16} />
-          {/* Quick choices (1 Dec); "Choose a time" opens the picker */}
-          {(() => {
-            const evening = new Date();
-            evening.setHours(19, 0, 0, 0);
-            const tomorrow = evening.getTime() <= Date.now() + MIN_LEAD_MS;
-            if (tomorrow) evening.setDate(evening.getDate() + 1);
-            const roundUp = (ms) => {
-              const d = new Date(Date.now() + ms);
+          {/* 1 Dec: quick choices (In 30 min, In 1 hour) and the picker directly on the page */}
+          <Choice
+            options={[
+              { value: 'in30', label: TEXTS.reminderIn30 },
+              { value: 'in60', label: TEXTS.reminderIn60 },
+            ]}
+            value={reminderChoice}
+            onChange={(key) => {
+              const d = new Date(Date.now() + (key === 'in30' ? 30 : 60) * 60 * 1000);
               d.setSeconds(0, 0);
-              return d;
-            };
-            const pick = (key) => {
               setReminderChoice(key);
+              setReminderDraft(d);
               setMessage('');
-              if (key === 'in30') setReminderDraft(roundUp(30 * 60 * 1000));
-              if (key === 'in60') setReminderDraft(roundUp(60 * 60 * 1000));
-              if (key === 'evening') setReminderDraft(new Date(evening));
-            };
-            return (
-              <Choice
-                options={[
-                  { value: 'in30', label: TEXTS.reminderIn30 },
-                  { value: 'in60', label: TEXTS.reminderIn60 },
-                  { value: 'evening', label: tomorrow ? TEXTS.reminderTomorrowEvening : TEXTS.reminderEvening },
-                  { value: 'custom', label: TEXTS.reminderChooseTime },
-                ]}
-                value={reminderChoice}
-                onChange={pick}
-              />
-            );
-          })()}
-          {reminderChoice === 'custom' || (!reminderChoice && settings.reminder) ? (
-            <>
-              <Gap h={8} />
-              <ReminderPicker
-                value={reminderDraft}
-                onChange={(d) => {
-                  setReminderDraft(d);
-                  setMessage('');
-                }}
-              />
-            </>
-          ) : null}
+            }}
+          />
+          <Gap h={8} />
+          <ReminderPicker
+            key={`${reminderChoice}-${reminderChoice ? reminderDraft.getTime() : ''}`}
+            value={reminderDraft}
+            onChange={(d) => {
+              setReminderDraft(d);
+              setReminderChoice(null);
+              setMessage('');
+            }}
+          />
           {message ? <Text style={styles.warning}>{message}</Text> : null}
           <Gap h={26} />
-          <Button label={TEXTS.reminderSave} disabled={!reminderChoice && !settings.reminder} onPress={() => saveReminder()} />
+          <Button label={TEXTS.reminderSave} onPress={() => saveReminder()} />
           {/* Two buttons (27 Nov): for a new reminder "Cancel" goes back; for an existing one
               "Cancel reminder" removes it ("‹ Home" leaves without changes). */}
           {settings.reminder ? (
@@ -2285,7 +2322,7 @@ export default function App() {
                 : screen
             }
           >
-            {body}
+            <BackContext.Provider value={backHandler}>{body}</BackContext.Provider>
           </ScreenFade>
         </Animated.View>
       ) : null}
@@ -2443,11 +2480,11 @@ const styles = StyleSheet.create({
   cardRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 16 },
   choiceHalf: { width: '48%', alignItems: 'center' },
   bold: { fontWeight: '600' },
-  hoursRange: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 16 },
-  hoursHalf: { width: '48%', flexDirection: 'row', alignItems: 'center', gap: 8 },
-  hoursLabel: { minWidth: 40 },
+  hoursRange: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', marginTop: 16 },
+  hoursHalf: { width: '48%' }, // 1 Dec: label above, time button the width of the column above
+  hoursLabel: { textAlign: 'center', marginBottom: 6 },
   timePill: {
-    minHeight: 44, flex: 1, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: C.line,
+    minHeight: 44, alignSelf: 'stretch', paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: C.line,
     alignItems: 'center', justifyContent: 'center',
   },
   settingsCard: { backgroundColor: C.surface, borderWidth: 1, borderColor: C.surfaceBorder, borderRadius: 22, padding: 20, marginVertical: 8 },
@@ -2470,7 +2507,7 @@ const styles = StyleSheet.create({
   choice: {
     minHeight: 44,
     justifyContent: 'center',
-    paddingHorizontal: 16,
+    paddingHorizontal: 8, // 1 Dec: room for "Every 3 hours" on one line
     borderRadius: 999,
     borderWidth: 1,
     borderColor: C.line,
