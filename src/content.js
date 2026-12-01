@@ -131,6 +131,11 @@ export const TEXTS = {
   settingsFrequencyNote: 'One reminder in each period, at a surprise moment.',
   settingsOneOffNote: "One reminder you set yourself, when you can't practise right away.",
   settingsRepeatDaily: 'Repeat every day', // practice reminder (1 Dec)
+  settingsAppearance: 'Appearance', // light-mode branch (1 Dec)
+  settingsAppearanceNote: 'Automatic follows your iPhone setting.',
+  appearanceSystem: 'Automatic',
+  appearanceLight: 'Light',
+  appearanceDark: 'Dark',
   settingsEveryDayAt: 'Every day at',
   settingsStartingAt: 'Starting at',
   settingsOneOff: 'Practice reminder',

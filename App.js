@@ -12,6 +12,7 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
+  useColorScheme,
   Switch,
   Text,
   Vibration,
@@ -176,7 +177,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.23-dark' },
+        properties: { ...properties, app_version: '0.9.24-light-mode' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -206,6 +207,7 @@ const DEFAULT_SETTINGS = {
   quietStart: 22,
   quietEnd: 9, // "Starting at" in Settings: first possible reminder of the day
   sound: true,
+  appearance: 'system', // light-mode branch: 'system' (follows the iPhone), 'light' or 'dark'
   randomPlan: [], // planned random reminder times (ISO), for "Next reminder" on Home
   analyticsId: null, // random anonymous ID, not linked to the person
 };
@@ -274,10 +276,10 @@ function IriFrame({ radius }) {
     <Svg style={StyleSheet.absoluteFill} pointerEvents="none">
       <Defs>
         <SvgLinearGradient id={id.current} x1="0" y1="0" x2="1" y2="1">
-          <Stop offset="0" stopColor="#F7B6D2" stopOpacity={0.8} />
-          <Stop offset="0.35" stopColor="#B8F0D0" stopOpacity={0.6} />
-          <Stop offset="0.65" stopColor="#A8D8FF" stopOpacity={0.8} />
-          <Stop offset="1" stopColor="#CDB8FF" stopOpacity={0.6} />
+          <Stop offset="0" stopColor={B.rim[0]} stopOpacity={0.8} />
+          <Stop offset="0.35" stopColor={B.rim[1]} stopOpacity={0.6} />
+          <Stop offset="0.65" stopColor={B.rim[2]} stopOpacity={0.8} />
+          <Stop offset="1" stopColor={B.rim[3]} stopOpacity={0.6} />
         </SvgLinearGradient>
       </Defs>
       <Rect x="0" y="0" width="100%" height="100%" rx={radius} ry={radius} fill="none" stroke={`url(#${id.current})`} strokeWidth={1.4} />
@@ -452,19 +454,19 @@ function SoapBubble({ size, tint = '#9FCBEB', showSpot = true }) {
   }, [still, spin, cfg]);
   const rotate = spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', `${cfg.dir * 360}deg`] });
   const r = size / 2;
-  const sw = 0.7; // rim width: 0.7 px on every bubble (30 Nov)
+  const sw = B.rimWidth; // rim width: 0.7 px on every bubble in dark mode (30 Nov), 1 px in light mode
   return (
     <View style={{ position: 'absolute', top: 0, left: 0, width: size, height: size }}>
       {/* Body and inner glow */}
       <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
         <Defs>
           <RadialGradient id={id.body} cx="50%" cy="45%" r="50%">
-            <Stop offset="0" stopColor={tint} stopOpacity={0.04} />
-            <Stop offset="0.75" stopColor={tint} stopOpacity={0.1} />
-            <Stop offset="1" stopColor={tint} stopOpacity={0.3} />
+            <Stop offset="0" stopColor={tint} stopOpacity={B.body[0]} />
+            <Stop offset="0.75" stopColor={tint} stopOpacity={B.body[1]} />
+            <Stop offset="1" stopColor={tint} stopOpacity={B.body[2]} />
           </RadialGradient>
           <RadialGradient id={id.glow} cx="50%" cy="88%" r="45%">
-            <Stop offset="0" stopColor="#FFFFFF" stopOpacity={0.14} />
+            <Stop offset="0" stopColor="#FFFFFF" stopOpacity={B.glow} />
             <Stop offset="1" stopColor="#FFFFFF" stopOpacity={0} />
           </RadialGradient>
         </Defs>
@@ -476,10 +478,10 @@ function SoapBubble({ size, tint = '#9FCBEB', showSpot = true }) {
         <Svg width={size} height={size}>
           <Defs>
             <SvgLinearGradient id={id.rim} x1="0" y1="0" x2="1" y2="1">
-              <Stop offset="0" stopColor="#F7B6D2" stopOpacity={0.75} />
-              <Stop offset="0.35" stopColor="#B8F0D0" stopOpacity={0.55} />
-              <Stop offset="0.65" stopColor="#A8D8FF" stopOpacity={0.75} />
-              <Stop offset="1" stopColor="#CDB8FF" stopOpacity={0.55} />
+              <Stop offset="0" stopColor={B.rim[0]} stopOpacity={B.rimOpacity[0]} />
+              <Stop offset="0.35" stopColor={B.rim[1]} stopOpacity={B.rimOpacity[1]} />
+              <Stop offset="0.65" stopColor={B.rim[2]} stopOpacity={B.rimOpacity[2]} />
+              <Stop offset="1" stopColor={B.rim[3]} stopOpacity={B.rimOpacity[3]} />
             </SvgLinearGradient>
           </Defs>
           <Circle cx={r} cy={r} r={r - sw / 2} fill="none" stroke={`url(#${id.rim})`} strokeWidth={sw} />
@@ -502,7 +504,7 @@ function BubbleSpot({ size }) {
     <Svg width={size} height={size} style={{ position: 'absolute', top: 0, left: 0 }} pointerEvents="none">
       <Defs>
         <RadialGradient id={id.current} cx="50%" cy="50%" r="50%">
-          <Stop offset="0" stopColor="#FFFFFF" stopOpacity={0.75} />
+          <Stop offset="0" stopColor="#FFFFFF" stopOpacity={B.spot} />
           <Stop offset="1" stopColor="#FFFFFF" stopOpacity={0} />
         </RadialGradient>
       </Defs>
@@ -1043,14 +1045,14 @@ function InlineStepper({ label, value, onMinus, onPlus, style }) {
 }
 
 // A row of options where one is selected (frequency).
-function Choice({ options, value, onChange }) {
+function Choice({ options, value, onChange, thirds }) {
   return (
     <View style={styles.choiceRow}>
       {options.map((o) => (
         <Pressable
           key={String(o.value)}
           onPress={() => onChange(o.value)}
-          style={[styles.choice, styles.choiceHalf, value === o.value && styles.choiceSelected]}
+          style={[styles.choice, thirds ? styles.choiceThird : styles.choiceHalf, value === o.value && styles.choiceSelected]}
         >
           <Text numberOfLines={1} style={[styles.choiceText, styles.center, value === o.value && styles.choiceTextSelected]}>{o.label}</Text>
         </Pressable>
@@ -1311,6 +1313,12 @@ function ScreenFade({ screenKey, children }) {
 export default function App() {
   const [loaded, setLoaded] = useState(false);
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);
+  // Light or dark mode (light-mode branch): follows the iPhone unless chosen in Settings.
+  // The colours are switched before anything below draws, so every screen uses the new ones.
+  const phoneScheme = useColorScheme();
+  const appearance = settings.appearance || 'system';
+  const mode = appearance === 'system' ? (phoneScheme === 'light' ? 'light' : 'dark') : appearance;
+  applyTheme(mode);
   const [checkins, setCheckins] = useState([]);
   const [screen, setScreen] = useState('home');
   const [session, setSession] = useState({});
@@ -2240,6 +2248,22 @@ export default function App() {
             </View>
           </View>
 
+          {/* Appearance (light-mode branch) */}
+          <View style={styles.settingsCard}>
+            <Text style={[styles.subtitle, styles.cardHeading]}>{TEXTS.settingsAppearance}</Text>
+            <Text style={[styles.small, { marginBottom: 12 }]}>{TEXTS.settingsAppearanceNote}</Text>
+            <Choice
+              thirds
+              options={[
+                { value: 'system', label: TEXTS.appearanceSystem },
+                { value: 'light', label: TEXTS.appearanceLight },
+                { value: 'dark', label: TEXTS.appearanceDark },
+              ]}
+              value={appearance}
+              onChange={(v) => updateSettings({ appearance: v })}
+            />
+          </View>
+
           {/* Card 2: daily (random) reminders, with when they start and stop */}
           <View style={styles.settingsCard}>
             <Text style={[styles.subtitle, styles.cardHeading]}>{TEXTS.settingsFrequency}</Text>
@@ -2324,7 +2348,7 @@ export default function App() {
   const contentRise = contentFade.interpolate({ inputRange: [0, 1], outputRange: [MOTION.rise, 0] });
   return (
     <View style={styles.root}>
-      <StatusBar style="light" />
+      <StatusBar style={mode === 'light' ? 'dark' : 'light'} />
       {/* One background for every screen, so it never restarts when the screen changes */}
       <Background />
       {loaded && splashTimeUp ? (
@@ -2356,7 +2380,9 @@ export default function App() {
 
 // ---------- Styles: dark bubble chart (30 November 2026, branch dark-bubbles) ----------
 
-const C = {
+// Colours. Dark = the dark bubble chart; Light = the light version (light-mode branch, 1 Dec,
+// from the preview "mousse-light-preview.png"). C, G and B hold the current mode's values.
+const DARK_C = {
   // Dark graphic chart (30 Nov, branch dark-bubbles, artifact "Mousse app flow (bubble chart)")
   text: '#DCE9F3', // body text, softened (1 Dec; was #EAF6FD)
   title: '#D6E6F2', // titles: pale blue-grey (1 Dec)
@@ -2383,19 +2409,82 @@ const C = {
   inconsistent: '#C9EBFF', // mood tracker: 1 or 2 check-ins (light blue)
   onInconsistent: '#0A1A2E',
   toggle: '#9FCBEB', // switch on
+  ctaEdge: 'rgba(234,246,253,0.25)', // primary button and back pill outline
+  secondaryBorder: 'rgba(205,184,255,0.45)', // secondary button outline (lavender)
+  selectedBorder: '#9FCBEB', // selected option pill outline
 };
 
-// Gradients
-const G = {
+const LIGHT_C = {
+  text: '#3A4C5E', // body text: dark blue-grey
+  title: '#3E5873', // titles: muted blue-grey
+  accent: '#4E86B5', // links, small text, tag text
+  line: 'rgba(78,134,181,0.45)',
+  divider: '#D3DCE6',
+  onCta: '#2E4560',
+  cta: 'rgba(205,184,255,0.45)',
+  ctaBorder: 'rgba(62,88,115,0.2)',
+  surface: 'rgba(255,255,255,0.6)', // cards: white glass
+  surfaceBorder: 'rgba(62,88,115,0.12)',
+  surfaceStrong: 'rgba(78,134,181,0.12)',
+  stepFill: 'rgba(255,255,255,0.65)',
+  stepBorder: 'rgba(62,88,115,0.2)',
+  surfaceSoft: 'rgba(62,88,115,0.06)',
+  band: 'rgba(78,134,181,0.12)',
+  selected: 'rgba(159,203,235,0.35)',
+  picker: 'rgba(255,255,255,0.9)',
+  pickerBorder: '#D3DCE6',
+  secondaryFill: 'rgba(255,255,255,0.45)',
+  warning: '#B5523E',
+  consistent: '#2E6A93', // mood tracker: at least 3 check-ins (dark blue)
+  onConsistent: '#FFFFFF',
+  inconsistent: '#C9E3F5', // mood tracker: 1 or 2 check-ins (light blue)
+  onInconsistent: '#2E4560',
+  toggle: '#7DB6E6',
+  ctaEdge: 'rgba(62,88,115,0.15)',
+  secondaryBorder: 'rgba(150,125,220,0.5)',
+  selectedBorder: '#7DB6E6',
+};
+
+const DARK_G = {
   background: ['#05070B', '#0A0D14', '#070A10'], // near-black navy, diagonal
   cta: ['rgba(247,182,210,0.25)', 'rgba(205,184,255,0.25)', 'rgba(168,216,255,0.25)'], // pale pink → lavender → light blue (1 Dec)
 };
+const LIGHT_G = {
+  background: ['#F6F8FC', '#EDF2F8', '#F5F1F8'], // soft pearl, diagonal
+  cta: ['rgba(247,182,210,0.5)', 'rgba(205,184,255,0.5)', 'rgba(168,216,255,0.5)'], // same pastels, stronger on light
+};
+
+// Bubble drawing: body tint opacities (centre, 75 %, edge), bottom glow, rim colours, highlight spot.
+const DARK_B = {
+  body: [0.04, 0.1, 0.3], glow: 0.14, spot: 0.75, rimWidth: 0.7,
+  rim: ['#F7B6D2', '#B8F0D0', '#A8D8FF', '#CDB8FF'], rimOpacity: [0.75, 0.55, 0.75, 0.55],
+};
+const LIGHT_B = {
+  body: [0.1, 0.22, 0.55], glow: 0.55, spot: 0.95, rimWidth: 1,
+  rim: ['#E994BC', '#7FCFA4', '#7DB6E6', '#A893E6'], rimOpacity: [0.9, 0.8, 0.9, 0.8],
+};
+
+const C = { ...DARK_C };
+const G = { ...DARK_G };
+const B = { ...DARK_B };
+let currentMode = 'dark';
+
+// Switch every colour to the given mode ('light' or 'dark') and rebuild the styles.
+function applyTheme(mode) {
+  if (mode === currentMode) return;
+  currentMode = mode;
+  Object.assign(C, mode === 'light' ? LIGHT_C : DARK_C);
+  Object.assign(G, mode === 'light' ? LIGHT_G : DARK_G);
+  Object.assign(B, mode === 'light' ? LIGHT_B : DARK_B);
+  styles = makeStyles();
+}
 
 // Fonts: titles use a serif (the chart uses Newsreader; Georgia is built into iOS and is
 // the chart's fallback), everything else the system sans serif (the chart uses Inter).
 const SERIF = 'Georgia';
 
-const styles = StyleSheet.create({
+function makeStyles() {
+  return StyleSheet.create({
   root: { flex: 1, backgroundColor: '#E8F5FC' },
   screen: { flex: 1, paddingTop: 56 },
   content: { paddingHorizontal: 28, paddingBottom: 48 },
@@ -2407,7 +2496,7 @@ const styles = StyleSheet.create({
   // Dark chart: "‹ Home" and "Menu" in a light blue pill, like the primary button
   backPill: {
     alignSelf: 'flex-start', paddingHorizontal: 14, paddingVertical: 5, borderRadius: 999,
-    borderWidth: 0.7, borderColor: 'rgba(234,246,253,0.25)', overflow: 'hidden', // pastel gradient fill (1 Dec)
+    borderWidth: 0.7, borderColor: C.ctaEdge, overflow: 'hidden', // pastel gradient fill (1 Dec)
   },
   // Type scale: titles serif Regular 24/32; second phrase of a title, body: Regular 16/24;
   // card and section titles Semi Bold 16; small text Regular 14.
@@ -2433,11 +2522,11 @@ const styles = StyleSheet.create({
   buttonWrap: { marginVertical: 6, borderRadius: 999 },
   button: {
     height: 56, borderRadius: 999, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20,
-    borderWidth: 0.7, borderColor: 'rgba(234,246,253,0.25)', overflow: 'hidden', // pastel gradient fill (1 Dec)
+    borderWidth: 0.7, borderColor: C.ctaEdge, overflow: 'hidden', // pastel gradient fill (1 Dec)
   },
   buttonText: { color: C.text, fontSize: 16, fontWeight: '600' },
   buttonSecondary: {
-    height: 56, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(205,184,255,0.45)', // lavender outline (1 Dec)
+    height: 56, borderRadius: 999, borderWidth: 1, borderColor: C.secondaryBorder, // lavender outline (1 Dec)
     alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20, marginVertical: 6,
   },
   buttonTextSecondary: { color: C.text, fontSize: 16 },
@@ -2493,6 +2582,7 @@ const styles = StyleSheet.create({
   stepNumber: { fontSize: 14, lineHeight: 24, fontWeight: '600', color: C.accent, minWidth: 12 },
   cardRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 16 },
   choiceHalf: { width: '48%', alignItems: 'center' },
+  choiceThird: { width: '31.5%', alignItems: 'center' },
   bold: { fontWeight: '600' },
   hoursRange: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', marginTop: 16 },
   hoursHalf: { width: '48%' }, // 1 Dec: label above, time button the width of the column above
@@ -2526,7 +2616,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: C.line,
   },
-  choiceSelected: { backgroundColor: C.selected, borderColor: '#9FCBEB' },
+  choiceSelected: { backgroundColor: C.selected, borderColor: C.selectedBorder },
   choiceText: { color: C.text, fontSize: 16 },
   choiceTextSelected: {}, // 28 Nov: no bold when selected (it made the labels wrap); the fill and outline show the choice
 });
+}
+let styles = makeStyles();
