@@ -39,10 +39,12 @@ export const TEXTS = {
     'A few times a day, Mousse invites you to pause and notice how you feel. To do this, it needs permission to send notifications. You can change this later in Settings.',
   permissionAllow: 'Allow',
   permissionLater: "Don't allow",
+
+  frequencyTitle: 'How often should we invite you to check in?',
   frequencyBody:
     "Each check-in reminder comes at a random time between the hours below. When you don't have time for a practice, you can also set a practice reminder later.",
   // S0b note under the options (1 Dec)
-  frequencyNote: 
+  frequencyNote:
     'We recommend starting with every 3 hours. Every session may vary between 1 minute and 15 minutes depending on your availability.',
   frequencyOptions: [
     { hours: 3, label: 'Every 3 hours' },
