@@ -90,6 +90,9 @@ const MIN_LEAD_MS = 10 * 60 * 1000; // never less than 10 minutes from now
 // hours start) are cut into periods of `frequencyHours`, with one random time per period.
 // 1 Dec: no check-in reminder within 30 minutes of the practice reminder.
 const PRACTICE_GAP_MS = 30 * 60 * 1000;
+// 1 Dec: every floating bubble (background and Home) moves at the same speed, in px per second.
+const FLOAT_SPEED = 25;
+const floatDuration = (dx, dy) => Math.max(3000, (Math.hypot(dx, dy) / FLOAT_SPEED) * 1000);
 // 1 Dec: two check-in reminders are always at least 1 hour apart.
 const MIN_GAP_MS = 60 * 60 * 1000;
 
@@ -173,7 +176,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.21-dark' },
+        properties: { ...properties, app_version: '0.9.22-dark' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -647,6 +650,9 @@ const BG_BLOBS = [
   { left: -60, top: 380, size: 170, img: 'blue' },
   { left: 230, top: 20, size: 150, img: 'lavender' },
   { left: 180, top: 690, size: 210, img: 'pink' },
+  // 1 Dec: two medium bubbles (60 and 72 px, still smaller than the emotion bubbles)
+  { left: 290, top: 470, size: 72, img: 'peach' },
+  { left: 40, top: 230, size: 60, img: 'green' },
 ];
 const BG_BUBBLE_OPACITY = 0.35; // same drawing as the tappable bubbles, at 35 % (30 Nov)
 
@@ -679,7 +685,9 @@ function Blob({ left, top, size, img, still }) {
       if (stopped) return;
       const x = -size * 0.3 + Math.random() * (width - size * 0.4);
       const y = -size * 0.3 + Math.random() * (height - size * 0.4);
-      anim = Animated.timing(pos, { toValue: { x: x - left, y: y - top }, duration: 14000 + Math.random() * 8000, easing: Easing.inOut(Easing.ease), useNativeDriver: true });
+      const from = { x: pos.x.__getValue(), y: pos.y.__getValue() };
+      const to = { x: x - left, y: y - top };
+      anim = Animated.timing(pos, { toValue: to, duration: floatDuration(to.x - from.x, to.y - from.y), easing: Easing.inOut(Easing.ease), useNativeDriver: true });
       anim.start(({ finished }) => finished && step());
     };
     step();
@@ -851,7 +859,9 @@ function CheckinStage({ phase, question, onTapBubble, onPick }) {
     const step = () => {
       if (stopped) return;
       const target = { x: (Math.random() * 2 - 1) * maxX, y: -40 + Math.random() * 300 };
-      anim = Animated.timing(pos, { toValue: target, duration: 3000 + Math.random() * 1500 /* 30 Nov: slower again, 3 to 4.5 s per move */, easing: Easing.inOut(Easing.ease), useNativeDriver: true });
+      const from = { x: pos.x.__getValue(), y: pos.y.__getValue() };
+      // same pace as the background bubbles (1 Dec)
+      anim = Animated.timing(pos, { toValue: target, duration: floatDuration(target.x - from.x, target.y - from.y), easing: Easing.inOut(Easing.ease), useNativeDriver: true });
       anim.start(({ finished }) => finished && step());
     };
     step();

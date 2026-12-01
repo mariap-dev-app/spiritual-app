@@ -126,7 +126,7 @@ export const TEXTS = {
   settingsNotifications: 'Notifications',
   settingsOpenPhoneSettings: 'Open iPhone Settings',
   settingsFrequency: 'Check-in reminders',
-  settingsFrequencyNote: 'One reminder in each period, at a surprise moment, so you check in with how you really feel.',
+  settingsFrequencyNote: 'One reminder in each period, at a surprise moment.',
   settingsOneOffNote: "One reminder you set yourself, when you can't practise right away.",
   settingsRepeatDaily: 'Repeat every day', // practice reminder (1 Dec)
   settingsEveryDayAt: 'Every day at',
