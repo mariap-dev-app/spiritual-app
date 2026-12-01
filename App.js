@@ -177,7 +177,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.24-light-mode' },
+        properties: { ...properties, app_version: '0.9.25-light-mode' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -454,7 +454,7 @@ function SoapBubble({ size, tint = '#9FCBEB', showSpot = true }) {
   }, [still, spin, cfg]);
   const rotate = spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', `${cfg.dir * 360}deg`] });
   const r = size / 2;
-  const sw = B.rimWidth; // rim width: 0.7 px on every bubble in dark mode (30 Nov), 1 px in light mode
+  const sw = B.rimWidth; // rim width: 0.7 px on every bubble (30 Nov)
   return (
     <View style={{ position: 'absolute', top: 0, left: 0, width: size, height: size }}>
       {/* Body and inner glow */}
@@ -478,10 +478,10 @@ function SoapBubble({ size, tint = '#9FCBEB', showSpot = true }) {
         <Svg width={size} height={size}>
           <Defs>
             <SvgLinearGradient id={id.rim} x1="0" y1="0" x2="1" y2="1">
-              <Stop offset="0" stopColor={B.rim[0]} stopOpacity={B.rimOpacity[0]} />
-              <Stop offset="0.35" stopColor={B.rim[1]} stopOpacity={B.rimOpacity[1]} />
-              <Stop offset="0.65" stopColor={B.rim[2]} stopOpacity={B.rimOpacity[2]} />
-              <Stop offset="1" stopColor={B.rim[3]} stopOpacity={B.rimOpacity[3]} />
+              <Stop offset="0" stopColor={B.rimTint ? tint : B.rim[0]} stopOpacity={B.rimOpacity[0]} />
+              <Stop offset="0.35" stopColor={B.rimTint ? tint : B.rim[1]} stopOpacity={B.rimOpacity[1]} />
+              <Stop offset="0.65" stopColor={B.rimTint ? tint : B.rim[2]} stopOpacity={B.rimOpacity[2]} />
+              <Stop offset="1" stopColor={B.rimTint ? tint : B.rim[3]} stopOpacity={B.rimOpacity[3]} />
             </SvgLinearGradient>
           </Defs>
           <Circle cx={r} cy={r} r={r - sw / 2} fill="none" stroke={`url(#${id.rim})`} strokeWidth={sw} />
@@ -2450,7 +2450,7 @@ const DARK_G = {
   cta: ['rgba(247,182,210,0.25)', 'rgba(205,184,255,0.25)', 'rgba(168,216,255,0.25)'], // pale pink → lavender → light blue (1 Dec)
 };
 const LIGHT_G = {
-  background: ['#F6F8FC', '#EDF2F8', '#F5F1F8'], // soft pearl, diagonal
+  background: ['#F2F7FC', '#E4EFF9', '#ECF4FB'], // light blue, diagonal (1 Dec)
   cta: ['rgba(247,182,210,0.5)', 'rgba(205,184,255,0.5)', 'rgba(168,216,255,0.5)'], // same pastels, stronger on light
 };
 
@@ -2460,8 +2460,9 @@ const DARK_B = {
   rim: ['#F7B6D2', '#B8F0D0', '#A8D8FF', '#CDB8FF'], rimOpacity: [0.75, 0.55, 0.75, 0.55],
 };
 const LIGHT_B = {
-  body: [0.1, 0.22, 0.55], glow: 0.55, spot: 0.95, rimWidth: 1,
-  rim: ['#E994BC', '#7FCFA4', '#7DB6E6', '#A893E6'], rimOpacity: [0.9, 0.8, 0.9, 0.8],
+  body: [0.1, 0.22, 0.55], glow: 0.55, spot: 0.95, rimWidth: 0.7,
+  // 1 Dec: rim 0.7 px in the bubble's own colour (not iridescent)
+  rimTint: true, rim: ['#E994BC', '#7FCFA4', '#7DB6E6', '#A893E6'], rimOpacity: [1, 1, 1, 1],
 };
 
 const C = { ...DARK_C };
