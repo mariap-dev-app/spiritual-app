@@ -177,7 +177,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.27-light-mode' },
+        properties: { ...properties, app_version: '0.9.28-light-mode' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -430,8 +430,9 @@ function OrganicShape({ width, height, shape, stops }) {
 // Soap bubble drawn in code (30 Nov, dark): no white arc. A soft highlight spot (top left)
 // that stays still like a reflected window, a thin iridescent rim whose colours slowly swirl
 // around the edge, and a faint inner glow at the bottom where light passes through.
-// Pastel rainbow for the soap film (light mode, 1 Dec): pink, peach, yellow, green, blue, lavender, pink.
-const RAINBOW = ['#FFB3C7', '#FFD3A8', '#FFF0A8', '#B8F0C8', '#A8D8FF', '#C9B8FF', '#FFB3E6'];
+// Soap film colours (light mode, 1 Dec; 0.9.28: only the button colours): pink, lavender, blue,
+// lavender, pink, so the gradient loops smoothly.
+const RAINBOW = ['#F7B6D2', '#CDB8FF', '#A8D8FF', '#CDB8FF', '#F7B6D2'];
 
 const BUBBLE_TINT = {
   main: '#9FCBEB', blue: '#9FCBEB',
@@ -2492,7 +2493,7 @@ const LIGHT_B = {
   body: [0.05, 0.2, 0.45], glow: 0.5, spot: 0.95, rimWidth: 0.7,
   // 1 Dec (0.9.27, option B): soft rainbow film at 45 % over the bubble's colour, rainbow rim 0.7 px
   film: 0.45,
-  rimTint: false, rim: ['#FFB3C7', '#FFF0A8', '#A8D8FF', '#C9B8FF'], rimOpacity: [1, 1, 1, 1],
+  rimTint: false, rim: ['#F7B6D2', '#CDB8FF', '#A8D8FF', '#CDB8FF'], rimOpacity: [1, 1, 1, 1],
 };
 
 const C = { ...DARK_C };
