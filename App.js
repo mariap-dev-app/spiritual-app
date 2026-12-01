@@ -90,6 +90,8 @@ const MIN_LEAD_MS = 10 * 60 * 1000; // never less than 10 minutes from now
 // hours start) are cut into periods of `frequencyHours`, with one random time per period.
 // 1 Dec: no check-in reminder within 30 minutes of the practice reminder.
 const PRACTICE_GAP_MS = 30 * 60 * 1000;
+// 1 Dec: two check-in reminders are always at least 1 hour apart.
+const MIN_GAP_MS = 60 * 60 * 1000;
 
 function planRandomTimes({ frequencyHours, quietStart, quietEnd, reminder }, from = new Date()) {
   const times = [];
@@ -114,7 +116,8 @@ function planRandomTimes({ frequencyHours, quietStart, quietEnd, reminder }, fro
     end.setHours(quietStart, 0, 0, 0);
     while (start < end && times.length < MAX_RANDOM) {
       const periodEnd = new Date(Math.min(start.getTime() + frequencyHours * 3600 * 1000, end.getTime()));
-      const lo = Math.max(start.getTime(), earliest);
+      const last = times.length ? times[times.length - 1].getTime() : 0;
+      const lo = Math.max(start.getTime(), earliest, last + MIN_GAP_MS);
       const hi = periodEnd.getTime();
       if (hi - lo > 5 * 60 * 1000) {
         const at = lo + Math.random() * (hi - lo);
@@ -170,7 +173,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.20-dark' },
+        properties: { ...properties, app_version: '0.9.21-dark' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -1759,8 +1762,10 @@ export default function App() {
             />
           }
         >
-          {/* 1 Dec: no explanation under the title */}
           <Title small>{TEXTS.frequencyTitle}</Title>
+          {/* 1 Dec: one short line on how reminders come */}
+          <Gap h={12} />
+          <Text style={[styles.small, styles.center]}>{TEXTS.checkinHow}</Text>
           <Gap h={16} />
           <Choice
             options={TEXTS.frequencyOptions.map((o) => ({ value: o.hours, label: o.label }))}
