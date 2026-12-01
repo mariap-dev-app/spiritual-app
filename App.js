@@ -154,7 +154,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.15-dark' },
+        properties: { ...properties, app_version: '0.9.16-dark' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -1810,10 +1810,11 @@ export default function App() {
               {session.emotion ? ` · ${session.emotion}` : ''}
             </Text>
           </View>
+          {/* 1 Dec: the explanation first, in the title font; the question below, in the body font */}
           <Gap h={16} />
-          <Title style={styles.m0}>{group.question}</Title>
+          <Title style={styles.m0}>{group.explanation}</Title>
           <Gap h={16} />
-          <Text style={[styles.body, styles.m0, styles.center]}>{group.explanation}</Text>
+          <Text style={[styles.body, styles.m0, styles.center]}>{group.question}</Text>
         </Screen>
       );
       break;
@@ -1939,7 +1940,8 @@ export default function App() {
             running ? (
               <FadeIn visible key="running">
                 <Text style={[styles.countdown, { marginTop: 6 }]}>{formatCountdown(remaining)}</Text>
-                <Button label={TEXTS.timerStop} kind="secondary" onPress={stopTimer} />
+                {/* 1 Dec: Stop as a blue text link, like Skip */}
+                <Button label={TEXTS.timerStop} kind="link" onPress={stopTimer} />
               </FadeIn>
             ) : (
               <FadeIn visible key="setup">
