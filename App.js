@@ -21,7 +21,7 @@ import {
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
-import Svg, { Circle, Defs, Ellipse, LinearGradient as SvgLinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, Ellipse, G as SvgG, LinearGradient as SvgLinearGradient, Mask, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import * as Notifications from 'expo-notifications';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
@@ -177,7 +177,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.26-light-mode' },
+        properties: { ...properties, app_version: '0.9.27-light-mode' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -430,6 +430,9 @@ function OrganicShape({ width, height, shape, stops }) {
 // Soap bubble drawn in code (30 Nov, dark): no white arc. A soft highlight spot (top left)
 // that stays still like a reflected window, a thin iridescent rim whose colours slowly swirl
 // around the edge, and a faint inner glow at the bottom where light passes through.
+// Pastel rainbow for the soap film (light mode, 1 Dec): pink, peach, yellow, green, blue, lavender, pink.
+const RAINBOW = ['#FFB3C7', '#FFD3A8', '#FFF0A8', '#B8F0C8', '#A8D8FF', '#C9B8FF', '#FFB3E6'];
+
 const BUBBLE_TINT = {
   main: '#9FCBEB', blue: '#9FCBEB',
   strongPositive: '#9FE3B8', lowPositive: '#C3B5F5', lowNegative: '#F5C99A', strongNegative: '#F2A3B8',
@@ -441,7 +444,7 @@ function SoapBubble({ size, tint = '#9FCBEB', showSpot = true }) {
   const ids = useRef(null);
   if (!ids.current) {
     shapeIds += 1;
-    ids.current = { body: `sb${shapeIds}`, glow: `sg${shapeIds}`, spot: `ss${shapeIds}`, rim: `sr${shapeIds}` };
+    ids.current = { body: `sb${shapeIds}`, glow: `sg${shapeIds}`, spot: `ss${shapeIds}`, rim: `sr${shapeIds}`, film: `sf${shapeIds}`, film2: `sf2${shapeIds}`, fade: `sm${shapeIds}`, mask: `sk${shapeIds}` };
   }
   const id = ids.current;
   const spin = useRef(new Animated.Value(0)).current;
@@ -484,6 +487,32 @@ function SoapBubble({ size, tint = '#9FCBEB', showSpot = true }) {
               <Stop offset="1" stopColor={B.rimTint ? tint : B.rim[3]} stopOpacity={B.rimOpacity[3]} />
             </SvgLinearGradient>
           </Defs>
+          {B.film > 0 ? (
+            // Rainbow film (light mode, option B, 1 Dec): pastel rainbow over the bubble's own
+            // colour, clear in the centre and stronger towards the edge, turning with the rim.
+            <>
+              <Defs>
+                <SvgLinearGradient id={id.film} x1="0.1" y1="0" x2="0.9" y2="1">
+                  {RAINBOW.map((c, i) => <Stop key={i} offset={i / (RAINBOW.length - 1)} stopColor={c} />)}
+                </SvgLinearGradient>
+                <SvgLinearGradient id={id.film2} x1="1" y1="0.2" x2="0" y2="0.8">
+                  {RAINBOW.map((c, i) => <Stop key={i} offset={i / (RAINBOW.length - 1)} stopColor={c} />)}
+                </SvgLinearGradient>
+                <RadialGradient id={id.fade} cx="50%" cy="50%" r="50%">
+                  <Stop offset="0.35" stopColor="#FFFFFF" stopOpacity={0.15} />
+                  <Stop offset="0.8" stopColor="#FFFFFF" stopOpacity={0.75} />
+                  <Stop offset="1" stopColor="#FFFFFF" stopOpacity={1} />
+                </RadialGradient>
+                <Mask id={id.mask}>
+                  <Circle cx={r} cy={r} r={r} fill={`url(#${id.fade})`} />
+                </Mask>
+              </Defs>
+              <SvgG mask={`url(#${id.mask})`} opacity={B.film}>
+                <Circle cx={r} cy={r} r={r - sw / 2} fill={`url(#${id.film})`} />
+                <Circle cx={r} cy={r} r={r - sw / 2} fill={`url(#${id.film2})`} opacity={0.5} />
+              </SvgG>
+            </>
+          ) : null}
           <Circle cx={r} cy={r} r={r - sw / 2} fill="none" stroke={`url(#${id.rim})`} strokeWidth={sw} />
         </Svg>
       </Animated.View>
@@ -2456,13 +2485,14 @@ const LIGHT_G = {
 
 // Bubble drawing: body tint opacities (centre, 75 %, edge), bottom glow, rim colours, highlight spot.
 const DARK_B = {
-  body: [0.04, 0.1, 0.3], glow: 0.14, spot: 0.75, rimWidth: 0.7,
+  body: [0.04, 0.1, 0.3], glow: 0.14, spot: 0.75, rimWidth: 0.7, film: 0,
   rim: ['#F7B6D2', '#B8F0D0', '#A8D8FF', '#CDB8FF'], rimOpacity: [0.75, 0.55, 0.75, 0.55],
 };
 const LIGHT_B = {
-  body: [0.1, 0.22, 0.55], glow: 0.55, spot: 0.95, rimWidth: 0.7,
-  // 1 Dec: rim 0.7 px in the bubble's own colour (not iridescent)
-  rimTint: true, rim: ['#E994BC', '#7FCFA4', '#7DB6E6', '#A893E6'], rimOpacity: [1, 1, 1, 1],
+  body: [0.05, 0.2, 0.45], glow: 0.5, spot: 0.95, rimWidth: 0.7,
+  // 1 Dec (0.9.27, option B): soft rainbow film at 45 % over the bubble's colour, rainbow rim 0.7 px
+  film: 0.45,
+  rimTint: false, rim: ['#FFB3C7', '#FFF0A8', '#A8D8FF', '#C9B8FF'], rimOpacity: [1, 1, 1, 1],
 };
 
 const C = { ...DARK_C };
