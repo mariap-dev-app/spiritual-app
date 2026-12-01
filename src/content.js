@@ -34,15 +34,18 @@ export const TEXTS = {
   ],
   welcomeButton: 'Continue',
 
-  permissionTitle: 'Reminders',
+  permissionTitle: 'Check-in reminders',
   permissionBody:
-    'The app reminds you to check in a few times a day. To do this, it needs permission to send notifications. You can change this later in Settings.',
+    'A few times a day, Mousse invites you to pause and notice how you feel. To do this, it needs permission to send notifications. You can change this later in Settings.',
   permissionAllow: 'Allow notifications',
   permissionLater: 'Not now',
 
-  frequencyTitle: 'How often should we remind you?',
+  frequencyTitle: 'How often should we invite you to check in?',
   frequencyBody:
-    'Choose how often you would like to receive reminders to check in with yourself. You can change this later in Settings.',
+    "Each check-in reminder comes at a random time between the hours below. When you don't have time for a practice, you can also set a practice reminder later.",
+  // S0b note under the options (1 Dec)
+  frequencyNote:
+    'We recommend starting with every 2 hours. Every session may vary between 1 minute and 15 minutes depending on your availability.',
   frequencyOptions: [
     { hours: 3, label: 'Every 3 hours' },
     { hours: 2, label: 'Every 2 hours' },
@@ -74,10 +77,10 @@ export const TEXTS = {
   quickIntro: "That's ok! You can practice later.\nHere is what you can do meanwhile.",
   quickContinue: 'Continue',
 
-  reminderAsk: 'Do you want to set up a reminder for the next session?',
+  reminderAsk: 'Do you want a reminder to do a full practice later?',
   thanksTitle: 'Thanks for recording!', // S17 title (27 Nov: title first)
   thanksBody: "It's consistency that matters!",
-  anotherSessionAsk: 'Do you want to schedule another session?',
+  anotherSessionAsk: 'Do you want a reminder for your next session?',
   yes: 'Yes!',
   no: 'No',
 
@@ -91,13 +94,22 @@ export const TEXTS = {
   timerStart: 'Start',
   timerStop: 'Stop',
 
-  reminderTitle: 'Set up a reminder',
+  reminderTitle: 'When should we remind you?',
   reminderSave: 'Save reminder',
-  reminderSetTitle: 'You are set up!', // S9b, shown about 3 s after saving a reminder
-  reminderTest: 'Test: remind me in 10 seconds',
+  reminderSetTitle: 'All good.', // S9b, shown about 3 s after saving a reminder
   reminderCancel: 'Cancel',
   reminderCancelExisting: 'Cancel reminder', // S9a when changing an existing reminder: removes it
   reminderPast: 'Choose a date and time in the future.',
+  // S9a quick choices (1 Dec)
+  reminderIn30: 'In 30 min',
+  reminderIn60: 'In 1 hour',
+  reminderEvening: 'This evening (19:00)',
+  reminderTomorrowEvening: 'Tomorrow evening (19:00)',
+  reminderChooseTime: 'Choose a time',
+  reminderSetLine: "We'll remind you on", // S9b: + "Fri 28 Nov, 19:00."
+  // Practice reminder notification (1 Dec); tapping it opens the check-in
+  practiceNotificationTitle: 'Time for your practice',
+  practiceNotificationBodyS9: 'You planned a moment for yourself. Take a deep breath in! How are you feeling?',
   reminderNotificationTitle: 'Time to check in',
   reminderNotificationBody: 'Take a deep breath in! How are you feeling?',
   timerNotificationTitle: 'Your practice is over',
@@ -108,12 +120,14 @@ export const TEXTS = {
   // Settings (S12)
   settingsNotifications: 'Notifications',
   settingsOpenPhoneSettings: 'Open iPhone Settings',
-  settingsFrequency: 'Daily reminders',
+  settingsFrequency: 'Check-in reminders',
+  settingsFrequencyNote: 'A few times a day, at a random time, to notice how you feel.',
+  settingsOneOffNote: "One reminder you set yourself, when you can't practise right away.",
   settingsStartingAt: 'Starting at',
-  settingsOneOff: 'One-off reminder',
-  settingsOneOffNone: 'None set.',
-  settingsOneOffSet: 'Set a one-off reminder',
-  settingsOneOffChange: 'Change one-off reminder',
+  settingsOneOff: 'Practice reminder',
+  settingsOneOffNone: 'No practice reminder set.',
+  settingsOneOffSet: 'Set a practice reminder',
+  settingsOneOffChange: 'Change practice reminder',
   settingsQuiet: 'Quiet hours',
   settingsStopAt: 'Reminders stop at',
   settingsFrom: 'From', // Settings, daily reminders: "From 09:00 to 22:00"

@@ -87,9 +87,13 @@ const MIN_LEAD_MS = 10 * 60 * 1000; // never less than 10 minutes from now
 
 // Returns the planned times: within each day, the active hours (quiet hours end → quiet
 // hours start) are cut into periods of `frequencyHours`, with one random time per period.
-function planRandomTimes({ frequencyHours, quietStart, quietEnd }, from = new Date()) {
+// 1 Dec: no check-in reminder within 30 minutes of the practice reminder.
+const PRACTICE_GAP_MS = 30 * 60 * 1000;
+
+function planRandomTimes({ frequencyHours, quietStart, quietEnd, reminder }, from = new Date()) {
   const times = [];
   if (!frequencyHours) return times; // "No reminders"
+  const practiceAt = reminder ? new Date(reminder.at).getTime() : null;
   const earliest = from.getTime() + MIN_LEAD_MS;
   for (let d = 0; d < MAX_DAYS_AHEAD && times.length < MAX_RANDOM; d += 1) {
     const day = new Date(from.getFullYear(), from.getMonth(), from.getDate() + d);
@@ -102,7 +106,8 @@ function planRandomTimes({ frequencyHours, quietStart, quietEnd }, from = new Da
       const lo = Math.max(start.getTime(), earliest);
       const hi = periodEnd.getTime();
       if (hi - lo > 5 * 60 * 1000) {
-        times.push(new Date(lo + Math.random() * (hi - lo)));
+        const at = lo + Math.random() * (hi - lo);
+        if (practiceAt == null || Math.abs(at - practiceAt) > PRACTICE_GAP_MS) times.push(new Date(at));
       }
       start = periodEnd;
     }
@@ -154,7 +159,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.16-dark' },
+        properties: { ...properties, app_version: '0.9.17-dark' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -1270,6 +1275,8 @@ export default function App() {
   const [session, setSession] = useState({});
   const [reminderReturn, setReminderReturn] = useState('home');
   const [reminderDraft, setReminderDraft] = useState(new Date());
+  const [reminderOrigin, setReminderOrigin] = useState('settings');
+  const [reminderChoice, setReminderChoice] = useState(null); // S9a quick choice: 'in30', 'in60', 'evening', 'custom'
   const [message, setMessage] = useState('');
   const [now, setNow] = useState(Date.now());
   const [notifMessage, setNotifMessage] = useState('');
@@ -1470,11 +1477,14 @@ export default function App() {
   };
 
   // ----- Reminder (S9a) -----
-  const openReminder = (returnTo) => {
+  // origin: 's9' (after the quick practice), 's17' (after a practice) or 'settings' (1 Dec)
+  const openReminder = (returnTo, origin = 'settings') => {
     const base = settings.reminder ? new Date(settings.reminder.at) : new Date(Date.now() + 60 * 60 * 1000);
     base.setMinutes(Math.ceil(base.getMinutes() / 5) * 5, 0, 0);
     setReminderDraft(base);
     setReminderReturn(returnTo);
+    setReminderOrigin(origin);
+    setReminderChoice(null);
     setMessage('');
     setScreen('reminder');
   };
@@ -1496,8 +1506,10 @@ export default function App() {
     const at = testInSeconds ? new Date(Date.now() + testInSeconds * 1000) : reminderDraft;
     const id = await Notifications.scheduleNotificationAsync({
       content: {
-        title: TEXTS.reminderNotificationTitle,
-        body: TEXTS.reminderNotificationBody,
+        // Practice reminder (1 Dec): its own title; from S9 it also mentions the planned moment.
+        // Tapping it opens the check-in, like every reminder.
+        title: TEXTS.practiceNotificationTitle,
+        body: reminderOrigin === 's9' ? TEXTS.practiceNotificationBodyS9 : TEXTS.reminderNotificationBody,
         sound: settings.sound,
         data: { kind: 'checkin' },
       },
@@ -1508,13 +1520,14 @@ export default function App() {
     t('oneoff_reminder_set', { test: Boolean(testInSeconds) });
     const wasOff = !settingsRef.current.notificationsOn;
     updateSettings({ reminder: { id, at: at.toISOString() }, notificationsOn: true });
-    if (wasOff) await updateAndReplan({});
+    await updateAndReplan({}); // plan the check-in reminders again around the practice reminder
+    void wasOff;
     setScreen('reminderSet');
   };
 
   const removeReminder = async () => {
     if (settings.reminder?.id) await Notifications.cancelScheduledNotificationAsync(settings.reminder.id);
-    updateSettings({ reminder: null });
+    await updateAndReplan({ reminder: null });
   };
 
   // ----- Settings (S12) -----
@@ -1666,6 +1679,9 @@ export default function App() {
             value={settings.frequencyHours}
             onChange={(hours) => updateSettings({ frequencyHours: hours })}
           />
+          {/* 1 Dec: recommendation under the options */}
+          <Gap h={12} />
+          <Text style={[styles.small, styles.center]}>{TEXTS.frequencyNote}</Text>
           {settings.frequencyHours ? (
             // "From ... to ..." as in Settings (28 Nov)
             <HoursRange
@@ -1852,7 +1868,7 @@ export default function App() {
           centered
           after={
             <>
-              <Button label={TEXTS.yes} onPress={() => openReminder('home')} />
+              <Button label={TEXTS.yes} onPress={() => openReminder('home', 's9')} />
               <Button label={TEXTS.no} kind="secondary" onPress={goHome} />
             </>
           }
@@ -2018,7 +2034,7 @@ export default function App() {
           centered
           after={
             <>
-              <Button label={TEXTS.yes} onPress={() => openReminder('home')} />
+              <Button label={TEXTS.yes} onPress={() => openReminder('home', 's17')} />
               <Button label={TEXTS.no} kind="secondary" onPress={goHome} />
             </>
           }
@@ -2036,17 +2052,53 @@ export default function App() {
       body = (
         <Screen onBack={goHome}>
           <Title>{TEXTS.reminderTitle}</Title>
-          <Gap h={8} />
-          <ReminderPicker
-            value={reminderDraft}
-            onChange={(d) => {
-              setReminderDraft(d);
+          <Gap h={16} />
+          {/* Quick choices (1 Dec); "Choose a time" opens the picker */}
+          {(() => {
+            const evening = new Date();
+            evening.setHours(19, 0, 0, 0);
+            const tomorrow = evening.getTime() <= Date.now() + MIN_LEAD_MS;
+            if (tomorrow) evening.setDate(evening.getDate() + 1);
+            const roundUp = (ms) => {
+              const d = new Date(Date.now() + ms);
+              d.setSeconds(0, 0);
+              return d;
+            };
+            const pick = (key) => {
+              setReminderChoice(key);
               setMessage('');
-            }}
-          />
+              if (key === 'in30') setReminderDraft(roundUp(30 * 60 * 1000));
+              if (key === 'in60') setReminderDraft(roundUp(60 * 60 * 1000));
+              if (key === 'evening') setReminderDraft(new Date(evening));
+            };
+            return (
+              <Choice
+                options={[
+                  { value: 'in30', label: TEXTS.reminderIn30 },
+                  { value: 'in60', label: TEXTS.reminderIn60 },
+                  { value: 'evening', label: tomorrow ? TEXTS.reminderTomorrowEvening : TEXTS.reminderEvening },
+                  { value: 'custom', label: TEXTS.reminderChooseTime },
+                ]}
+                value={reminderChoice}
+                onChange={pick}
+              />
+            );
+          })()}
+          {reminderChoice === 'custom' || (!reminderChoice && settings.reminder) ? (
+            <>
+              <Gap h={8} />
+              <ReminderPicker
+                value={reminderDraft}
+                onChange={(d) => {
+                  setReminderDraft(d);
+                  setMessage('');
+                }}
+              />
+            </>
+          ) : null}
           {message ? <Text style={styles.warning}>{message}</Text> : null}
-          <Gap h={18} />
-          <Button label={TEXTS.reminderSave} onPress={() => saveReminder()} />
+          <Gap h={26} />
+          <Button label={TEXTS.reminderSave} disabled={!reminderChoice && !settings.reminder} onPress={() => saveReminder()} />
           {/* Two buttons (27 Nov): for a new reminder "Cancel" goes back; for an existing one
               "Cancel reminder" removes it ("‹ Home" leaves without changes). */}
           {settings.reminder ? (
@@ -2075,7 +2127,7 @@ export default function App() {
               <>
                 <Gap h={16} />
                 <Text style={[styles.body, styles.m0, styles.center, { color: C.accent }]}>
-                  {formatReminder(settings.reminder.at)}
+                  {`${TEXTS.reminderSetLine} ${formatReminder(settings.reminder.at)}.`}
                 </Text>
               </>
             ) : null}
@@ -2113,6 +2165,7 @@ export default function App() {
           {/* Card 2: daily (random) reminders, with when they start and stop */}
           <View style={styles.settingsCard}>
             <Text style={[styles.subtitle, styles.cardHeading]}>{TEXTS.settingsFrequency}</Text>
+            <Text style={[styles.small, { marginBottom: 12 }]}>{TEXTS.settingsFrequencyNote}</Text>
             <Choice
               options={TEXTS.frequencyOptions.map((o) => ({ value: o.hours, label: o.label }))}
               value={settings.frequencyHours}
@@ -2133,6 +2186,7 @@ export default function App() {
           {/* Card 3: one-off reminder */}
           <View style={styles.settingsCard}>
             <Text style={[styles.subtitle, styles.cardHeading]}>{TEXTS.settingsOneOff}</Text>
+            <Text style={[styles.small, { marginBottom: 12 }]}>{TEXTS.settingsOneOffNote}</Text>
             <Text style={[styles.body, styles.m0]}>
               {settings.reminder ? formatReminder(settings.reminder.at) : TEXTS.settingsOneOffNone}
             </Text>
