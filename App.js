@@ -154,7 +154,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.12-dark' },
+        properties: { ...properties, app_version: '0.9.13-dark' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -237,7 +237,7 @@ function formatCountdown(seconds) {
 
 // ---------- Small UI pieces ----------
 
-// Buttons (dark chart, 30 Nov): primary = glass pill, secondary = light blue outlined
+// Buttons (dark chart, 1 Dec): primary = soft pastel gradient pill, secondary = light blue outlined
 // pill, link = accent text.
 // Glass buttons (30 Nov, dark): thin iridescent outline, like the bubble rims. The stroke is
 // 1.4 px centred on the edge, so 0.7 px shows inside the button.
@@ -271,11 +271,10 @@ function Button({ label, onPress, kind = 'primary', disabled }) {
         disabled={disabled}
         style={({ pressed }) => [styles.buttonWrap, (pressed || disabled) && { opacity: 0.7 }]}
       >
-        {/* Glass (30 Nov): translucent light blue fill, iridescent outline, faint glow, light text */}
-        <View style={styles.button}>
-          <IriFrame radius={28} />
+        {/* Soft pastel (1 Dec): pale pink → lavender → light blue at 25 %, light text */}
+        <LinearGradient colors={G.cta} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={styles.button}>
           <Text style={styles.buttonText}>{label}</Text>
-        </View>
+        </LinearGradient>
       </Pressable>
     );
   }
@@ -288,7 +287,6 @@ function Button({ label, onPress, kind = 'primary', disabled }) {
         (pressed || disabled) && { opacity: 0.6 },
       ]}
     >
-      {kind === 'secondary' ? <IriFrame radius={28} /> : null}
       <Text style={kind === 'secondary' ? styles.buttonTextSecondary : styles.buttonTextLink}>{label}</Text>
     </Pressable>
   );
@@ -723,7 +721,7 @@ function Screen({ children, onBack, left, right, centered = false, after, scroll
         {left ||
           (onBack ? (
             <Pressable onPress={onBack} hitSlop={8}>
-              <View style={styles.backPill}><IriFrame radius={17} /><Text style={styles.backText}>‹ Home</Text></View>
+              <LinearGradient colors={G.cta} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={styles.backPill}><Text style={styles.backText}>‹ Home</Text></LinearGradient>
             </Pressable>
           ) : (
             <View />
@@ -783,12 +781,12 @@ function StageTopLink({ phase, onMenu, onHome }) {
     <View style={{ minWidth: 90, height: 34 }}>
       <CrossFade active={phase === 'home'} style={StyleSheet.absoluteFill}>
         <Pressable onPress={onMenu} hitSlop={8}>
-          <View style={styles.backPill}><IriFrame radius={17} /><Text style={styles.backText}>{TEXTS.menuLink}</Text></View>
+          <LinearGradient colors={G.cta} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={styles.backPill}><Text style={styles.backText}>{TEXTS.menuLink}</Text></LinearGradient>
         </Pressable>
       </CrossFade>
       <CrossFade active={phase === 'checkin'} style={StyleSheet.absoluteFill}>
         <Pressable onPress={onHome} hitSlop={8}>
-          <View style={styles.backPill}><IriFrame radius={17} /><Text style={styles.backText}>‹ Home</Text></View>
+          <LinearGradient colors={G.cta} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={styles.backPill}><Text style={styles.backText}>‹ Home</Text></LinearGradient>
         </Pressable>
       </CrossFade>
     </View>
@@ -959,11 +957,16 @@ function HoursRange({ from, to, onFrom, onTo, style }) {
   );
   return (
     <>
+      {/* 1 Dec: "From" and "to" each take one half, aligned with the two columns of pills above */}
       <View style={[styles.hoursRange, style]}>
-        <Text style={styles.body}>{TEXTS.settingsFrom}</Text>
-        {timePill('from', from)}
-        <Text style={styles.body}>{TEXTS.settingsTo}</Text>
-        {timePill('to', to)}
+        <View style={styles.hoursHalf}>
+          <Text style={[styles.body, styles.m0, styles.hoursLabel]}>{TEXTS.settingsFrom}</Text>
+          {timePill('from', from)}
+        </View>
+        <View style={styles.hoursHalf}>
+          <Text style={[styles.body, styles.m0, styles.hoursLabel]}>{TEXTS.settingsTo}</Text>
+          {timePill('to', to)}
+        </View>
       </View>
       {open ? (
         <View style={[styles.wheel, { width: 120, alignSelf: 'center' }]}>
@@ -1671,7 +1674,6 @@ export default function App() {
               to={settings.quietStart}
               onFrom={(h) => updateSettings({ quietEnd: h })}
               onTo={(h) => updateSettings({ quietStart: h })}
-              style={{ justifyContent: 'center' }}
             />
           ) : null}
         </Screen>
@@ -2228,7 +2230,7 @@ const C = {
 // Gradients
 const G = {
   background: ['#05070B', '#0A0D14', '#070A10'], // near-black navy, diagonal
-  cta: ['rgba(201,235,255,0.6)', 'rgba(159,203,235,0.6)'], // #C9EBFF → #9FCBEB at 60 %
+  cta: ['rgba(247,182,210,0.25)', 'rgba(205,184,255,0.25)', 'rgba(168,216,255,0.25)'], // pale pink → lavender → light blue (1 Dec)
 };
 
 // Fonts: titles use a serif (the chart uses Newsreader; Georgia is built into iOS and is
@@ -2247,7 +2249,7 @@ const styles = StyleSheet.create({
   // Dark chart: "‹ Home" and "Menu" in a light blue pill, like the primary button
   backPill: {
     alignSelf: 'flex-start', paddingHorizontal: 14, paddingVertical: 5, borderRadius: 999,
-    backgroundColor: 'rgba(201,235,255,0.2)', // glass, with an iridescent outline (IriFrame)
+    borderWidth: 0.7, borderColor: 'rgba(234,246,253,0.25)', overflow: 'hidden', // pastel gradient fill (1 Dec)
   },
   // Type scale: titles serif Regular 24/32; second phrase of a title, body: Regular 16/24;
   // card and section titles Semi Bold 16; small text Regular 14.
@@ -2273,12 +2275,11 @@ const styles = StyleSheet.create({
   buttonWrap: { marginVertical: 6, borderRadius: 999 },
   button: {
     height: 56, borderRadius: 999, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20,
-    backgroundColor: 'rgba(201,235,255,0.2)', // glass (30 Nov)
-    shadowColor: '#9FCBEB', shadowOpacity: 0.35, shadowRadius: 12, shadowOffset: { width: 0, height: 0 }, // faint glow
+    borderWidth: 0.7, borderColor: 'rgba(234,246,253,0.25)', overflow: 'hidden', // pastel gradient fill (1 Dec)
   },
   buttonText: { color: C.text, fontSize: 16, fontWeight: '600' },
   buttonSecondary: {
-    height: 56, borderRadius: 999, backgroundColor: 'rgba(201,235,255,0.04)', // outline only (IriFrame)
+    height: 56, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(205,184,255,0.45)', // lavender outline (1 Dec)
     alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20, marginVertical: 6,
   },
   buttonTextSecondary: { color: C.text, fontSize: 16 },
@@ -2334,9 +2335,11 @@ const styles = StyleSheet.create({
   cardRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 16 },
   choiceHalf: { width: '48%', alignItems: 'center' },
   bold: { fontWeight: '600' },
-  hoursRange: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 16 },
+  hoursRange: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 16 },
+  hoursHalf: { width: '48%', flexDirection: 'row', alignItems: 'center', gap: 8 },
+  hoursLabel: { minWidth: 40 },
   timePill: {
-    minHeight: 40, minWidth: 72, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: C.line,
+    minHeight: 44, flex: 1, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: C.line,
     alignItems: 'center', justifyContent: 'center',
   },
   settingsCard: { backgroundColor: C.surface, borderWidth: 1, borderColor: C.surfaceBorder, borderRadius: 22, padding: 20, marginVertical: 8 },
