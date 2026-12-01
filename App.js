@@ -154,7 +154,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.13-dark' },
+        properties: { ...properties, app_version: '0.9.14-dark' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -705,7 +705,7 @@ function Background() {
 // (or another link, such as "Menu" on Home) and an optional action on the right.
 // centered: the text block sits in the middle, slightly above the exact centre
 // (screens 08 to 12 and 15 in Figma).
-function Screen({ children, onBack, left, right, centered = false, after, scroll = true }) {
+function Screen({ children, onBack, left, right, centered = false, after, scroll = true, footer }) {
   const Body = scroll ? ScrollView : View;
   const bodyStyle = [styles.content, centered && styles.centered];
   const content = (
@@ -731,6 +731,8 @@ function Screen({ children, onBack, left, right, centered = false, after, scroll
       <Body style={{ flex: 1 }} contentContainerStyle={scroll ? bodyStyle : undefined}>
         {scroll ? content : <View style={bodyStyle}>{content}</View>}
       </Body>
+      {/* footer: a text link at the bottom of the page (S1 "Tap the bubble to check in", 1 Dec) */}
+      {footer ? <View style={styles.footer} pointerEvents="box-none">{footer}</View> : null}
     </View>
   );
 }
@@ -841,9 +843,6 @@ function CheckinStage({ phase, question, onTapBubble, onPick }) {
   return (
     <>
       <View style={styles.stageTitles}>
-        <CrossFade active={phase === 'home'} style={StyleSheet.absoluteFill}>
-          <Title>{TEXTS.homeTap}</Title>
-        </CrossFade>
         <CrossFade active={phase === 'checkin'} style={StyleSheet.absoluteFill}>
           <Title>{question}</Title>
         </CrossFade>
@@ -1686,6 +1685,19 @@ export default function App() {
       const phase = screen === 'home' ? 'home' : 'checkin';
       body = (
         <Screen
+          footer={
+            // 1 Dec: "Tap the bubble to check in" as a pink text link at the bottom of Home
+            <CrossFade active={phase === 'home'}>
+              <Button
+                label={TEXTS.homeTap}
+                kind="link"
+                onPress={() => {
+                  setSession({ source: 'home' });
+                  setScreen('checkin');
+                }}
+              />
+            </CrossFade>
+          }
           left={
             <StageTopLink
               phase={phase}
@@ -1914,29 +1926,32 @@ export default function App() {
       );
       break;
 
-    // S8 Technique description with timer setup → Start
+    // S8 Technique description with timer setup → Start; the timer then runs on the same screen,
+    // under the instructions (1 Dec), with Stop below it
     case 'technique': {
       const remaining = session.timerEndAt ? (session.timerEndAt - now) / 1000 : session.timerMinutes * 60;
-      body = session.timerEndAt ? (
-        // S8b Timer running (Round 3): only the large timer and Stop
-        <Screen centered>
-          <Text style={styles.countdown}>{formatCountdown(remaining)}</Text>
-          <Button label={TEXTS.timerStop} kind="secondary" onPress={stopTimer} />
-        </Screen>
-      ) : (
+      const running = Boolean(session.timerEndAt);
+      body = (
         <Screen
-          onBack={goHome}
+          onBack={running ? undefined : goHome}
           centered
           after={
-            <FadeIn visible>
-              <Stepper
-                value={`${session.timerMinutes} min`}
-                label={TEXTS.timerLabel}
-                onMinus={() => setSession((s) => ({ ...s, timerMinutes: Math.max(1, s.timerMinutes - 1) }))}
-                onPlus={() => setSession((s) => ({ ...s, timerMinutes: Math.min(30, s.timerMinutes + 1) }))}
-              />
-              <Button label={TEXTS.timerStart} onPress={startTimer} />
-            </FadeIn>
+            running ? (
+              <FadeIn visible key="running">
+                <Text style={[styles.countdown, { marginTop: 6 }]}>{formatCountdown(remaining)}</Text>
+                <Button label={TEXTS.timerStop} kind="secondary" onPress={stopTimer} />
+              </FadeIn>
+            ) : (
+              <FadeIn visible key="setup">
+                <Stepper
+                  value={`${session.timerMinutes} min`}
+                  label={TEXTS.timerLabel}
+                  onMinus={() => setSession((s) => ({ ...s, timerMinutes: Math.max(1, s.timerMinutes - 1) }))}
+                  onPlus={() => setSession((s) => ({ ...s, timerMinutes: Math.min(30, s.timerMinutes + 1) }))}
+                />
+                <Button label={TEXTS.timerStart} onPress={startTimer} />
+              </FadeIn>
+            )
           }
         >
           <Title style={{ color: C.accent }}>{session.technique.name}</Title>
@@ -2174,8 +2189,6 @@ export default function App() {
             screenKey={
               screen === 'home' || screen === 'checkin'
                 ? 'stage'
-                : screen === 'technique'
-                ? `technique-${session.timerEndAt ? 'running' : 'setup'}`
                 : screen
             }
           >
@@ -2329,6 +2342,7 @@ const styles = StyleSheet.create({
   wheelTextSelected: { fontWeight: '600' },
   centered: { flexGrow: 1, justifyContent: 'center', paddingBottom: 120 },
   after: { marginTop: 26 }, // + 6 of the first button = 32 px visible gap
+  footer: { position: 'absolute', left: 28, right: 28, bottom: 40 },
   m0: { marginTop: 0, marginBottom: 0 },
   stepRow: { flexDirection: 'row', gap: 10 },
   stepNumber: { fontSize: 14, lineHeight: 24, fontWeight: '600', color: C.accent, minWidth: 12 },
