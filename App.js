@@ -177,7 +177,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.25-light-mode' },
+        properties: { ...properties, app_version: '0.9.26-light-mode' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -2450,7 +2450,7 @@ const DARK_G = {
   cta: ['rgba(247,182,210,0.25)', 'rgba(205,184,255,0.25)', 'rgba(168,216,255,0.25)'], // pale pink → lavender → light blue (1 Dec)
 };
 const LIGHT_G = {
-  background: ['#F2F7FC', '#E4EFF9', '#ECF4FB'], // light blue, diagonal (1 Dec)
+  background: ['#E1EEF9', '#D2E5F4', '#DDECF8'], // light blue, diagonal (1 Dec; 0.9.26: stronger, the first one looked white)
   cta: ['rgba(247,182,210,0.5)', 'rgba(205,184,255,0.5)', 'rgba(168,216,255,0.5)'], // same pastels, stronger on light
 };
 
