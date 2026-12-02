@@ -177,7 +177,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.29-dark' },
+        properties: { ...properties, app_version: '0.9.30-dark' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -1935,7 +1935,8 @@ export default function App() {
           </View>
           {/* 1 Dec: the explanation first, in the title font; the question below, in the body font */}
           <Gap h={16} />
-          <Title style={styles.m0}>{group.explanation}</Title>
+          {/* 2 Dec (evening): explanation in the smaller title size (19/27) */}
+          <Title small style={styles.m0}>{group.explanation}</Title>
           <Gap h={16} />
           <Text style={[styles.body, styles.m0, styles.center]}>{group.question}</Text>
         </Screen>
@@ -2103,12 +2104,11 @@ export default function App() {
         setScreen('thanks');
       };
       body = (
-        <Screen onBack={goHome}>
-          <View style={styles.stageTitles}>
-            <Title>{TEXTS.afterQuestion}</Title>
-          </View>
-          <BreathingBubble />
-          <View style={{ marginTop: 8, gap: 12 }}>
+        <Screen onBack={goHome} centered>
+          {/* 2 Dec (evening): no breathing bubble on S15; centred screen, title then the pills */}
+          <Title style={styles.m0}>{TEXTS.afterQuestion}</Title>
+          <Gap h={32} />
+          <View style={{ gap: 12 }}>
             {[
               { key: 'better', label: TEXTS.afterBetter },
               { key: 'same', label: TEXTS.afterSame },
