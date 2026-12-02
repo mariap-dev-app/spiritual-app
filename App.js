@@ -14,6 +14,7 @@ import {
   StyleSheet,
   Switch,
   Text,
+  TextInput,
   Vibration,
   View,
   useWindowDimensions,
@@ -176,7 +177,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.23-dark' },
+        properties: { ...properties, app_version: '0.9.29-dark' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -770,7 +771,11 @@ function Screen({ children, onBack, left, right, centered = false, after, scroll
             </Pressable>
           ) : null)}
       </View>
-      <Body style={{ flex: 1 }} contentContainerStyle={scroll ? bodyStyle : undefined}>
+      <Body
+        style={{ flex: 1 }}
+        contentContainerStyle={scroll ? bodyStyle : undefined}
+        {...(scroll ? { keyboardShouldPersistTaps: 'handled', automaticallyAdjustKeyboardInsets: true } : {})}
+      >
         {scroll ? content : <View style={bodyStyle}>{content}</View>}
       </Body>
       {/* footer: a text link at the bottom of the page (S1 "Tap the bubble to check in", 1 Dec) */}
@@ -1275,6 +1280,7 @@ function MoodTracker({ checkins }) {
                             : ''}
                         </Text>
                       ) : null}
+                      {c.afterNote ? <Text style={styles.small}>{`${TEXTS.afterNoteLabel}: ${c.afterNote}`}</Text> : null}
                     </View>
                   ))
                 : null}
@@ -1791,9 +1797,7 @@ export default function App() {
               onTo={(h) => updateSettings({ quietStart: h })}
             />
           ) : null}
-          {/* 1 Dec: recommendation after "From … to …" */}
-          <Gap h={16} />
-          <Text style={[styles.small, styles.center]}>{TEXTS.frequencyNote}</Text>
+          {/* 2 Dec: the recommendation is now part of the line under the title */}
         </Screen>
       );
       break;
@@ -1971,8 +1975,8 @@ export default function App() {
           centered
           after={
             <>
-              <Button label={TEXTS.yes} onPress={() => openReminder('home', 's9')} />
-              <Button label={TEXTS.no} kind="secondary" onPress={goHome} />
+              <Button label={TEXTS.reminderAskYes} onPress={() => openReminder('home', 's9')} />
+              <Button label={TEXTS.reminderAskNo} kind="secondary" onPress={goHome} />
             </>
           }
         >
@@ -2013,6 +2017,9 @@ export default function App() {
       body = (
         <Screen onBack={goHome} centered>
           <Title>{TEXTS.optionsTitle}</Title>
+          {/* 2 Dec: one line under the title */}
+          <Gap h={16} />
+          <Text style={[styles.body, styles.m0, styles.center]}>{TEXTS.optionsLine}</Text>
           <Gap h={24} />
           {session.options.map((tech) => (
             <Pressable
@@ -2088,9 +2095,11 @@ export default function App() {
     // S15 After the practice (1 Dec): "How are you feeling after the practice?" with three pills;
     // S16 (specify emotion) is no longer shown
     case 'after': {
-      const pickAfter = (change) => {
-        updateRecord(session.recordId, { afterChange: change });
-        t('after_check_done', { change });
+      // 2 Dec: the pills now select an answer; a note can be added; Continue saves both
+      const finishAfter = () => {
+        const note = (session.afterNote || '').trim();
+        updateRecord(session.recordId, { afterChange: session.afterChange || null, afterNote: note || null });
+        t('after_check_done', { change: session.afterChange || 'none', note: Boolean(note) });
         setScreen('thanks');
       };
       body = (
@@ -2105,12 +2114,30 @@ export default function App() {
               { key: 'same', label: TEXTS.afterSame },
               { key: 'worse', label: TEXTS.afterWorse },
             ].map((o) => (
-              <Pressable key={o.key} onPress={() => pickAfter(o.key)} style={({ pressed }) => [styles.choice, pressed && styles.choiceSelected]}>
+              <Pressable
+                key={o.key}
+                onPress={() => setSession((s) => ({ ...s, afterChange: s.afterChange === o.key ? null : o.key }))}
+                style={[styles.choice, session.afterChange === o.key && styles.choiceSelected]}
+              >
                 <Text style={[styles.choiceText, styles.center]}>{o.label}</Text>
               </Pressable>
             ))}
           </View>
-          <View style={{ marginTop: 20 }}>
+          {/* Note (2 Dec): saved with the check-in, shown in the mood tracker until the journal exists */}
+          <Gap h={16} />
+          <TextInput
+            style={styles.noteInput}
+            multiline
+            value={session.afterNote || ''}
+            onChangeText={(v) => setSession((s) => ({ ...s, afterNote: v }))}
+            placeholder={TEXTS.afterNotePlaceholder}
+            placeholderTextColor={C.accent}
+            maxLength={1000}
+          />
+          <View style={styles.after}>
+            <Button label={TEXTS.afterContinue} onPress={finishAfter} />
+          </View>
+          <View style={{ marginTop: 12 }}>
             <Button
               label={TEXTS.afterSkip}
               kind="link"
@@ -2515,6 +2542,7 @@ const styles = StyleSheet.create({
   legendSwatch: { width: 14, height: 14, borderRadius: 4 },
   calendarSelected: { borderWidth: 2, borderColor: C.text }, // navy outline on the selected day
   calendarDay: { color: C.text, fontSize: 14, fontWeight: '600' },
+  noteInput: { minHeight: 96, borderWidth: 1, borderColor: C.line, borderRadius: 16, padding: 14, fontSize: 16, lineHeight: 22, color: C.text, textAlignVertical: 'top' },
   entry: { backgroundColor: C.surface, borderWidth: 1, borderColor: C.surfaceBorder, borderRadius: 22, padding: 20, marginVertical: 6 },
   entryTitle: { fontSize: 16, lineHeight: 24, fontWeight: '600', color: C.text },
   choiceRow: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 8, justifyContent: 'space-between' }, // 2 x 2 grid

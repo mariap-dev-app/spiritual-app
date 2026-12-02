@@ -24,13 +24,13 @@ export const APP_NAME = 'Mousse';
 export const TEXTS = {
   welcomeTitle: `Welcome to ${APP_NAME}!`,
   // Two paragraphs, split by a blank line (\n\n)
-  welcomeBody: `Some things lie beyond our control, but the way we meet them is something we can take part in. And this is where we can find a little more steadiness.\n\n${APP_NAME} is a safe place where we guide you to become aware of your emotional state and keep up your practice throughout the day.`,
+  welcomeBody: `You cannot control everything that happens, but you can choose how you respond to it. And this is where the steadiness lies.\n\n${APP_NAME} helps you notice how you feel and keep up your practice through the day.`, // 2 Dec
   methodTitle: 'How it works',
   methodSteps: [
     'A few times a day, a reminder invites you to check in and notice how you feel.',
     'You choose the bubble that matches your state.',
     'The app suggests the most relevant practice for the moment.',
-    'You register your new emotional state.',
+    'You note how you feel afterwards.', // 2 Dec
   ],
   welcomeButton: 'Continue',
 
@@ -38,9 +38,9 @@ export const TEXTS = {
   permissionBody:
     'A few times a day, Mousse invites you to pause and notice how you feel. To do this, it needs permission to send notifications. You can change this later in Settings.',
   permissionAllow: 'Allow',
-  permissionLater: "Don't allow",
+  permissionLater: 'Not now', // 2 Dec
 
-  frequencyTitle: 'How often should we invite you to check in?',
+  frequencyTitle: 'How often would you like to be invited to check in?', // 2 Dec
   frequencyBody:
     "Each check-in reminder comes at a random time between the hours below. When you don't have time for a practice, you can also set a practice reminder later.",
   // S0b note under the options (1 Dec)
@@ -53,15 +53,16 @@ export const TEXTS = {
     { hours: 0, label: 'No reminders' },
   ],
   // S0b line under the title (1 Dec)
-  checkinHow: 'One reminder in each period, at a surprise moment, so you check in with how you really feel.',
+  // 2 Dec: one line, which now also holds the recommendation (the separate note is no longer shown)
+  checkinHow: `${APP_NAME} will send you one reminder in each period, at a surprise moment, so you check in with how you really feel. Starting with every 3 hours is a good place to begin.`,
   frequencyContinue: 'Continue',
 
   homeTap: 'Tap the bubble to check in',
   menuLink: 'Menu',
   menuTitle: 'Menu',
   menuTracker: 'Mood tracker',
-  menuJournaling: 'Journaling',
-  menuVisionBoard: 'Vision board',
+  menuJournaling: 'Journal', // 2 Dec
+  menuVisionBoard: 'Inspiration board', // 2 Dec
   menuSettings: 'Settings',
   menuSoon: 'Coming after the beta',
 
@@ -69,23 +70,29 @@ export const TEXTS = {
   afterQuestion: 'How are you feeling after the practice?',
   afterSkip: 'Skip',
   // S15 answers (1 Dec)
-  afterBetter: 'Slightly better',
+  afterBetter: 'A little more settled', // 2 Dec
   afterSame: 'The same',
-  afterWorse: 'Slightly worse',
+  afterWorse: 'A little less settled', // 2 Dec
+  // S15 note (2 Dec): saved with the check-in; shown in the mood tracker until the journal exists
+  afterNotePlaceholder: 'You can write here a note about things that you noticed or realised. It will be saved in your journal.',
+  afterContinue: 'Continue',
+  afterNoteLabel: 'Note',
 
-  specifyQuestion: 'Do you want to specify?',
+  specifyQuestion: 'Would you like to be more specific?', // 2 Dec
   specifySkip: 'Skip',
 
-  answerNope: 'Nope, I am good for now',
-  answerYes: 'Yes!',
+  answerNope: "No, I'm good for now", // 2 Dec
+  answerYes: 'Yes, please', // 2 Dec
 
   // S6: one intro line for all four groups, then the steps of one "under 1 min" practice
-  quickIntro: "That's ok! You can practice later.\nHere is what you can do meanwhile.",
+  quickIntro: "That's ok. You can practice later.\nHere is something you can do in the meantime.", // 2 Dec
   quickContinue: 'Continue',
 
-  reminderAsk: 'Do you want a reminder to do a full practice later?',
+  reminderAsk: 'Would you like a reminder to do a full practice?', // 2 Dec
+  reminderAskYes: 'Yes, please', // 2 Dec
+  reminderAskNo: 'No, thanks', // 2 Dec
   thanksTitle: 'Thanks for recording!', // S17 title (27 Nov: title first)
-  thanksBody: "It's consistency that matters!",
+  thanksBody: "It's consistency that matters.", // 2 Dec
   anotherSessionAsk: 'Do you want a reminder for your next session?',
   endSession: 'End this session', // S17 (1 Dec)
   yes: 'Yes!',
@@ -96,12 +103,13 @@ export const TEXTS = {
   time15: 'Around 15 min',
 
   optionsTitle: 'Choose a practice',
+  optionsLine: 'The practice that speaks to you most right now.', // S8a (2 Dec)
 
   timerLabel: 'Timer',
   timerStart: 'Start',
   timerStop: 'Stop',
 
-  reminderTitle: 'When should we remind you?',
+  reminderTitle: 'When would you like a reminder?', // 2 Dec
   reminderSave: 'Save reminder',
   reminderSetTitle: 'All good.', // S9b, shown about 3 s after saving a reminder
   reminderCancel: 'Cancel',
@@ -113,14 +121,14 @@ export const TEXTS = {
   reminderEvening: 'This evening (19:00)',
   reminderTomorrowEvening: 'Tomorrow evening (19:00)',
   reminderChooseTime: 'Choose a time',
-  reminderSetLine: "We'll remind you on", // S9b: + "Fri 28 Nov, 19:00."
+  reminderSetLine: 'Reminder set for', // S9b: + "Fri 28 Nov, 19:00." (2 Dec)
   // Practice reminder notification (1 Dec); tapping it opens the check-in
   practiceNotificationTitle: 'Time for your practice',
-  practiceNotificationBodyS9: 'You planned a moment for yourself. Take a deep breath in! How are you feeling?',
+  practiceNotificationBodyS9: 'Take a deep breath in. How are you feeling?', // 2 Dec
   reminderNotificationTitle: 'Time to check in',
-  reminderNotificationBody: 'Take a deep breath in! How are you feeling?',
-  timerNotificationTitle: 'Your practice is over',
-  timerNotificationBody: 'Tap to tell how you are feeling now.',
+  reminderNotificationBody: 'Take a deep breath in. How are you feeling?', // 2 Dec
+  timerNotificationTitle: 'Your practice time is finished', // 2 Dec
+  timerNotificationBody: 'Tap to see how you are feeling now.', // 2 Dec
   notificationsBlocked:
     'Notifications are turned off for this app. You can turn them on in the iPhone Settings app, under Notifications.',
 
@@ -170,7 +178,7 @@ export const GROUPS = [
     ],
     explanation:
       'Strong positive emotions carry a lot of energy. This is a good moment to let the feeling settle in your body and make it last.',
-    question: "That's great!\nDo you want to build on it?",
+    question: 'Would you like to make the most of it?', // 2 Dec
   },
   {
     id: 'lowPositive',
@@ -182,7 +190,7 @@ export const GROUPS = [
     ],
     explanation:
       'You feel calm and steady. A short practice now helps you find this state again later.',
-    question: "That's a good start!\nWant to make it even better?",
+    question: 'Would you like to take a moment to anchor this feeling?', // 2 Dec
   },
   {
     id: 'lowNegative',
@@ -194,7 +202,7 @@ export const GROUPS = [
     ],
     explanation:
       "Low emotions are part of life. You don't need to change them right away: acknowledging them is the first step.",
-    question: "That's ok.\nWould you like to find a little more lightness?",
+    question: 'Would you like to take a small step toward feeling lighter?', // 2 Dec
   },
   {
     id: 'strongNegative',
@@ -206,12 +214,12 @@ export const GROUPS = [
     ],
     explanation:
       'Strong emotions show up first. Accepting and softly feeling them in your body will bring you more ease.',
-    question: 'That sounds hard.\nWould you like to work through it?',
+    question: 'Would you like to settle it a little?', // 2 Dec
   },
 ];
 
 // Approved techniques: names, single author and steps from table 3 of the Notion content page
-// (final, 22 Nov 2026). Steps marked "to check" in Notion: doNothing (Midal), relax (Singer),
+// (final, 22 Nov 2026; steps and two names updated from Maria's "Changes" column, 2 Dec 2026). Steps marked "to check" in Notion: doNothing (Midal), relax (Singer),
 // slowDown (source for Nestor not found; author kept as Thich Nhat Hanh).
 // under1 = under 1 min (quick practice, S6)
 // under5 = 2 to 5 min ("Under 5 min" on S7)
@@ -221,99 +229,99 @@ const T = {
     name: 'Notice where your happiness lives in the body',
     by: 'Rick Hanson',
     steps: [
-      'Focus on a good moment happening now.',
-      'Stay with the feeling and notice where it sits in your body.',
-      'Let the feeling sink in, and intend that it becomes part of you.',
+      'Think of a good moment that is happening now.',
+      'Stay with the feeling, and notice where it sits in your body.',
+      'Let the feeling settle, and allow it to become part of you.',
     ],
   },
   list5: {
     name: 'Notice 5 things you are grateful for right now',
     by: 'Martin Seligman',
     steps: [
-      'Name one thing you are grateful for right now.',
-      'Name why you are grateful for it.',
-      'Repeat until you have five things.',
+      'Name one thing you feel grateful for right now.',
+      'Notice why it matters to you.',
+      'Continue until you have five things.',
     ],
   },
   gratitudeList: {
     name: 'Write a gratitude list',
     by: 'Martin Seligman',
     steps: [
-      'Write down three good things that you enjoyed today or yesterday.',
+      'Write down three good things you enjoyed today or yesterday.',
       'Next to each one, write how it made you feel.',
-      'Read your list once you are finished.',
+      'When you are finished, read your list slowly.',
     ],
   },
   lovingKindness: {
     name: 'Send loving kindness to yourself and others',
     by: 'Sharon Salzberg',
     steps: [
-      'Silently repeat for yourself: "May I be safe, be happy, be healthy, and live with ease."',
-      'Call to mind someone who has helped you or someone you care about, and offer them the same phrases.',
-      'Offer the same phrases to a neutral person.',
+      'Repeat silently: "May I be safe, happy and at ease."',
+      'Think of someone you care about, and wish them the same.',
+      'Extend the same wish to someone you feel neutral about.',
     ],
   },
   accept: {
     name: 'Accept your negative emotions as a part of life',
     by: 'Kristin Neff',
     steps: [
-      'Acknowledge the difficulty: "This is a moment of suffering."',
-      'Remind yourself it is part of life: "Struggle is a part of life."',
-      'Place a hand over your heart and offer yourself kindness.',
+      'Acknowledge the difficulty: "This is a difficult moment."',
+      'Remind yourself: "Struggle is part of life."',
+      'Place a hand over your heart, and offer yourself some kindness.',
     ],
   },
   doNothing: {
     name: 'Allow yourself to do nothing',
     by: 'Fabrice Midal',
     steps: [
-      'Notice what has just happened.',
-      'Give yourself a few moments to rest, without needing to do anything.',
-      'Stay with this for one minute, without needing to feel differently.',
+      'Notice what you are feeling right now.',
+      'Give yourself a few quiet moments, with nothing to do.',
+      'Stay here for one minute, without needing to feel differently.',
     ],
   },
   observe: {
     name: 'Observe the difficult feelings in your body',
     by: 'Pema Chödrön',
     steps: [
-      'Pause, and find where the emotion sits in your body.',
-      'Breathe in and out while you feel it, without trying to change it.',
-      'Let the feeling run its course, without adding the story about it in your mind.',
+      'Pause, and notice where the emotion sits in your body.',
+      'Breathe in and out while you stay with it, without trying to change it.',
+      'Let the feeling pass in its own time, without adding a story about it.',
     ],
   },
   reframe: {
     name: 'Reframe your negative thoughts',
     by: 'Byron Katie',
     steps: [
-      'Write the stressful thought as a short statement.',
-      "Ask the four questions: Is it true? Can you absolutely know that it's true? How do you react when you believe that thought? How would you feel if it weren't true?",
-      'Turn the thought around to its opposite, and find a real example of how the opposite is also true.',
+      'Write down the stressful thought in one short sentence.',
+      'Ask yourself the four questions: Is it true? Can you know for certain that it is true? How do you react when you believe it? How would you feel without it?',
+      'Turn the thought around to its opposite, and find a real example that it is also true.',
     ],
   },
   bodyScan: {
-    name: 'Do your body scan',
+    name: 'Notice your body, one part at a time', // 2 Dec (was "Do your body scan")
     by: 'Jon Kabat-Zinn',
     steps: [
-      'Sit or lie down, close your eyes if comfortable, and bring attention to your body.',
-      'Move attention slowly through the body, one area at a time, from the feet upwards.',
-      'Notice your whole body, then slowly open your eyes.',
+      'Sit or lie down. Close your eyes if that feels comfortable, and bring your attention to your body.',
+      'Move your attention slowly, one area at a time, from your feet upwards.',
+      'Notice your whole body, then open your eyes slowly.',
     ],
   },
   cyclicSighing: {
-    name: 'Practise cyclic sighing',
+    name: 'Practice calming breath', // 2 Dec (was "Practise cyclic sighing")
     by: 'Andrew Huberman',
     steps: [
-      'Inhale through your nose.',
-      'Take a second, deeper breath in, to fully fill your lungs.',
-      'Slowly exhale all the air through your mouth. Repeat for about 5 minutes.',
+      'Breathe in through your nose.',
+      'Take a second breath in, deeper, to fill your lungs fully.',
+      'Breathe out slowly through your mouth, letting all the air out. Continue for about 5 minutes. Stop and return to normal breathing if you feel dizzy.',
     ],
   },
   relax: {
     name: 'Relax your shoulders and chest area',
     by: 'Michael Singer',
     steps: [
-      'Drop your shoulders.',
+      'Let your shoulders drop.',
       'Open your chest, and let your breath move through it.',
-      'Let the tension pass through you and out.',
+      'Let any tension pass through you and out.',
     ],
   },
   slowDown: {
@@ -321,7 +329,7 @@ const T = {
     by: 'Thich Nhat Hanh',
     steps: [
       'Stand or sit, and take a moment to breathe.',
-      'Deliberately slow down your movements and bring awareness to what you do.',
+      'Slow your movements down, and notice what you do with each one.',
     ],
   },
 };
