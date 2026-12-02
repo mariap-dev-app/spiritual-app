@@ -30,7 +30,7 @@ export const TEXTS = {
     'A few times a day, a reminder invites you to check in and notice how you feel.',
     'You choose the bubble that matches your state.',
     'The app suggests the most relevant practice for the moment.',
-    'You note how you feel afterwards.', // 2 Dec
+    'Afterwards, you note how you feel, and your mood tracker keeps a record over time.', // 2 Dec (evening)
   ],
   welcomeButton: 'Continue',
 

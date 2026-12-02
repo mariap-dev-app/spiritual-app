@@ -177,7 +177,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.30-dark' },
+        properties: { ...properties, app_version: '0.9.31-dark' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -1778,10 +1778,10 @@ export default function App() {
             />
           }
         >
-          <Title small>{TEXTS.frequencyTitle}</Title>
-          {/* 1 Dec: one short line on how reminders come */}
-          <Gap h={12} />
-          <Text style={[styles.small, styles.center]}>{TEXTS.checkinHow}</Text>
+          {/* 2 Dec (evening): same fonts as S0a: title 22/30, line in body text */}
+          <Title>{TEXTS.frequencyTitle}</Title>
+          <Gap h={16} />
+          <Text style={[styles.body, styles.m0, styles.center]}>{TEXTS.checkinHow}</Text>
           <Gap h={16} />
           <Choice
             options={TEXTS.frequencyOptions.map((o) => ({ value: o.hours, label: o.label }))}
