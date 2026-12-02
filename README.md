@@ -1,5 +1,7 @@
 # Mousse (working name): prototype
 
+> **0.9.32 (2 Dec 2026, evening)**: S6 intro ("That's ok. You can practice later. …") in the text colour, like the other explanations, instead of the accent blue.
+
 > **0.9.31 (2 Dec 2026, evening)**: S0b title and line in the same fonts as S0a (title 22/30, line in body 16); How it works step 4 "Afterwards, you note how you feel, and your mood tracker keeps a record over time."
 
 > **0.9.30 (2 Dec 2026, evening), Maria's Notion comments**: S0b title "How often you receive reminders" and "Every 3 hours is a good starting point."; S5 explanation in the smaller title size (19/27); S8a line "Pick the one that speaks to you most right now."; S9 "Would you like a reminder to do a full practice later?"; S9a title "Set up a reminder"; S15 without the breathing bubble; S17 "It's consistency that matters. Come back whenever you need a moment."; loving kindness "May I be safe, happy, and at ease."; self-compassion step 3 "Repeat during the day whenever you need it." On light-mode: Appearance is Light or Dark, Light by default (Automatic removed).

@@ -177,7 +177,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.31-light-mode' },
+        properties: { ...properties, app_version: '0.9.32-light-mode' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -1994,7 +1994,8 @@ export default function App() {
           }
         >
           {/* Intro in pink, so the practice name is the only title (27 Nov) */}
-          <Text style={[styles.body, styles.m0, styles.center, { color: C.accent }]}>{TEXTS.quickIntro}</Text>
+          {/* 2 Dec (evening): intro in the text colour, like the other explanations (was accent blue) */}
+          <Text style={[styles.body, styles.m0, styles.center]}>{TEXTS.quickIntro}</Text>
           <Gap h={16} />
           <Title style={[styles.m0, { color: C.accent }]}>{session.technique.name}</Title>
           <Gap h={16} />
