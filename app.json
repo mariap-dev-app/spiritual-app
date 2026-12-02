@@ -2,7 +2,7 @@
   "expo": {
     "name": "Mousse (prototype)",
     "slug": "spiritual-app",
-    "version": "0.9.30",
+    "version": "0.9.31",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "ios": {
