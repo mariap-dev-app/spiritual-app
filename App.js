@@ -12,7 +12,6 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  useColorScheme,
   Switch,
   Text,
   TextInput,
@@ -178,7 +177,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.29-light-mode' },
+        properties: { ...properties, app_version: '0.9.30-light-mode' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -208,7 +207,7 @@ const DEFAULT_SETTINGS = {
   quietStart: 22,
   quietEnd: 9, // "Starting at" in Settings: first possible reminder of the day
   sound: true,
-  appearance: 'system', // light-mode branch: 'system' (follows the iPhone), 'light' or 'dark'
+  appearance: 'light', // light-mode branch: 'light' (default, 2 Dec) or 'dark'
   randomPlan: [], // planned random reminder times (ISO), for "Next reminder" on Home
   analyticsId: null, // random anonymous ID, not linked to the person
 };
@@ -1349,11 +1348,11 @@ function ScreenFade({ screenKey, children }) {
 export default function App() {
   const [loaded, setLoaded] = useState(false);
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);
-  // Light or dark mode (light-mode branch): follows the iPhone unless chosen in Settings.
+  // Light or dark mode (light-mode branch): chosen in Settings, Light by default.
   // The colours are switched before anything below draws, so every screen uses the new ones.
-  const phoneScheme = useColorScheme();
-  const appearance = settings.appearance || 'system';
-  const mode = appearance === 'system' ? (phoneScheme === 'light' ? 'light' : 'dark') : appearance;
+  // 2 Dec (evening): no Automatic option; Light by default (older saved 'system' counts as Light)
+  const appearance = settings.appearance === 'dark' ? 'dark' : 'light';
+  const mode = appearance;
   applyTheme(mode);
   const [checkins, setCheckins] = useState([]);
   const [screen, setScreen] = useState('home');
@@ -1973,7 +1972,8 @@ export default function App() {
           </View>
           {/* 1 Dec: the explanation first, in the title font; the question below, in the body font */}
           <Gap h={16} />
-          <Title style={styles.m0}>{group.explanation}</Title>
+          {/* 2 Dec (evening): explanation in the smaller title size (19/27) */}
+          <Title small style={styles.m0}>{group.explanation}</Title>
           <Gap h={16} />
           <Text style={[styles.body, styles.m0, styles.center]}>{group.question}</Text>
         </Screen>
@@ -2141,12 +2141,11 @@ export default function App() {
         setScreen('thanks');
       };
       body = (
-        <Screen onBack={goHome}>
-          <View style={styles.stageTitles}>
-            <Title>{TEXTS.afterQuestion}</Title>
-          </View>
-          <BreathingBubble />
-          <View style={{ marginTop: 8, gap: 12 }}>
+        <Screen onBack={goHome} centered>
+          {/* 2 Dec (evening): no breathing bubble on S15; centred screen, title then the pills */}
+          <Title style={styles.m0}>{TEXTS.afterQuestion}</Title>
+          <Gap h={32} />
+          <View style={{ gap: 12 }}>
             {[
               { key: 'better', label: TEXTS.afterBetter },
               { key: 'same', label: TEXTS.afterSame },
@@ -2308,11 +2307,8 @@ export default function App() {
           {/* Appearance (light-mode branch) */}
           <View style={styles.settingsCard}>
             <Text style={[styles.subtitle, styles.cardHeading]}>{TEXTS.settingsAppearance}</Text>
-            <Text style={[styles.small, { marginBottom: 12 }]}>{TEXTS.settingsAppearanceNote}</Text>
             <Choice
-              thirds
               options={[
-                { value: 'system', label: TEXTS.appearanceSystem },
                 { value: 'light', label: TEXTS.appearanceLight },
                 { value: 'dark', label: TEXTS.appearanceDark },
               ]}

@@ -40,7 +40,7 @@ export const TEXTS = {
   permissionAllow: 'Allow',
   permissionLater: 'Not now', // 2 Dec
 
-  frequencyTitle: 'How often would you like to be invited to check in?', // 2 Dec
+  frequencyTitle: 'How often you receive reminders', // 2 Dec (evening)
   frequencyBody:
     "Each check-in reminder comes at a random time between the hours below. When you don't have time for a practice, you can also set a practice reminder later.",
   // S0b note under the options (1 Dec)
@@ -54,7 +54,7 @@ export const TEXTS = {
   ],
   // S0b line under the title (1 Dec)
   // 2 Dec: one line, which now also holds the recommendation (the separate note is no longer shown)
-  checkinHow: `${APP_NAME} will send you one reminder in each period, at a surprise moment, so you check in with how you really feel. Starting with every 3 hours is a good place to begin.`,
+  checkinHow: `${APP_NAME} will send you one reminder in each period, at a surprise moment, so you check in with how you really feel. Every 3 hours is a good starting point.`, // 2 Dec (evening)
   frequencyContinue: 'Continue',
 
   homeTap: 'Tap the bubble to check in',
@@ -88,11 +88,11 @@ export const TEXTS = {
   quickIntro: "That's ok. You can practice later.\nHere is something you can do in the meantime.", // 2 Dec
   quickContinue: 'Continue',
 
-  reminderAsk: 'Would you like a reminder to do a full practice?', // 2 Dec
+  reminderAsk: 'Would you like a reminder to do a full practice later?', // 2 Dec (evening)
   reminderAskYes: 'Yes, please', // 2 Dec
   reminderAskNo: 'No, thanks', // 2 Dec
   thanksTitle: 'Thanks for recording!', // S17 title (27 Nov: title first)
-  thanksBody: "It's consistency that matters.", // 2 Dec
+  thanksBody: "It's consistency that matters. Come back whenever you need a moment.", // 2 Dec (evening)
   anotherSessionAsk: 'Do you want a reminder for your next session?',
   endSession: 'End this session', // S17 (1 Dec)
   yes: 'Yes!',
@@ -103,13 +103,13 @@ export const TEXTS = {
   time15: 'Around 15 min',
 
   optionsTitle: 'Choose a practice',
-  optionsLine: 'The practice that speaks to you most right now.', // S8a (2 Dec)
+  optionsLine: 'Pick the one that speaks to you most right now.', // S8a (2 Dec, evening)
 
   timerLabel: 'Timer',
   timerStart: 'Start',
   timerStop: 'Stop',
 
-  reminderTitle: 'When would you like a reminder?', // 2 Dec
+  reminderTitle: 'Set up a reminder', // 2 Dec (evening)
   reminderSave: 'Save reminder',
   reminderSetTitle: 'All good.', // S9b, shown about 3 s after saving a reminder
   reminderCancel: 'Cancel',
@@ -261,7 +261,7 @@ const T = {
     name: 'Send loving kindness to yourself and others',
     by: 'Sharon Salzberg',
     steps: [
-      'Repeat silently: "May I be safe, happy and at ease."',
+      'Repeat silently: "May I be safe, happy, and at ease."',
       'Think of someone you care about, and wish them the same.',
       'Extend the same wish to someone you feel neutral about.',
     ],
@@ -272,7 +272,7 @@ const T = {
     steps: [
       'Acknowledge the difficulty: "This is a difficult moment."',
       'Remind yourself: "Struggle is part of life."',
-      'Place a hand over your heart, and offer yourself some kindness.',
+      'Repeat during the day whenever you need it.', // 2 Dec (evening)
     ],
   },
   doNothing: {
