@@ -177,7 +177,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.32-light-mode' },
+        properties: { ...properties, app_version: '0.9.33-light-mode' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -785,11 +785,11 @@ function Screen({ children, onBack, left, right, centered = false, after, scroll
           (onPrev ? (
             // "‹ Back" on the left, one step back
             <Pressable onPress={onPrev} hitSlop={8}>
-              <LinearGradient colors={G.cta} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={styles.backPill}><Text style={styles.backText}>‹ Back</Text></LinearGradient>
+              <LinearGradient colors={G.pill} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={styles.backPill}><Text style={styles.backText}>‹ Back</Text></LinearGradient>
             </Pressable>
           ) : onBack ? (
             <Pressable onPress={onBack} hitSlop={8}>
-              <LinearGradient colors={G.cta} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={styles.backPill}><Text style={styles.backText}>‹ Home</Text></LinearGradient>
+              <LinearGradient colors={G.pill} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={styles.backPill}><Text style={styles.backText}>‹ Home</Text></LinearGradient>
             </Pressable>
           ) : (
             <View />
@@ -798,7 +798,7 @@ function Screen({ children, onBack, left, right, centered = false, after, scroll
           (onPrev && onBack ? (
             // "Home" on the right when Back is shown
             <Pressable onPress={onBack} hitSlop={8}>
-              <LinearGradient colors={G.cta} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={styles.backPill}><Text style={styles.backText}>Home</Text></LinearGradient>
+              <LinearGradient colors={G.pill} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={styles.backPill}><Text style={styles.backText}>Home</Text></LinearGradient>
             </Pressable>
           ) : null)}
       </View>
@@ -861,12 +861,12 @@ function StageTopLink({ phase, onMenu, onHome }) {
     <View style={{ minWidth: 90, height: 34 }}>
       <CrossFade active={phase === 'home'} style={StyleSheet.absoluteFill}>
         <Pressable onPress={onMenu} hitSlop={8}>
-          <LinearGradient colors={G.cta} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={styles.backPill}><Text style={styles.backText}>{TEXTS.menuLink}</Text></LinearGradient>
+          <LinearGradient colors={G.pill} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={styles.backPill}><Text style={styles.backText}>{TEXTS.menuLink}</Text></LinearGradient>
         </Pressable>
       </CrossFade>
       <CrossFade active={phase === 'checkin'} style={StyleSheet.absoluteFill}>
         <Pressable onPress={onHome} hitSlop={8}>
-          <LinearGradient colors={G.cta} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={styles.backPill}><Text style={styles.backText}>‹ Home</Text></LinearGradient>
+          <LinearGradient colors={G.pill} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={styles.backPill}><Text style={styles.backText}>‹ Home</Text></LinearGradient>
         </Pressable>
       </CrossFade>
     </View>
@@ -1728,6 +1728,18 @@ export default function App() {
       setScreen(BACK[screen]);
     };
   }
+  // End of onboarding → Home (S1). Called by S0b Continue, or by S0a when notifications are not
+  // allowed (2 Dec evening: S0b is skipped then; the frequency stays at every 3 hours, changeable in Settings).
+  const finishOnboarding = async (extra = {}) => {
+    await updateAndReplan({ ...extra, onboarded: true });
+    t('onboarding_done', {
+      frequency_hours: settingsRef.current.frequencyHours,
+      notifications: settingsRef.current.notificationsOn,
+    });
+    setSession({});
+    setScreen('home');
+  };
+
   let body = null;
 
   switch (loaded ? screen : null) {
@@ -1772,17 +1784,19 @@ export default function App() {
                 label={TEXTS.permissionAllow}
                 onPress={async () => {
                   const ok = await askPermission();
-                  updateSettings({ notificationsOn: ok });
-                  setScreen('frequency');
+                  // 2 Dec (evening): S0b only when notifications are allowed; otherwise straight to Home
+                  if (ok) {
+                    updateSettings({ notificationsOn: true });
+                    setScreen('frequency');
+                  } else {
+                    await finishOnboarding({ notificationsOn: false });
+                  }
                 }}
               />
               <Button
                 label={TEXTS.permissionLater}
                 kind="secondary"
-                onPress={() => {
-                  updateSettings({ notificationsOn: false });
-                  setScreen('frequency');
-                }}
+                onPress={() => finishOnboarding({ notificationsOn: false })}
               />
             </>
           }
@@ -1802,16 +1816,7 @@ export default function App() {
           after={
             <Button
               label={TEXTS.frequencyContinue}
-              onPress={async () => {
-                await updateAndReplan({ onboarded: true });
-                t('onboarding_done', {
-                  frequency_hours: settingsRef.current.frequencyHours,
-                  notifications: settingsRef.current.notificationsOn,
-                });
-                // 28 Nov: after setting the reminders, go to Home (S1)
-                setSession({});
-                setScreen('home');
-              }}
+              onPress={() => finishOnboarding()}
             />
           }
         >
@@ -2502,10 +2507,12 @@ const LIGHT_C = {
 const DARK_G = {
   background: ['#05070B', '#0A0D14', '#070A10'], // near-black navy, diagonal
   cta: ['rgba(247,182,210,0.25)', 'rgba(205,184,255,0.25)', 'rgba(168,216,255,0.25)'], // pale pink → lavender → light blue (1 Dec)
+  pill: ['rgba(247,182,210,0.25)', 'rgba(205,184,255,0.25)', 'rgba(168,216,255,0.25)'], // Back, Home, Menu pills: same as the buttons
 };
 const LIGHT_G = {
   background: ['#E1EEF9', '#D2E5F4', '#DDECF8'], // light blue, diagonal (1 Dec; 0.9.26: stronger, the first one looked white)
   cta: ['rgba(247,182,210,0.5)', 'rgba(205,184,255,0.5)', 'rgba(168,216,255,0.5)'], // same pastels, stronger on light
+  pill: ['rgba(159,203,235,0.55)', 'rgba(159,203,235,0.55)'], // Back, Home, Menu pills: plain light blue (2 Dec evening)
 };
 
 // Bubble drawing: body tint opacities (centre, 75 %, edge), bottom glow, rim colours, highlight spot.

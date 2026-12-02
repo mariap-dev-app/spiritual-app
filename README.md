@@ -1,5 +1,7 @@
 # Mousse (working name): prototype
 
+> **0.9.33 (2 Dec 2026, evening)**: when notifications are not allowed on S0a ("Not now" or a refusal in the iOS prompt), S0b is skipped and the app goes straight to Home; the check-in frequency stays at every 3 hours and can be changed in Settings. On light-mode: the Back, Home and Menu pills are blue instead of the pastel rainbow.
+
 > **0.9.32 (2 Dec 2026, evening)**: S6 intro ("That's ok. You can practice later. …") in the text colour, like the other explanations, instead of the accent blue.
 
 > **0.9.31 (2 Dec 2026, evening)**: S0b title and line in the same fonts as S0a (title 22/30, line in body 16); How it works step 4 "Afterwards, you note how you feel, and your mood tracker keeps a record over time."
