@@ -177,7 +177,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.32-dark' },
+        properties: { ...properties, app_version: '0.9.33-dark' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -1691,6 +1691,18 @@ export default function App() {
       setScreen(BACK[screen]);
     };
   }
+  // End of onboarding → Home (S1). Called by S0b Continue, or by S0a when notifications are not
+  // allowed (2 Dec evening: S0b is skipped then; the frequency stays at every 3 hours, changeable in Settings).
+  const finishOnboarding = async (extra = {}) => {
+    await updateAndReplan({ ...extra, onboarded: true });
+    t('onboarding_done', {
+      frequency_hours: settingsRef.current.frequencyHours,
+      notifications: settingsRef.current.notificationsOn,
+    });
+    setSession({});
+    setScreen('home');
+  };
+
   let body = null;
 
   switch (loaded ? screen : null) {
@@ -1735,17 +1747,19 @@ export default function App() {
                 label={TEXTS.permissionAllow}
                 onPress={async () => {
                   const ok = await askPermission();
-                  updateSettings({ notificationsOn: ok });
-                  setScreen('frequency');
+                  // 2 Dec (evening): S0b only when notifications are allowed; otherwise straight to Home
+                  if (ok) {
+                    updateSettings({ notificationsOn: true });
+                    setScreen('frequency');
+                  } else {
+                    await finishOnboarding({ notificationsOn: false });
+                  }
                 }}
               />
               <Button
                 label={TEXTS.permissionLater}
                 kind="secondary"
-                onPress={() => {
-                  updateSettings({ notificationsOn: false });
-                  setScreen('frequency');
-                }}
+                onPress={() => finishOnboarding({ notificationsOn: false })}
               />
             </>
           }
@@ -1765,16 +1779,7 @@ export default function App() {
           after={
             <Button
               label={TEXTS.frequencyContinue}
-              onPress={async () => {
-                await updateAndReplan({ onboarded: true });
-                t('onboarding_done', {
-                  frequency_hours: settingsRef.current.frequencyHours,
-                  notifications: settingsRef.current.notificationsOn,
-                });
-                // 28 Nov: after setting the reminders, go to Home (S1)
-                setSession({});
-                setScreen('home');
-              }}
+              onPress={() => finishOnboarding()}
             />
           }
         >
