@@ -1,5 +1,7 @@
 # Mousse (working name): prototype
 
+> **4 Dec 2026**: iOS bundle ID set to `com.mousseapp.mousse` in app.json (permanent; registered on developer.apple.com and used for the App Store Connect app record, step 7.5). Domain and contact: mousseapp.com, contact@mousseapp.com.
+
 > **0.9.33 (2 Dec 2026, evening)**: when notifications are not allowed on S0a ("Not now" or a refusal in the iOS prompt), S0b is skipped and the app goes straight to Home; the check-in frequency stays at every 3 hours and can be changed in Settings. On light-mode: the Back, Home and Menu pills are blue instead of the pastel rainbow.
 
 > **0.9.32 (2 Dec 2026, evening)**: S6 intro ("That's ok. You can practice later. …") in the text colour, like the other explanations, instead of the accent blue.
