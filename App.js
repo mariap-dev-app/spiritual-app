@@ -177,7 +177,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.33-light-mode' },
+        properties: { ...properties, app_version: '0.9.34-light-mode' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -1702,7 +1702,8 @@ export default function App() {
   // practice, or on the confirmation screen. Going back before a practice starts removes the
   // check-in record created for it, so nothing is saved twice.
   const BACK = {
-    method: 'welcome',
+    look: 'welcome',
+    method: 'look',
     permission: 'method',
     frequency: 'permission',
     specify: 'checkin',
@@ -1746,7 +1747,7 @@ export default function App() {
     // S0 Welcome and short presentation of the method
     case 'welcome':
       body = (
-        <Screen centered after={<Button label={TEXTS.welcomeButton} onPress={() => setScreen('method')} />}>
+        <Screen centered after={<Button label={TEXTS.welcomeButton} onPress={() => setScreen('look')} />}>
           <Title>{TEXTS.welcomeTitle}</Title>
           <Gap h={16} />
           {/* Two short paragraphs, 12 px apart (27 Nov) */}
@@ -1756,6 +1757,26 @@ export default function App() {
               <Text style={[styles.body, styles.m0, styles.center]}>{para}</Text>
             </React.Fragment>
           ))}
+        </Screen>
+      );
+      break;
+
+    // S0c Choose your look (light-mode branch, 4 Dec): Light or Dark, applied at once as a preview
+    case 'look':
+      body = (
+        <Screen centered after={<Button label={TEXTS.welcomeButton} onPress={() => setScreen('method')} />}>
+          <Title>{TEXTS.lookTitle}</Title>
+          <Gap h={16} />
+          <Text style={[styles.body, styles.m0, styles.center]}>{TEXTS.lookBody}</Text>
+          <Gap h={16} />
+          <Choice
+            options={[
+              { value: 'light', label: TEXTS.appearanceLight },
+              { value: 'dark', label: TEXTS.appearanceDark },
+            ]}
+            value={appearance}
+            onChange={(v) => updateSettings({ appearance: v })}
+          />
         </Screen>
       );
       break;

@@ -140,6 +140,8 @@ export const TEXTS = {
   settingsOneOffNote: "One reminder you set yourself, when you can't practise right away.",
   settingsRepeatDaily: 'Repeat every day', // practice reminder (1 Dec)
   settingsAppearance: 'Appearance', // light-mode branch (1 Dec)
+  lookTitle: 'Choose your look', // S0c onboarding (4 Dec)
+  lookBody: 'Light or dark: pick what feels calmer to you. You can change it at any time in Settings.',
   settingsAppearanceNote: 'Automatic follows your iPhone setting.',
   appearanceSystem: 'Automatic',
   appearanceLight: 'Light',

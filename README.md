@@ -1,5 +1,7 @@
 # Mousse (working name): prototype
 
+> **light-mode 0.9.34 (4 Dec 2026)**: new onboarding screen S0c "Choose your look" after Welcome: Light or Dark, applied at once, changeable later in Settings. Flow: S0 → S0c → S00 → S0a → S0b.
+
 > **4 Dec 2026**: iOS bundle ID set to `com.mousseapp.mousse` in app.json (permanent; registered on developer.apple.com and used for the App Store Connect app record, step 7.5). Domain and contact: mousseapp.com, contact@mousseapp.com.
 
 > **0.9.33 (2 Dec 2026, evening)**: when notifications are not allowed on S0a ("Not now" or a refusal in the iOS prompt), S0b is skipped and the app goes straight to Home; the check-in frequency stays at every 3 hours and can be changed in Settings. On light-mode: the Back, Home and Menu pills are blue instead of the pastel rainbow.
