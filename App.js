@@ -177,7 +177,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.35-light-mode' },
+        properties: { ...properties, app_version: '0.9.35-light-white' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -2531,7 +2531,7 @@ const DARK_G = {
   pill: ['rgba(247,182,210,0.25)', 'rgba(205,184,255,0.25)', 'rgba(168,216,255,0.25)'], // Back, Home, Menu pills: same as the buttons
 };
 const LIGHT_G = {
-  background: ['#E1EEF9', '#D2E5F4', '#DDECF8'], // light blue, diagonal (1 Dec; 0.9.26: stronger, the first one looked white)
+  background: ['#FFFFFF', '#FFFFFF', '#FFFFFF'], // 5 Dec, light-white branch: plain white to compare (was light blue #E1EEF9 → #D2E5F4 → #DDECF8), diagonal (1 Dec; 0.9.26: stronger, the first one looked white)
   cta: ['rgba(247,182,210,0.5)', 'rgba(205,184,255,0.5)', 'rgba(168,216,255,0.5)'], // same pastels, stronger on light
   pill: ['rgba(159,203,235,0.55)', 'rgba(159,203,235,0.55)'], // Back, Home, Menu pills: plain light blue (2 Dec evening)
 };
