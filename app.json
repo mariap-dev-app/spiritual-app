@@ -4,6 +4,7 @@
     "slug": "spiritual-app",
     "version": "1.0.0",
     "orientation": "portrait",
+    "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "backgroundColor": "#E1EEF9",
     "runtimeVersion": {
