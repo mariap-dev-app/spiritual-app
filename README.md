@@ -1,6 +1,6 @@
 # Mousse (working name): prototype
 
-> **light-white (5 Dec 2026)**: test branch from light-mode 0.9.35, with a plain white background in light mode instead of the light blue gradient. All other colours unchanged. For comparison only.
+> **light-white (5 Dec 2026)**: test branch from light-mode 0.9.35, with a plain white background in light mode instead of the light blue gradient. All other colours unchanged. For comparison only. Second step: background bubbles at 70 % instead of 35 % in light mode (dark mode unchanged).
 
 > **light-mode 0.9.35 (5 Dec 2026)**: Send feedback now opens the Tally form https://tally.so/r/jeQ1A4 (replaces the Notion form).
 

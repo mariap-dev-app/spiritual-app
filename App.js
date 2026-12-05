@@ -177,7 +177,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.35-light-white' },
+        properties: { ...properties, app_version: '0.9.35-light-white-2' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -736,7 +736,7 @@ function Blob({ left, top, size, img, still }) {
         top,
         width: size,
         height: size,
-        opacity: BG_BUBBLE_OPACITY,
+        opacity: B.bgOpacity ?? BG_BUBBLE_OPACITY,
         transform: [{ translateX: pos.x }, { translateY: pos.y }],
       }}
     >
@@ -2546,6 +2546,7 @@ const LIGHT_B = {
   // 1 Dec (0.9.27, option B): soft rainbow film at 45 % over the bubble's colour, rainbow rim 0.7 px
   film: 0.45,
   rimTint: false, rim: ['#F7B6D2', '#CDB8FF', '#A8D8FF', '#CDB8FF'], rimOpacity: [1, 1, 1, 1],
+  bgOpacity: 0.7, // 5 Dec, light-white: background bubbles at 70 % on white (35 % in dark mode)
 };
 
 const C = { ...DARK_C };
