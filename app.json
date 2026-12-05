@@ -1,17 +1,30 @@
 {
   "expo": {
-    "name": "Mousse (prototype)",
+    "name": "Mousse",
     "slug": "spiritual-app",
-    "version": "0.9.35",
+    "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
+    "backgroundColor": "#E1EEF9",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.mousseapp.mousse"
+      "bundleIdentifier": "com.mousseapp.mousse",
+      "config": {
+        "usesNonExemptEncryption": false
+      }
     },
     "plugins": [
-      "expo-notifications"
-    ],
-    "backgroundColor": "#070A10"
+      "expo-notifications",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#E1EEF9"
+        }
+      ],
+      "expo-updates"
+    ]
   }
 }

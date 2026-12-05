@@ -11,11 +11,11 @@ export const CONFIG = {
   posthogKey: '',
   posthogHost: 'https://eu.i.posthog.com',
   // Link to the beta feedback form (for example a Tally or Google Form). Empty = button shows a message.
-  // Notion form "Feedback form" (database "Beta feedback (form answers)"), added 27 Nov 2026.
+  // Tally form "Mousse beta: your feedback", set on 5 Dec 2026 (replaces the Notion form of 27 Nov).
   feedbackUrl: 'https://tally.so/r/jeQ1A4',
   // Test tools: "Test: remind me in 10 seconds" (S9a) and "Reset the app" (S12).
   // false for the beta build (decided 22 Nov 2026); set to true while testing.
-  showTestTools: true, // TODO before the beta: set back to false
+  showTestTools: false, // false in the TestFlight build (5 Dec 2026); true only for local testing
 };
 
 // App name: still to confirm. Used in the welcome texts below.

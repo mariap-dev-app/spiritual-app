@@ -1,5 +1,7 @@
 # Mousse (working name): prototype
 
+> **testflight 0.9.36 (5 Dec 2026)**: branch for the TestFlight build (step 7.5, sub-step 5), based on light-mode 0.9.35. Test tools hidden (`showTestTools: false`); home-screen name "Mousse"; app version 1.0.0 for Apple (the internal 0.9.x number stays in App.js and this README, and changes with each over-the-air update); build numbers managed by EAS (`appVersionSource: remote`, auto-increment); export compliance answered in app.json (no non-exempt encryption); launch screen in the light background colour; expo-updates with `runtimeVersion` = app version, channel `production` (eas.json). Still needed before the first build: the app icon (assets/icon.png, 1024 × 1024 PNG, no transparency), then `icon` in app.json.
+
 > **light-mode 0.9.35 (5 Dec 2026)**: Send feedback now opens the Tally form https://tally.so/r/jeQ1A4 (replaces the Notion form).
 
 > **light-mode 0.9.34 (4 Dec 2026)**: new onboarding screen S0c "Choose your look" after Welcome: Light or Dark, applied at once, changeable later in Settings. Flow: S0 → S0c → S00 → S0a → S0b.
