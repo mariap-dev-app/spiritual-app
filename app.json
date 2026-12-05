@@ -26,6 +26,16 @@
         }
       ],
       "expo-updates"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "4e063e60-8ffa-404f-8619-a590ba610bb3"
+      }
+    },
+    "owner": "mariapushkina",
+    "updates": {
+      "url": "https://u.expo.dev/4e063e60-8ffa-404f-8619-a590ba610bb3"
+    },
+    "android": {}
   }
 }
