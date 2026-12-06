@@ -177,7 +177,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.35-light-white-4' },
+        properties: { ...properties, app_version: '0.9.35-light-white-5' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -706,7 +706,7 @@ function useReduceMotion() {
 // speed continues from where each blob is, so there is no jump.
 // Background bubbles (30 Nov, dark): each one wanders slowly across the whole screen, gliding to
 // a random point (14 to 22 s per move), then to another; the reflection moves too.
-function Blob({ left, top, size, img, still }) {
+function Blob({ left, top, size, img, still, splash }) {
   const { width, height } = useWindowDimensions();
   const pos = useRef(new Animated.ValueXY({ x: 0, y: 0 })).current;
   useEffect(() => {
@@ -736,7 +736,8 @@ function Blob({ left, top, size, img, still }) {
         top,
         width: size,
         height: size,
-        opacity: B.bgOpacity ?? BG_BUBBLE_OPACITY,
+        // 6 Dec: 100 % on the loading screen, then back to the usual opacity with the cross-fade
+        opacity: splash ? splash.interpolate({ inputRange: [0, 1], outputRange: [B.bgOpacity ?? BG_BUBBLE_OPACITY, 1] }) : (B.bgOpacity ?? BG_BUBBLE_OPACITY),
         transform: [{ translateX: pos.x }, { translateY: pos.y }],
       }}
     >
@@ -745,7 +746,7 @@ function Blob({ left, top, size, img, still }) {
   );
 }
 
-function Background() {
+function Background({ splash }) {
   const still = useReduceMotion();
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
@@ -753,7 +754,7 @@ function Background() {
       <LinearGradient colors={G.background} locations={[0, 0.45, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
       <View style={StyleSheet.absoluteFill}>
         {BG_BLOBS.map((b, i) => (
-          <Blob key={i} {...b} still={still} />
+          <Blob key={i} {...b} still={still} splash={splash} />
         ))}
       </View>
     </View>
@@ -789,7 +790,7 @@ function Screen({ children, onBack, left, right, centered = false, after, scroll
             </Pressable>
           ) : onBack ? (
             <Pressable onPress={onBack} hitSlop={8}>
-              <LinearGradient colors={G.pill} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={styles.backPill}><Text style={styles.backText}>‹ Home</Text></LinearGradient>
+              <LinearGradient colors={G.pillHome} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={styles.backPill}><Text style={styles.backText}>‹ Home</Text></LinearGradient>
             </Pressable>
           ) : (
             <View />
@@ -798,7 +799,7 @@ function Screen({ children, onBack, left, right, centered = false, after, scroll
           (onPrev && onBack ? (
             // "Home" on the right when Back is shown
             <Pressable onPress={onBack} hitSlop={8}>
-              <LinearGradient colors={G.pill} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={styles.backPill}><Text style={styles.backText}>Home</Text></LinearGradient>
+              <LinearGradient colors={G.pillHome} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={styles.backPill}><Text style={styles.backText}>Home</Text></LinearGradient>
             </Pressable>
           ) : null)}
       </View>
@@ -861,12 +862,12 @@ function StageTopLink({ phase, onMenu, onHome }) {
     <View style={{ minWidth: 90, height: 34 }}>
       <CrossFade active={phase === 'home'} style={StyleSheet.absoluteFill}>
         <Pressable onPress={onMenu} hitSlop={8}>
-          <LinearGradient colors={G.pill} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={styles.backPill}><Text style={styles.backText}>{TEXTS.menuLink}</Text></LinearGradient>
+          <LinearGradient colors={G.pillHome} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={styles.backPill}><Text style={styles.backText}>{TEXTS.menuLink}</Text></LinearGradient>
         </Pressable>
       </CrossFade>
       <CrossFade active={phase === 'checkin'} style={StyleSheet.absoluteFill}>
         <Pressable onPress={onHome} hitSlop={8}>
-          <LinearGradient colors={G.pill} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={styles.backPill}><Text style={styles.backText}>‹ Home</Text></LinearGradient>
+          <LinearGradient colors={G.pillHome} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={styles.backPill}><Text style={styles.backText}>‹ Home</Text></LinearGradient>
         </Pressable>
       </CrossFade>
     </View>
@@ -2430,7 +2431,7 @@ export default function App() {
     <View style={styles.root}>
       <StatusBar style={mode === 'light' ? 'dark' : 'light'} />
       {/* One background for every screen, so it never restarts when the screen changes */}
-      <Background />
+      <Background splash={splashGone ? null : contentFade.interpolate({ inputRange: [0, 1], outputRange: [1, 0] })} />
       {loaded && splashTimeUp ? (
         <Animated.View style={{ flex: 1, opacity: contentFade, transform: [{ translateY: contentRise }] }}>
           <ScreenFade
@@ -2529,17 +2530,21 @@ const DARK_G = {
   background: ['#05070B', '#0A0D14', '#070A10'], // near-black navy, diagonal
   cta: ['rgba(247,182,210,0.25)', 'rgba(205,184,255,0.25)', 'rgba(168,216,255,0.25)'], // pale pink → lavender → light blue (1 Dec)
   pill: ['rgba(247,182,210,0.25)', 'rgba(205,184,255,0.25)', 'rgba(168,216,255,0.25)'], // Back, Home, Menu pills: same as the buttons
+  pillHome: ['rgba(247,182,210,0.25)', 'rgba(205,184,255,0.25)', 'rgba(168,216,255,0.25)'], // Home and Menu: same as Back in dark mode
 };
 const LIGHT_G = {
   background: ['#FFFFFF', '#FFFFFF', '#FFFFFF'], // 5 Dec, light-white branch: plain white to compare (was light blue #E1EEF9 → #D2E5F4 → #DDECF8), diagonal (1 Dec; 0.9.26: stronger, the first one looked white)
   cta: ['rgba(247,182,210,0.5)', 'rgba(205,184,255,0.5)', 'rgba(168,216,255,0.5)'], // same pastels, stronger on light
-  pill: ['rgba(159,203,235,0.55)', 'rgba(159,203,235,0.55)'], // Back, Home, Menu pills: plain light blue (2 Dec evening)
+  pill: ['rgba(159,203,235,0.55)', 'rgba(159,203,235,0.55)'], // Back pill: plain light blue (2 Dec evening)
+  pillHome: ['rgba(195,181,245,0.55)', 'rgba(195,181,245,0.55)'], // Home and Menu pills: light purple, the lavender bubble colour (6 Dec)
 };
 
 // Bubble drawing: body tint opacities (centre, 75 %, edge), bottom glow, rim colours, highlight spot.
+const BG_BUBBLE_OPACITY_DARK = 0.35;
 const DARK_B = {
   body: [0.04, 0.1, 0.3], glow: 0.14, spot: 0.75, rimWidth: 0.7, film: 0,
   rim: ['#F7B6D2', '#B8F0D0', '#A8D8FF', '#CDB8FF'], rimOpacity: [0.75, 0.55, 0.75, 0.55],
+  rimTint: false, bgOpacity: BG_BUBBLE_OPACITY_DARK, // explicit, so a switch from light mode resets them (6 Dec)
 };
 const LIGHT_B = {
   body: [0.05, 0.2, 0.45], glow: 0.5, spot: 0.95, rimWidth: 0.7,
