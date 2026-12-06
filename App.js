@@ -177,7 +177,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.35-light-white-3' },
+        properties: { ...properties, app_version: '0.9.35-light-white-4' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -2545,7 +2545,8 @@ const LIGHT_B = {
   body: [0.05, 0.2, 0.45], glow: 0.5, spot: 0.95, rimWidth: 0.7,
   // 1 Dec (0.9.27, option B): soft rainbow film at 45 % over the bubble's colour, rainbow rim 0.7 px
   film: 0.45,
-  rimTint: false, rim: ['#F7B6D2', '#CDB8FF', '#A8D8FF', '#CDB8FF'], rimOpacity: [1, 1, 1, 1],
+  // 6 Dec, light-white: rim in the bubble's own colour (was the pink / lavender / blue rainbow)
+  rimTint: true, rim: ['#F7B6D2', '#CDB8FF', '#A8D8FF', '#CDB8FF'], rimOpacity: [1, 1, 1, 1],
   bgOpacity: 0.5, // 6 Dec, light-white: background bubbles at 50 % on white (70 % on 5 Dec; 35 % in dark mode)
 };
 
