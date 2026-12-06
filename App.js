@@ -177,7 +177,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.35-light-white-5' },
+        properties: { ...properties, app_version: '0.9.35-light-white-6' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -2536,7 +2536,7 @@ const LIGHT_G = {
   background: ['#FFFFFF', '#FFFFFF', '#FFFFFF'], // 5 Dec, light-white branch: plain white to compare (was light blue #E1EEF9 → #D2E5F4 → #DDECF8), diagonal (1 Dec; 0.9.26: stronger, the first one looked white)
   cta: ['rgba(247,182,210,0.5)', 'rgba(205,184,255,0.5)', 'rgba(168,216,255,0.5)'], // same pastels, stronger on light
   pill: ['rgba(159,203,235,0.55)', 'rgba(159,203,235,0.55)'], // Back pill: plain light blue (2 Dec evening)
-  pillHome: ['rgba(195,181,245,0.55)', 'rgba(195,181,245,0.55)'], // Home and Menu pills: light purple, the lavender bubble colour (6 Dec)
+  pillHome: ['rgba(159,203,235,0.55)', 'rgba(159,203,235,0.55)'], // Home and Menu pills: the main bubble colour, like Back (6 Dec; light purple tried earlier the same day)
 };
 
 // Bubble drawing: body tint opacities (centre, 75 %, edge), bottom glow, rim colours, highlight spot.
@@ -2547,7 +2547,7 @@ const DARK_B = {
   rimTint: false, bgOpacity: BG_BUBBLE_OPACITY_DARK, // explicit, so a switch from light mode resets them (6 Dec)
 };
 const LIGHT_B = {
-  body: [0.05, 0.2, 0.45], glow: 0.5, spot: 0.95, rimWidth: 0.7,
+  body: [0.05, 0.2, 0.45], glow: 0.5, spot: 0.95, rimWidth: 0.5, // 6 Dec: 0.5 (was 0.7, as in dark mode)
   // 1 Dec (0.9.27, option B): soft rainbow film at 45 % over the bubble's colour, rainbow rim 0.7 px
   film: 0.45,
   // 6 Dec, light-white: rim in the bubble's own colour (was the pink / lavender / blue rainbow)
