@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "backgroundColor": "#E1EEF9",
+    "backgroundColor": "#FFFFFF",
     "runtimeVersion": {
       "policy": "appVersion"
     },
@@ -26,7 +26,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#E1EEF9"
+          "backgroundColor": "#FFFFFF"
         }
       ],
       "expo-updates"
