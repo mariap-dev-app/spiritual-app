@@ -24,7 +24,7 @@ export const APP_NAME = 'Mousse';
 export const TEXTS = {
   welcomeTitle: `Welcome to ${APP_NAME}`, // 7 Dec (no exclamation mark)
   // Two paragraphs, split by a blank line (\n\n)
-  welcomeBody: `You cannot control everything that happens, but you can choose your attitude and how you respond. When life gets in the way, it is easy to forget.\n\n${APP_NAME} is here to help you keep up your practice throughout the day, notice how you feel, and gently support your state through different techniques.`, // 7 Dec
+  welcomeBody: `You cannot control everything that happens, but you can choose your attitude and how you respond. When life gets in the way, it is easy to forget this.\n\n${APP_NAME} is here to bring more mindfulness into each day, to help you stay aware of your feelings, and to gently support your state with a short technique whenever you need one.`, // 7 Dec (additional comment)
   methodTitle: 'How it works',
   // 7 Dec: six steps (were four)
   methodSteps: [
@@ -32,14 +32,14 @@ export const TEXTS = {
     'Breathe in and out slowly, then tap the bubble that matches your state.',
     'The app suggests a couple of practices that are most relevant to your state and the time you have.',
     'Choose the practice that feels best to you in the moment.',
-    'After the practice, note how you feel, and your mood tracker keeps a record over time.',
+    'After the practice, record how you feel, so you can track your progress over time in your Mood tracker.', // 7 Dec (additional comment)
     'Repeat the process with the next reminder or whenever you need support.',
   ],
   welcomeButton: 'Continue',
 
   permissionTitle: 'Allow notifications',
   permissionBody:
-    'Mousse needs your permission to send notifications so that it can send you reminders. You can change this later in Settings.', // 7 Dec
+    'Mousse needs your permission to send notifications, so that it can remind you to check in. You can change this later in Settings.', // 7 Dec (additional comment)
   permissionAllow: 'Allow',
   permissionLater: 'Not now', // 2 Dec
 
