@@ -1,5 +1,7 @@
 # Mousse (working name): prototype
 
+> **0.9.38-light-mode (7 Dec 2026)**: additional comments on 5.4: new Welcome text, How it works step 5, notification permission text (S0a).
+
 > **light-mode 0.9.37 (7 Dec 2026)**: texts from Maria's comments on 5.4: Welcome (no "!", new body), S0c "Light or dark?", How it works in six steps, S0a permission text, S15 note text and "Save", S17 "Thanks for checking in.", check-in and practice notifications as one line without a title, Menu item "Resources" (coming after the beta); emotion group explanations and question from the Notion table; technique steps aligned with the Changes column (Salzberg step 1, Singer steps 1 and 3).
 
 > **light-mode 0.9.36 (7 Dec 2026)**: spotlight on the first Home after onboarding (option 2 chosen by Maria, with the texts of option 1): the screen dims except around the main bubble, which stops drifting; card "Your moment starts here" / "Whenever you want to check in, tap the bubble. Try it now." / "Not now". Tapping the bubble starts the check-in; tapping elsewhere or "Not now" closes it. Shown once (setting `homeHintSeen`, cleared by Reset). Also includes the light-white changes of 5 and 6 Dec.
