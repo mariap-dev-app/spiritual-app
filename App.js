@@ -148,7 +148,7 @@ async function planRandomReminders(settings) {
     for (const at of times) {
       await Notifications.scheduleNotificationAsync({
         content: {
-          title: TEXTS.reminderNotificationTitle,
+          title: TEXTS.reminderNotificationTitle || undefined,
           body: TEXTS.reminderNotificationBody,
           sound: settings.sound,
           data: { kind: 'random' },
@@ -177,7 +177,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.36b-light-mode' },
+        properties: { ...properties, app_version: '0.9.37-light-mode' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -1649,7 +1649,7 @@ export default function App() {
   // Schedules the practice reminder: once at `at`, or every day at that time when `repeat` is on.
   const schedulePractice = (at, repeat, body, testInSeconds) =>
     Notifications.scheduleNotificationAsync({
-      content: { title: TEXTS.practiceNotificationTitle, body, sound: settingsRef.current.sound, data: { kind: 'checkin' } },
+      content: { title: TEXTS.practiceNotificationTitle || undefined, body, sound: settingsRef.current.sound, data: { kind: 'checkin' } },
       trigger: testInSeconds
         ? { type: INTERVAL_TRIGGER, seconds: testInSeconds, repeats: false }
         : repeat
@@ -1670,7 +1670,7 @@ export default function App() {
       if (next.getTime() <= Date.now()) next.setDate(next.getDate() + 1);
       at = next;
     }
-    const body = r.body || TEXTS.reminderNotificationBody;
+    const body = TEXTS.practiceNotificationBody; // 7 Dec: always the current practice text
     const id = await schedulePractice(at, repeat, body);
     await updateAndReplan({ reminder: { ...r, id, at: at.toISOString(), repeat } });
   };
@@ -1691,7 +1691,7 @@ export default function App() {
     const at = testInSeconds ? new Date(Date.now() + testInSeconds * 1000) : reminderDraft;
     // Practice reminder (1 Dec): its own title; from S9 it also mentions the planned moment.
     // Tapping it opens the check-in, like every reminder. Keeps "Repeat every day" if it was on.
-    const body = reminderOrigin === 's9' ? TEXTS.practiceNotificationBodyS9 : TEXTS.reminderNotificationBody;
+    const body = TEXTS.practiceNotificationBody; // 7 Dec: same text from S9 and from Settings
     const repeat = Boolean(settings.reminder?.repeat) && !testInSeconds;
     const id = await schedulePractice(at, repeat, body, testInSeconds);
     t('oneoff_reminder_set', { test: Boolean(testInSeconds) });
@@ -1986,6 +1986,7 @@ export default function App() {
               { label: TEXTS.menuTracker, onPress: () => setScreen('tracker') },
               { label: TEXTS.menuJournaling, soon: true },
               { label: TEXTS.menuVisionBoard, soon: true },
+              { label: TEXTS.menuResources, soon: true }, // 7 Dec
               { label: TEXTS.menuSettings, onPress: () => { setMessage(''); setNotifMessage(''); setScreen('settings'); } },
             ].map((item) => (
               <Pressable

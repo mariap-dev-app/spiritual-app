@@ -22,21 +22,24 @@ export const CONFIG = {
 export const APP_NAME = 'Mousse';
 
 export const TEXTS = {
-  welcomeTitle: `Welcome to ${APP_NAME}!`,
+  welcomeTitle: `Welcome to ${APP_NAME}`, // 7 Dec (no exclamation mark)
   // Two paragraphs, split by a blank line (\n\n)
-  welcomeBody: `You cannot control everything that happens, but you can choose how you respond to it. And this is where the steadiness lies.\n\n${APP_NAME} helps you notice how you feel and keep up your practice through the day.`, // 2 Dec
+  welcomeBody: `You cannot control everything that happens, but you can choose your attitude and how you respond. When life gets in the way, it is easy to forget.\n\n${APP_NAME} is here to help you keep up your practice throughout the day, notice how you feel, and gently support your state through different techniques.`, // 7 Dec
   methodTitle: 'How it works',
+  // 7 Dec: six steps (were four)
   methodSteps: [
     'A few times a day, a reminder invites you to check in and notice how you feel.',
-    'You choose the bubble that matches your state.',
-    'The app suggests the most relevant practice for the moment.',
-    'Afterwards, you note how you feel, and your mood tracker keeps a record over time.', // 2 Dec (evening)
+    'Breathe in and out slowly, then tap the bubble that matches your state.',
+    'The app suggests a couple of practices that are most relevant to your state and the time you have.',
+    'Choose the practice that feels best to you in the moment.',
+    'After the practice, note how you feel, and your mood tracker keeps a record over time.',
+    'Repeat the process with the next reminder or whenever you need support.',
   ],
   welcomeButton: 'Continue',
 
   permissionTitle: 'Allow notifications',
   permissionBody:
-    'A few times a day, Mousse invites you to pause and notice how you feel. To do this, it needs permission to send notifications. You can change this later in Settings.',
+    'Mousse needs your permission to send notifications so that it can send you reminders. You can change this later in Settings.', // 7 Dec
   permissionAllow: 'Allow',
   permissionLater: 'Not now', // 2 Dec
 
@@ -67,6 +70,7 @@ export const TEXTS = {
   menuTracker: 'Mood tracker',
   menuJournaling: 'Journal', // 2 Dec
   menuVisionBoard: 'Inspiration board', // 2 Dec
+  menuResources: 'Resources', // 7 Dec, coming after the beta
   menuSettings: 'Settings',
   menuSoon: 'Coming after the beta',
 
@@ -78,8 +82,8 @@ export const TEXTS = {
   afterSame: 'The same',
   afterWorse: 'A little less settled', // 2 Dec
   // S15 note (2 Dec): saved with the check-in; shown in the mood tracker until the journal exists
-  afterNotePlaceholder: 'You can write here a note about things that you noticed or realised. It will be saved in your journal.',
-  afterContinue: 'Continue',
+  afterNotePlaceholder: 'You can write here a note about things you noticed or realised. It will appear in your Journal.', // 7 Dec
+  afterContinue: 'Save', // 7 Dec (was Continue)
   afterNoteLabel: 'Note',
 
   specifyQuestion: 'Would you like to be more specific?', // 2 Dec
@@ -95,7 +99,7 @@ export const TEXTS = {
   reminderAsk: 'Would you like a reminder to do a full practice later?', // 2 Dec (evening)
   reminderAskYes: 'Yes, please', // 2 Dec
   reminderAskNo: 'No, thanks', // 2 Dec
-  thanksTitle: 'Thanks for recording!', // S17 title (27 Nov: title first)
+  thanksTitle: 'Thanks for checking in.', // S17 title (7 Dec, was "Thanks for recording!")
   thanksBody: "It's consistency that matters. Come back whenever you need a moment.", // 2 Dec (evening)
   anotherSessionAsk: 'Do you want a reminder for your next session?',
   endSession: 'End this session', // S17 (1 Dec)
@@ -127,10 +131,11 @@ export const TEXTS = {
   reminderChooseTime: 'Choose a time',
   reminderSetLine: 'Reminder set for', // S9b: + "Fri 28 Nov, 19:00." (2 Dec)
   // Practice reminder notification (1 Dec); tapping it opens the check-in
-  practiceNotificationTitle: 'Time for your practice',
-  practiceNotificationBodyS9: 'Take a deep breath in. How are you feeling?', // 2 Dec
-  reminderNotificationTitle: 'Time to check in',
-  reminderNotificationBody: 'Take a deep breath in. How are you feeling?', // 2 Dec
+  // 7 Dec: one line each, no title (iOS shows "Mousse" above the line)
+  practiceNotificationTitle: '',
+  practiceNotificationBody: 'Mousse is inviting you to take time for your practice.',
+  reminderNotificationTitle: '',
+  reminderNotificationBody: 'Mousse is inviting you to check in and notice how you feel.',
   timerNotificationTitle: 'Your practice time is finished', // 2 Dec
   timerNotificationBody: 'Tap to see how you are feeling now.', // 2 Dec
   notificationsBlocked:
@@ -144,8 +149,8 @@ export const TEXTS = {
   settingsOneOffNote: "One reminder you set yourself, when you can't practise right away.",
   settingsRepeatDaily: 'Repeat every day', // practice reminder (1 Dec)
   settingsAppearance: 'Appearance', // light-mode branch (1 Dec)
-  lookTitle: 'Choose your look', // S0c onboarding (4 Dec)
-  lookBody: 'Light or dark: pick what feels calmer to you. You can change it at any time in Settings.',
+  lookTitle: 'Light or dark?', // S0c onboarding (7 Dec, was "Choose your look")
+  lookBody: 'Choose what feels calmer to you. You can change it at any time in Settings.',
   settingsAppearanceNote: 'Automatic follows your iPhone setting.',
   appearanceSystem: 'Automatic',
   appearanceLight: 'Light',
@@ -177,7 +182,7 @@ export const CONSISTENT_DAY_CHECKINS = 3;
 
 // The four emotion groups, with 9 emotions each (one 3 x 3 grid).
 // colors: bubble gradient (top-left to bottom-right) from the graphic chart of 25 Nov 2026.
-// Questions and explanations: final (Notion, table 2, 26 Nov 2026).
+// Questions and explanations: Notion table "Emotion groups (current, 2 Dec 2026)", as of 7 Dec 2026.
 export const GROUPS = [
   {
     id: 'strongPositive',
@@ -188,7 +193,7 @@ export const GROUPS = [
       'Proud', 'Confident', 'Energised', 'Eager',
     ],
     explanation:
-      'Strong positive emotions carry a lot of energy. This is a good moment to let the feeling settle in your body and make it last.',
+      'Strong positive emotions carry a lot of energy. This is a good moment to let the feeling settle in your body.', // 7 Dec
     question: 'Would you like to make the most of it?', // 2 Dec
   },
   {
@@ -200,7 +205,7 @@ export const GROUPS = [
       'Serene', 'At ease', 'Secure', 'Fulfilled',
     ],
     explanation:
-      'You feel calm and steady. A short practice now helps you find this state again later.',
+      'You feel calm and steady. A short practice can help you come back to this state later.', // 7 Dec
     question: 'Would you like to take a moment to anchor this feeling?', // 2 Dec
   },
   {
@@ -213,7 +218,7 @@ export const GROUPS = [
     ],
     explanation:
       "Low emotions are part of life. You don't need to change them right away: acknowledging them is the first step.",
-    question: 'Would you like to take a small step toward feeling lighter?', // 2 Dec
+    question: 'Would you like to soften this feeling a little?', // 7 Dec
   },
   {
     id: 'strongNegative',
@@ -224,7 +229,7 @@ export const GROUPS = [
       'Afraid', 'Irritated', 'Restless', 'Jealous',
     ],
     explanation:
-      'Strong emotions show up first. Accepting and softly feeling them in your body will bring you more ease.',
+      'Strong emotions often come first. Accepting and softly feeling them in your body can bring more ease.', // 7 Dec
     question: 'Would you like to settle it a little?', // 2 Dec
   },
 ];
@@ -267,7 +272,7 @@ const T = {
     name: 'Send loving kindness to yourself and others',
     by: 'Sharon Salzberg',
     steps: [
-      'Repeat silently: "May I be safe, happy, and at ease."',
+      'Repeat silently: "May I be safe, happy and at ease."', // 7 Dec, as in Changes
       'Think of someone you care about, and wish them the same.',
       'Extend the same wish to someone you feel neutral about.',
     ],
@@ -330,9 +335,9 @@ const T = {
     name: 'Relax your shoulders and chest area',
     by: 'Michael Singer',
     steps: [
-      'Let your shoulders drop.',
+      'Allow your shoulders to drop.', // 7 Dec, as in Changes
       'Open your chest, and let your breath move through it.',
-      'Let any tension pass through you and out.',
+      'Release any tension, letting it pass through you and out.',
     ],
   },
   slowDown: {
