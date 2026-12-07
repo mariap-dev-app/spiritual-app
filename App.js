@@ -148,7 +148,7 @@ async function planRandomReminders(settings) {
     for (const at of times) {
       await Notifications.scheduleNotificationAsync({
         content: {
-          title: TEXTS.reminderNotificationTitle,
+          title: TEXTS.reminderNotificationTitle || undefined,
           body: TEXTS.reminderNotificationBody,
           sound: settings.sound,
           data: { kind: 'random' },
@@ -177,7 +177,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.37-testflight' },
+        properties: { ...properties, app_version: '0.9.38-testflight' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -201,6 +201,7 @@ async function askPermission() {
 const KEYS = { settings: 'settings_v2', checkins: 'checkins_v2' };
 const DEFAULT_SETTINGS = {
   onboarded: false,
+  homeHintSeen: false, // 7 Dec: the spotlight on the main bubble shows once, on the first Home after onboarding
   notificationsOn: true,
   reminder: null, // one-off reminder (S9a): { id, at }
   frequencyHours: 3,
@@ -877,7 +878,53 @@ function StageTopLink({ phase, onMenu, onHome }) {
 // S1 + S2/S3 in one place (27 Nov): same layout for Home and the check-in. Tapping the
 // bubble keeps everything in place: the text above the bubble cross-fades, the bubble starts
 // a breath in at once, and the four state bubbles appear as the breath in ends.
-function CheckinStage({ phase, question, onTapBubble, onPick }) {
+// 7 Dec: spotlight on the main bubble, once, on the first Home after onboarding. The screen dims
+// except around the bubble, with a short card. Tapping the bubble starts the check-in;
+// tapping anywhere else (or "Not now") closes it.
+function HomeHint({ rect, onTapBubble, onClose }) {
+  const { width, height } = useWindowDimensions();
+  const fade = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.timing(fade, { toValue: 1, duration: 600, easing: Easing.inOut(Easing.ease), useNativeDriver: true }).start();
+  }, [fade]);
+  const cx = rect.x + rect.w / 2;
+  const cy = rect.y + rect.h / 2;
+  const r = Math.max(rect.w, rect.h) / 2 + 14;
+  const cardBelow = cy + r + 150 < height;
+  const light = currentMode === 'light';
+  return (
+    <Animated.View style={[StyleSheet.absoluteFill, { opacity: fade, zIndex: 10 }]}>
+      <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel={TEXTS.homeHintClose}>
+        <Svg width={width} height={height}>
+          <Defs>
+            <Mask id="hintHole" maskUnits="userSpaceOnUse" x="0" y="0" width={width} height={height}>
+              <Rect x="0" y="0" width={width} height={height} fill="#FFFFFF" />
+              <Circle cx={cx} cy={cy} r={r} fill="#000000" />
+            </Mask>
+          </Defs>
+          <Rect x="0" y="0" width={width} height={height} fill={light ? 'rgba(30,58,95,0.45)' : 'rgba(0,0,0,0.6)'} mask="url(#hintHole)" />
+        </Svg>
+      </Pressable>
+      <Pressable
+        onPress={onTapBubble}
+        accessibilityLabel={TEXTS.homeTap}
+        style={{ position: 'absolute', left: cx - r, top: cy - r, width: 2 * r, height: 2 * r, borderRadius: r }}
+      />
+      <View
+        pointerEvents="box-none"
+        style={[styles.hintCard, { backgroundColor: light ? '#FFFFFF' : '#141A24' }, cardBelow ? { top: cy + r + 20 } : { bottom: height - (cy - r) + 20 }]}
+      >
+        <Text style={[styles.hintTitle]}>{TEXTS.homeHintTitle}</Text>
+        <Text style={[styles.body, styles.m0, styles.center, { marginTop: 8 }]}>{TEXTS.homeHintBody}</Text>
+        <View style={{ marginTop: 8 }}>
+          <Button label={TEXTS.homeHintClose} kind="link" onPress={onClose} />
+        </View>
+      </View>
+    </Animated.View>
+  );
+}
+
+function CheckinStage({ phase, question, onTapBubble, onPick, hint, onBubbleRect }) {
   const fade = useRef(new Animated.Value(0)).current;
   const still = useReduceMotion();
   const { width } = useWindowDimensions();
@@ -885,7 +932,7 @@ function CheckinStage({ phase, question, onTapBubble, onPick }) {
   // tapped; then it glides back to its place (0.9 s) for the check-in.
   const pos = useRef(new Animated.ValueXY({ x: 0, y: 0 })).current;
   useEffect(() => {
-    if (phase !== 'home' || still) {
+    if (phase !== 'home' || still || hint) {
       const back = Animated.timing(pos, { toValue: { x: 0, y: 0 }, duration: still ? 0 : 900, easing: Easing.inOut(Easing.ease), useNativeDriver: true });
       back.start();
       return () => back.stop();
@@ -906,7 +953,7 @@ function CheckinStage({ phase, question, onTapBubble, onPick }) {
       stopped = true;
       if (anim) anim.stop();
     };
-  }, [phase, still, width, pos]);
+  }, [phase, still, width, pos, hint]);
   useEffect(() => {
     if (phase !== 'checkin') {
       fade.setValue(0);
@@ -921,6 +968,20 @@ function CheckinStage({ phase, question, onTapBubble, onPick }) {
     return () => a.stop();
   }, [phase, fade, still]);
   const rise = fade.interpolate({ inputRange: [0, 1], outputRange: [MOTION.rise, 0] });
+  // 7 Dec: where the main bubble is on the screen, for the spotlight (measured once the screen
+  // has settled, since the screen fades and rises in)
+  const bubbleRef = useRef(null);
+  const measureBubble = () => {
+    if (!hint || !onBubbleRect) return;
+    setTimeout(() => {
+      bubbleRef.current?.measureInWindow?.((x, y, w, h) => {
+        if (w > 0) onBubbleRect({ x, y, w, h });
+      });
+    }, 1200);
+  };
+  useEffect(() => {
+    if (hint) measureBubble();
+  }, [hint]);
   return (
     <>
       <View style={styles.stageTitles}>
@@ -928,7 +989,7 @@ function CheckinStage({ phase, question, onTapBubble, onPick }) {
           <Title>{question}</Title>
         </CrossFade>
       </View>
-      <Animated.View style={{ zIndex: 1, transform: [{ translateX: pos.x }, { translateY: pos.y }] }}>
+      <Animated.View ref={bubbleRef} onLayout={measureBubble} style={{ zIndex: 1, transform: [{ translateX: pos.x }, { translateY: pos.y }] }}>
         <Pressable disabled={phase !== 'home'} onPress={onTapBubble}>
           <BreathingBubble restartKey={phase} breathing={phase !== 'home'} />
         </Pressable>
@@ -1349,6 +1410,7 @@ function ScreenFade({ screenKey, children }) {
 export default function App() {
   const [loaded, setLoaded] = useState(false);
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);
+  const [hintRect, setHintRect] = useState(null); // 7 Dec: main bubble position for the spotlight
   // Light or dark mode (light-mode branch): chosen in Settings, Light by default.
   // The colours are switched before anything below draws, so every screen uses the new ones.
   // 2 Dec (evening): no Automatic option; Light by default (older saved 'system' counts as Light)
@@ -1587,7 +1649,7 @@ export default function App() {
   // Schedules the practice reminder: once at `at`, or every day at that time when `repeat` is on.
   const schedulePractice = (at, repeat, body, testInSeconds) =>
     Notifications.scheduleNotificationAsync({
-      content: { title: TEXTS.practiceNotificationTitle, body, sound: settingsRef.current.sound, data: { kind: 'checkin' } },
+      content: { title: TEXTS.practiceNotificationTitle || undefined, body, sound: settingsRef.current.sound, data: { kind: 'checkin' } },
       trigger: testInSeconds
         ? { type: INTERVAL_TRIGGER, seconds: testInSeconds, repeats: false }
         : repeat
@@ -1608,7 +1670,7 @@ export default function App() {
       if (next.getTime() <= Date.now()) next.setDate(next.getDate() + 1);
       at = next;
     }
-    const body = r.body || TEXTS.reminderNotificationBody;
+    const body = TEXTS.practiceNotificationBody; // 7 Dec: always the current practice text
     const id = await schedulePractice(at, repeat, body);
     await updateAndReplan({ reminder: { ...r, id, at: at.toISOString(), repeat } });
   };
@@ -1629,7 +1691,7 @@ export default function App() {
     const at = testInSeconds ? new Date(Date.now() + testInSeconds * 1000) : reminderDraft;
     // Practice reminder (1 Dec): its own title; from S9 it also mentions the planned moment.
     // Tapping it opens the check-in, like every reminder. Keeps "Repeat every day" if it was on.
-    const body = reminderOrigin === 's9' ? TEXTS.practiceNotificationBodyS9 : TEXTS.reminderNotificationBody;
+    const body = TEXTS.practiceNotificationBody; // 7 Dec: same text from S9 and from Settings
     const repeat = Boolean(settings.reminder?.repeat) && !testInSeconds;
     const id = await schedulePractice(at, repeat, body, testInSeconds);
     t('oneoff_reminder_set', { test: Boolean(testInSeconds) });
@@ -1870,6 +1932,7 @@ export default function App() {
     case 'home':
     case 'checkin': {
       const phase = screen === 'home' ? 'home' : 'checkin';
+      const showHint = phase === 'home' && settings.onboarded && !settings.homeHintSeen;
       body = (
         <Screen
           footer={
@@ -1896,6 +1959,8 @@ export default function App() {
           <CheckinStage
             phase={phase}
             question={TEXTS.checkInQuestion}
+            hint={showHint}
+            onBubbleRect={setHintRect}
             onTapBubble={() => {
               setSession({ source: 'home' });
               setScreen('checkin');
@@ -1921,6 +1986,7 @@ export default function App() {
               { label: TEXTS.menuTracker, onPress: () => setScreen('tracker') },
               { label: TEXTS.menuJournaling, soon: true },
               { label: TEXTS.menuVisionBoard, soon: true },
+              { label: TEXTS.menuResources, soon: true }, // 7 Dec
               { label: TEXTS.menuSettings, onPress: () => { setMessage(''); setNotifMessage(''); setScreen('settings'); } },
             ].map((item) => (
               <Pressable
@@ -2455,6 +2521,23 @@ export default function App() {
           </Animated.Text>
         </Animated.View>
       ) : null}
+      {screen === 'home' && splashGone && settings.onboarded && !settings.homeHintSeen && hintRect ? (
+        <HomeHint
+          rect={hintRect}
+          onTapBubble={() => {
+            t('home_hint', { action: 'tapped_bubble' });
+            updateSettings({ homeHintSeen: true });
+            setHintRect(null);
+            setSession({ source: 'home' });
+            setScreen('checkin');
+          }}
+          onClose={() => {
+            t('home_hint', { action: 'closed' });
+            updateSettings({ homeHintSeen: true });
+            setHintRect(null);
+          }}
+        />
+      ) : null}
     </View>
   );
 }
@@ -2687,6 +2770,8 @@ function makeStyles() {
   settingRowTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   rowHeading: { marginTop: 0, marginBottom: 0 }, // no extra margin, so the title is centred on its switch
   splash: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  hintCard: { position: 'absolute', left: 32, right: 32, borderRadius: 20, paddingVertical: 20, paddingHorizontal: 20, alignItems: 'center' },
+  hintTitle: { fontFamily: SERIF, fontSize: 22, lineHeight: 30, fontWeight: '400', color: C.title, textAlign: 'center' },
   splashTitle: { fontFamily: SERIF, fontSize: 44, lineHeight: 52, fontWeight: '400', color: C.text }, // light chart: navy
   inlineStepper: { flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: 8 },
   stepButtonSmall: {
