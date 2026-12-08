@@ -1,5 +1,7 @@
 # Mousse (working name): prototype
 
+> **0.9.39-light-mode (8 Dec 2026)**: "Made by MousseApp" at the bottom of Settings (studio name decided by Maria, 8 Dec).
+
 > **0.9.38-light-mode (7 Dec 2026)**: additional comments on 5.4: new Welcome text, How it works step 5, notification permission text (S0a).
 
 > **light-mode 0.9.37 (7 Dec 2026)**: texts from Maria's comments on 5.4: Welcome (no "!", new body), S0c "Light or dark?", How it works in six steps, S0a permission text, S15 note text and "Save", S17 "Thanks for checking in.", check-in and practice notifications as one line without a title, Menu item "Resources" (coming after the beta); emotion group explanations and question from the Notion table; technique steps aligned with the Changes column (Salzberg step 1, Singer steps 1 and 3).
