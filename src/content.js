@@ -169,7 +169,7 @@ export const TEXTS = {
   settingsSound: 'Sound',
   settingsBeta: 'Beta',
 
-  feedbackButton: 'Send feedback',
+  feedbackButton: 'Take the beta survey (4 min)', // 8 Dec (was "Send feedback"): clearly the survey, not TestFlight's Send Feedback
   feedbackNotSet: 'The feedback form is not set up yet.',
 
   trackerTitle: 'Mood tracker',
