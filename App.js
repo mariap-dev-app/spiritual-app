@@ -177,7 +177,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.39-testflight' },
+        properties: { ...properties, app_version: '0.9.40-testflight' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -2464,6 +2464,9 @@ export default function App() {
             <Button label={TEXTS.feedbackButton} onPress={openFeedback} />
             {message ? <Text style={styles.warning}>{message}</Text> : null}
           </View>
+
+          {/* 8 Dec: studio name (Maria Pushkina is the seller on the App Store) */}
+          <Text style={[styles.small, styles.center, { color: C.text, opacity: 0.6, marginTop: 28 }]}>{TEXTS.madeBy}</Text>
 
           {CONFIG.showTestTools ? (
             <>

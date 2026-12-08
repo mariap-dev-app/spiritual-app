@@ -71,6 +71,7 @@ export const TEXTS = {
   menuJournaling: 'Journal', // 2 Dec
   menuVisionBoard: 'Inspiration board', // 2 Dec
   menuResources: 'Resources', // 7 Dec, coming after the beta
+  madeBy: 'Made by MousseApp', // 8 Dec, bottom of Settings
   menuSettings: 'Settings',
   menuSoon: 'Coming after the beta',
 
