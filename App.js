@@ -177,7 +177,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.40-testflight' },
+        properties: { ...properties, app_version: '0.9.41-testflight' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -1424,6 +1424,7 @@ export default function App() {
   const [reminderDraft, setReminderDraft] = useState(new Date());
   const [reminderOrigin, setReminderOrigin] = useState('settings');
   const [reminderBack, setReminderBack] = useState('home'); // screen S9a was opened from (for Back)
+  const [reminderRepeat, setReminderRepeat] = useState(false); // 8 Dec: "Repeat every day" on S9a too
   const [reminderChoice, setReminderChoice] = useState(null); // S9a quick choice: 'in30', 'in60', 'evening', 'custom'
   const [message, setMessage] = useState('');
   const [now, setNow] = useState(Date.now());
@@ -1641,6 +1642,7 @@ export default function App() {
     setReminderOrigin(origin);
     setReminderBack(screen);
     setReminderChoice(null);
+    setReminderRepeat(Boolean(settings.reminder?.repeat));
     setMessage('');
     setScreen('reminder');
   };
@@ -1676,7 +1678,8 @@ export default function App() {
   };
 
   const saveReminder = async (testInSeconds) => {
-    if (!testInSeconds && reminderDraft.getTime() <= Date.now()) {
+    // A daily reminder can use a time already past today: it starts the next day (8 Dec)
+    if (!testInSeconds && !reminderRepeat && reminderDraft.getTime() <= Date.now()) {
       setMessage(TEXTS.reminderPast);
       return;
     }
@@ -1692,7 +1695,7 @@ export default function App() {
     // Practice reminder (1 Dec): its own title; from S9 it also mentions the planned moment.
     // Tapping it opens the check-in, like every reminder. Keeps "Repeat every day" if it was on.
     const body = TEXTS.practiceNotificationBody; // 7 Dec: same text from S9 and from Settings
-    const repeat = Boolean(settings.reminder?.repeat) && !testInSeconds;
+    const repeat = reminderRepeat && !testInSeconds; // 8 Dec: the switch on S9a
     const id = await schedulePractice(at, repeat, body, testInSeconds);
     t('oneoff_reminder_set', { test: Boolean(testInSeconds) });
     const wasOff = !settingsRef.current.notificationsOn;
@@ -2332,6 +2335,18 @@ export default function App() {
               setMessage('');
             }}
           />
+          {/* 8 Dec: "Repeat every day" here as well as in Settings */}
+          <View style={[styles.cardRow, { alignSelf: 'stretch' }]}>
+            <Text style={[styles.body, styles.m0, styles.bold]}>{TEXTS.settingsRepeatDaily}</Text>
+            <Switch
+              trackColor={{ true: C.toggle, false: C.line }}
+              value={reminderRepeat}
+              onValueChange={(v) => {
+                setReminderRepeat(v);
+                setMessage('');
+              }}
+            />
+          </View>
           {message ? <Text style={styles.warning}>{message}</Text> : null}
           <Gap h={26} />
           <Button label={TEXTS.reminderSave} onPress={() => saveReminder()} />
@@ -2363,7 +2378,9 @@ export default function App() {
               <>
                 <Gap h={16} />
                 <Text style={[styles.body, styles.m0, styles.center, { color: C.accent }]}>
-                  {`${TEXTS.reminderSetLine} ${formatReminder(settings.reminder.at)}.`}
+                  {settings.reminder.repeat
+                    ? `${TEXTS.reminderSetLine} ${TEXTS.settingsEveryDayAt.toLowerCase()} ${formatTime(new Date(settings.reminder.at))}.`
+                    : `${TEXTS.reminderSetLine} ${formatReminder(settings.reminder.at)}.`}
                 </Text>
               </>
             ) : null}
