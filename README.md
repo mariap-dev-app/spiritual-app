@@ -1,5 +1,7 @@
 # Mousse (working name): prototype
 
+> **iridescent 0.9.47 (9 Dec 2026)**: same blended layout, back to the full rainbow (gold, pink, purple, teal, green) for comparison. `IRI_SET` switches between 'rainbow' and 'cool' (blue, purple, pink of 0.9.46).
+
 > **iridescent 0.9.46 (9 Dec 2026)**: colours blend more (Maria): larger patches placed closer together, a lilac patch in the middle, softer fade at the edge of each patch.
 
 > **iridescent 0.9.45 (9 Dec 2026)**: soap film in blue, purple and pink only (Maria): sky blue, periwinkle, purple, lilac and pink; no gold, teal or green.

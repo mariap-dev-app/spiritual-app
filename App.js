@@ -177,7 +177,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.46-iridescent' },
+        properties: { ...properties, app_version: '0.9.47-iridescent' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -436,18 +436,25 @@ function OrganicShape({ width, height, shape, stops }) {
 const RAINBOW = ['#F7B6D2', '#CDB8FF', '#A8D8FF', '#CDB8FF', '#F7B6D2'];
 // 9 Dec (iridescent test, light mode): soft colour patches like a real soap film
 // (Maria's photo of the street bubbles). Position (cx, cy) and radii in a 100 x 100 box.
+// 9 Dec: two colour sets with the same blended layout. IRI_SET picks the one in use.
+// 'cool': blue, purple and pink only (Maria, 9 Dec). 'rainbow': with gold, teal and green as well.
+const IRI_SET = 'rainbow';
+const IRI_COLOURS = {
+  cool: { a: '#9CC8F2', b: '#F29AC8', c: '#A592F0', d: '#8FB2F5', e: '#D7A6F2' },
+  rainbow: { a: '#F6CF6E', b: '#F29AC8', c: '#A592F0', d: '#5CCFC6', e: '#A9E282' },
+};
+const IRI = IRI_COLOURS[IRI_SET];
+// Larger patches, close together, softer edges, so the colours blend (9 Dec).
 const IRI_PATCHES = [
-  // 9 Dec (later): blue, purple and pink only (Maria), no gold, teal or green.
-  // 9 Dec (later still): larger patches, closer together, softer edges, so the colours blend.
-  { c: '#9CC8F2', cx: 34, cy: 30, rx: 50, ry: 44 }, // sky blue
-  { c: '#F29AC8', cx: 70, cy: 36, rx: 48, ry: 46 }, // pink
-  { c: '#A592F0', cx: 66, cy: 72, rx: 50, ry: 44 }, // purple
-  { c: '#8FB2F5', cx: 30, cy: 68, rx: 48, ry: 46 }, // periwinkle blue
-  { c: '#D7A6F2', cx: 50, cy: 50, rx: 40, ry: 40 }, // lilac, in the middle to link the others
+  { c: IRI.a, cx: 34, cy: 30, rx: 50, ry: 44 }, // cool: sky blue · rainbow: gold
+  { c: IRI.b, cx: 70, cy: 36, rx: 48, ry: 46 }, // pink
+  { c: IRI.c, cx: 66, cy: 72, rx: 50, ry: 44 }, // purple
+  { c: IRI.d, cx: 30, cy: 68, rx: 48, ry: 46 }, // cool: periwinkle · rainbow: teal
+  { c: IRI.e, cx: 50, cy: 50, rx: 40, ry: 40 }, // cool: lilac · rainbow: green, in the middle
 ];
 const IRI_SHIMMER = [
-  { c: '#F29AC8', cx: 28, cy: 44, rx: 40, ry: 34 }, // pink
-  { c: '#9CC8F2', cx: 72, cy: 58, rx: 40, ry: 36 }, // blue
+  { c: IRI.b, cx: 28, cy: 44, rx: 40, ry: 34 },
+  { c: IRI_SET === 'rainbow' ? IRI.d : IRI.a, cx: 72, cy: 58, rx: 40, ry: 36 },
 ];
 
 const BUBBLE_TINT = {
