@@ -177,7 +177,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.45-iridescent' },
+        properties: { ...properties, app_version: '0.9.46-iridescent' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -437,16 +437,17 @@ const RAINBOW = ['#F7B6D2', '#CDB8FF', '#A8D8FF', '#CDB8FF', '#F7B6D2'];
 // 9 Dec (iridescent test, light mode): soft colour patches like a real soap film
 // (Maria's photo of the street bubbles). Position (cx, cy) and radii in a 100 x 100 box.
 const IRI_PATCHES = [
-  // 9 Dec (later): blue, purple and pink only (Maria), no gold, teal or green
-  { c: '#9CC8F2', cx: 30, cy: 26, rx: 36, ry: 28 }, // sky blue
-  { c: '#F29AC8', cx: 76, cy: 34, rx: 34, ry: 32 }, // pink
-  { c: '#A592F0', cx: 72, cy: 78, rx: 36, ry: 28 }, // purple
-  { c: '#8FB2F5', cx: 24, cy: 72, rx: 32, ry: 32 }, // periwinkle blue
-  { c: '#D7A6F2', cx: 50, cy: 10, rx: 28, ry: 18 }, // lilac
+  // 9 Dec (later): blue, purple and pink only (Maria), no gold, teal or green.
+  // 9 Dec (later still): larger patches, closer together, softer edges, so the colours blend.
+  { c: '#9CC8F2', cx: 34, cy: 30, rx: 50, ry: 44 }, // sky blue
+  { c: '#F29AC8', cx: 70, cy: 36, rx: 48, ry: 46 }, // pink
+  { c: '#A592F0', cx: 66, cy: 72, rx: 50, ry: 44 }, // purple
+  { c: '#8FB2F5', cx: 30, cy: 68, rx: 48, ry: 46 }, // periwinkle blue
+  { c: '#D7A6F2', cx: 50, cy: 50, rx: 40, ry: 40 }, // lilac, in the middle to link the others
 ];
 const IRI_SHIMMER = [
-  { c: '#F29AC8', cx: 22, cy: 40, rx: 26, ry: 20 }, // pink
-  { c: '#9CC8F2', cx: 80, cy: 62, rx: 26, ry: 22 }, // blue
+  { c: '#F29AC8', cx: 28, cy: 44, rx: 40, ry: 34 }, // pink
+  { c: '#9CC8F2', cx: 72, cy: 58, rx: 40, ry: 36 }, // blue
 ];
 
 const BUBBLE_TINT = {
@@ -568,7 +569,8 @@ function IriLayer({ ids, patches, size, opacity }) {
       <Defs>
         {patches.map((p, i) => (
           <RadialGradient key={i} id={`${pre}${i}`} cx="50%" cy="50%" r="50%">
-            <Stop offset="0" stopColor={p.c} stopOpacity={0.9} />
+            <Stop offset="0" stopColor={p.c} stopOpacity={0.8} />
+            <Stop offset="0.5" stopColor={p.c} stopOpacity={0.45} />
             <Stop offset="1" stopColor={p.c} stopOpacity={0} />
           </RadialGradient>
         ))}
