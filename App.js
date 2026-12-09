@@ -177,7 +177,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.49-iridescent' },
+        properties: { ...properties, app_version: '0.9.50-iridescent' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -447,11 +447,13 @@ const IRI_COLOURS = {
 };
 // tinted: main colour, two neighbours, accent; keyed by the bubble's tint
 const IRI_TINTED = {
-  '#9FCBEB': { m: '#8EC2F0', n1: '#A592F0', n2: '#8FB2F5', x: '#F6CF6E' }, // blue (main bubble)
-  '#C3B5F5': { m: '#B3A2F2', n1: '#F2A9D2', n2: '#9CC0F2', x: '#F6CF6E' }, // lavender
-  '#9FE3B8': { m: '#8FDDB0', n1: '#8FD6E0', n2: '#C6E88C', x: '#F29AC8' }, // green
-  '#F5C99A': { m: '#F5C08A', n1: '#F2A3B8', n2: '#F6DA7E', x: '#5CCFC6' }, // peach
-  '#F2A3B8': { m: '#F296B4', n1: '#D7A6F2', n2: '#F5C08A', x: '#5CCFC6' }, // pink
+  // 9 Dec (later): same saturation as the one-colour version: m = the bubble's own colour,
+  // neighbours equally light (x no longer used)
+  '#9FCBEB': { m: '#9FCBEB', n1: '#C3B5F5', n2: '#A9C4F2' }, // blue (main bubble): lavender, periwinkle
+  '#C3B5F5': { m: '#C3B5F5', n1: '#F2B8D6', n2: '#A8CCF0' }, // lavender: light pink, light blue
+  '#9FE3B8': { m: '#9FE3B8', n1: '#A6DDE6', n2: '#CDEBA6' }, // green: light aqua, light lime
+  '#F5C99A': { m: '#F5C99A', n1: '#F2A3B8', n2: '#F5DDA0' }, // peach: pink, light gold
+  '#F2A3B8': { m: '#F2A3B8', n1: '#DDB8F2', n2: '#F5C99A' }, // pink: light lilac, peach
 };
 function iriPatches(tint) {
   if (IRI_SET === 'tinted') {
@@ -2760,7 +2762,7 @@ const LIGHT_B = {
   // 1 Dec (0.9.27, option B): soft rainbow film at 45 % over the bubble's colour, rainbow rim 0.7 px
   film: 0.45,
   // 9 Dec, branch iridescent: rainbow soap film (colour patches) instead of the film above; 0 = off
-  iri: 0.75,
+  iri: 0.5, // 9 Dec (later): 0.5 (was 0.75), same intensity as the one-colour version
   // 6 Dec, light-white: rim in the bubble's own colour (was the pink / lavender / blue rainbow)
   rimTint: true, rim: ['#F7B6D2', '#CDB8FF', '#A8D8FF', '#CDB8FF'], rimOpacity: [1, 1, 1, 1],
   bgOpacity: 0.5, // 6 Dec, light-white: background bubbles at 50 % on white (70 % on 5 Dec; 35 % in dark mode)

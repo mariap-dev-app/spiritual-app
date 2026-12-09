@@ -1,5 +1,7 @@
 # Mousse (working name): prototype
 
+> **iridescent 0.9.50 (9 Dec 2026)**: same saturation as the one-colour version (Maria): the film uses exactly each bubble's own colour and equally light neighbours; strength 50 % (was 75 %).
+
 > **iridescent 0.9.49 (9 Dec 2026)**: no opposite colour (Maria: it looked like a cartoon). Each bubble's film uses only its own colour and its two close neighbours.
 
 > **iridescent 0.9.48 (9 Dec 2026)**: mixed version (Maria): each bubble keeps its own colour; the film uses that colour, its two close neighbours and a small touch of the opposite warmth near the edge (gold on blue and lavender, teal on pink and peach, pink on green). Emotion-group bubbles at 70 % (was 50 %), as their colour now stays. `IRI_SET` = 'tinted'; 'rainbow' and 'cool' kept.
