@@ -177,7 +177,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.48-iridescent' },
+        properties: { ...properties, app_version: '0.9.49-iridescent' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -437,9 +437,8 @@ const RAINBOW = ['#F7B6D2', '#CDB8FF', '#A8D8FF', '#CDB8FF', '#F7B6D2'];
 // 9 Dec (iridescent test, light mode): soft colour patches like a real soap film
 // (Maria's photo of the street bubbles). Position (cx, cy) and radii in a 100 x 100 box.
 // 9 Dec: colour sets for the soap film, same blended layout. IRI_SET picks the one in use.
-// 'tinted' (9 Dec, Maria): each bubble keeps its own colour, with its close neighbours and a
-//   small touch of the opposite warmth near the edge (gold on blue and purple, teal on pink and
-//   peach, pink on green).
+// 'tinted' (9 Dec, Maria): each bubble keeps its own colour, with its two close neighbours only.
+//   The touch of opposite warmth (x) is no longer used: it looked like a cartoon (Maria, 9 Dec).
 // 'cool': blue, purple and pink only. 'rainbow': gold, pink, purple, teal, green on every bubble.
 const IRI_SET = 'tinted';
 const IRI_COLOURS = {
@@ -463,11 +462,11 @@ function iriPatches(tint) {
         { c: t.m, cx: 30, cy: 30, rx: 40, ry: 36 },
         { c: t.n1, cx: 72, cy: 38, rx: 44, ry: 40 },
         { c: t.n2, cx: 34, cy: 72, rx: 44, ry: 40 },
-        { c: t.x, cx: 78, cy: 76, rx: 28, ry: 24, o: 0.7 }, // the touch of opposite warmth
+        { c: t.n1, cx: 74, cy: 74, rx: 40, ry: 38 }, // 9 Dec: no opposite colour (Maria: cartoon)
       ],
       shimmer: [
         { c: t.n1, cx: 28, cy: 44, rx: 40, ry: 34 },
-        { c: t.x, cx: 70, cy: 22, rx: 22, ry: 18, o: 0.6 },
+        { c: t.n2, cx: 72, cy: 30, rx: 38, ry: 32 },
       ],
     };
   }
