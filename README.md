@@ -1,5 +1,7 @@
 # Mousse (working name): prototype
 
+> **light-saturated 0.9.45 (9 Dec 2026)**: dark mode uses the same deeper bubble colours as light mode, for testing (Maria). Dark-mode tint strength and rainbow rims unchanged.
+
 > **light-saturated 0.9.44 (9 Dec 2026)**: test branch from testflight 0.9.43 (Maria: light mode too pale). One colour per bubble as before, but deeper colours in light mode only (blue #7DB8EA, lavender #A994F2, green #7DD9A0, peach #F4B677, pink #EE87A4) and a stronger tint (centre 8 %, 75 % radius 28 %, edge 60 %; was 5 / 20 / 45 %). Rims follow the new colours. Dark mode unchanged. The iridescent branch is kept separately.
 
 > **0.9.43-testflight (9 Dec 2026)**: practice name "Accept your negative emotions as part of life" (was "as a part of life"), to match "part of life" in the other texts. Over-the-air update.

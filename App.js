@@ -177,7 +177,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.44-light-saturated' },
+        properties: { ...properties, app_version: '0.9.45-light-saturated' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -2647,7 +2647,9 @@ const LIGHT_G = {
 // Bubble drawing: body tint opacities (centre, 75 %, edge), bottom glow, rim colours, highlight spot.
 const BG_BUBBLE_OPACITY_DARK = 0.35;
 const DARK_B = {
-  tints: null, body: [0.04, 0.1, 0.3], glow: 0.14, spot: 0.75, rimWidth: 0.7, film: 0,
+  // 9 Dec (light-saturated 0.9.45): same deeper colours as light mode, for testing (Maria)
+  tints: { '#9FCBEB': '#7DB8EA', '#C3B5F5': '#A994F2', '#9FE3B8': '#7DD9A0', '#F5C99A': '#F4B677', '#F2A3B8': '#EE87A4' },
+  body: [0.04, 0.1, 0.3], glow: 0.14, spot: 0.75, rimWidth: 0.7, film: 0,
   rim: ['#F7B6D2', '#B8F0D0', '#A8D8FF', '#CDB8FF'], rimOpacity: [0.75, 0.55, 0.75, 0.55],
   rimTint: false, bgOpacity: BG_BUBBLE_OPACITY_DARK, // explicit, so a switch from light mode resets them (6 Dec)
 };
