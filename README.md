@@ -1,5 +1,7 @@
 # Mousse (working name): prototype
 
+> **0.9.43-testflight (9 Dec 2026)**: practice name "Accept your negative emotions as part of life" (was "as a part of life"), to match "part of life" in the other texts. Over-the-air update.
+
 > **0.9.42-testflight (8 Dec 2026)**: Settings button "Send feedback" renamed "Take the beta survey (4 min)" (next update).
 
 > **0.9.41-testflight (8 Dec 2026)**: "Repeat every day" switch on the reminder screen (S9a), as in Settings; S9b says "Reminder set for every day at 19:00." when it is on; a daily reminder may use a time already past today (it starts the next day).

@@ -279,7 +279,7 @@ const T = {
     ],
   },
   accept: {
-    name: 'Accept your negative emotions as a part of life',
+    name: 'Accept your negative emotions as part of life', // 9 Dec (was "as a part of life")
     by: 'Kristin Neff',
     steps: [
       'Acknowledge the difficulty: "This is a difficult moment."',

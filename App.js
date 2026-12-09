@@ -177,7 +177,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.42-testflight' },
+        properties: { ...properties, app_version: '0.9.43-testflight' },
         timestamp: new Date().toISOString(),
       }),
     });
