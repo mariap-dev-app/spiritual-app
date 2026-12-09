@@ -1,5 +1,7 @@
 # Mousse (working name): prototype
 
+> **iridescent 0.9.48 (9 Dec 2026)**: mixed version (Maria): each bubble keeps its own colour; the film uses that colour, its two close neighbours and a small touch of the opposite warmth near the edge (gold on blue and lavender, teal on pink and peach, pink on green). Emotion-group bubbles at 70 % (was 50 %), as their colour now stays. `IRI_SET` = 'tinted'; 'rainbow' and 'cool' kept.
+
 > **iridescent 0.9.47 (9 Dec 2026)**: same blended layout, back to the full rainbow (gold, pink, purple, teal, green) for comparison. `IRI_SET` switches between 'rainbow' and 'cool' (blue, purple, pink of 0.9.46).
 
 > **iridescent 0.9.46 (9 Dec 2026)**: colours blend more (Maria): larger patches placed closer together, a lilac patch in the middle, softer fade at the edge of each patch.

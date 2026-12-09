@@ -177,7 +177,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.47-iridescent' },
+        properties: { ...properties, app_version: '0.9.48-iridescent' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -436,26 +436,56 @@ function OrganicShape({ width, height, shape, stops }) {
 const RAINBOW = ['#F7B6D2', '#CDB8FF', '#A8D8FF', '#CDB8FF', '#F7B6D2'];
 // 9 Dec (iridescent test, light mode): soft colour patches like a real soap film
 // (Maria's photo of the street bubbles). Position (cx, cy) and radii in a 100 x 100 box.
-// 9 Dec: two colour sets with the same blended layout. IRI_SET picks the one in use.
-// 'cool': blue, purple and pink only (Maria, 9 Dec). 'rainbow': with gold, teal and green as well.
-const IRI_SET = 'rainbow';
+// 9 Dec: colour sets for the soap film, same blended layout. IRI_SET picks the one in use.
+// 'tinted' (9 Dec, Maria): each bubble keeps its own colour, with its close neighbours and a
+//   small touch of the opposite warmth near the edge (gold on blue and purple, teal on pink and
+//   peach, pink on green).
+// 'cool': blue, purple and pink only. 'rainbow': gold, pink, purple, teal, green on every bubble.
+const IRI_SET = 'tinted';
 const IRI_COLOURS = {
   cool: { a: '#9CC8F2', b: '#F29AC8', c: '#A592F0', d: '#8FB2F5', e: '#D7A6F2' },
   rainbow: { a: '#F6CF6E', b: '#F29AC8', c: '#A592F0', d: '#5CCFC6', e: '#A9E282' },
 };
-const IRI = IRI_COLOURS[IRI_SET];
-// Larger patches, close together, softer edges, so the colours blend (9 Dec).
-const IRI_PATCHES = [
-  { c: IRI.a, cx: 34, cy: 30, rx: 50, ry: 44 }, // cool: sky blue · rainbow: gold
-  { c: IRI.b, cx: 70, cy: 36, rx: 48, ry: 46 }, // pink
-  { c: IRI.c, cx: 66, cy: 72, rx: 50, ry: 44 }, // purple
-  { c: IRI.d, cx: 30, cy: 68, rx: 48, ry: 46 }, // cool: periwinkle · rainbow: teal
-  { c: IRI.e, cx: 50, cy: 50, rx: 40, ry: 40 }, // cool: lilac · rainbow: green, in the middle
-];
-const IRI_SHIMMER = [
-  { c: IRI.b, cx: 28, cy: 44, rx: 40, ry: 34 },
-  { c: IRI_SET === 'rainbow' ? IRI.d : IRI.a, cx: 72, cy: 58, rx: 40, ry: 36 },
-];
+// tinted: main colour, two neighbours, accent; keyed by the bubble's tint
+const IRI_TINTED = {
+  '#9FCBEB': { m: '#8EC2F0', n1: '#A592F0', n2: '#8FB2F5', x: '#F6CF6E' }, // blue (main bubble)
+  '#C3B5F5': { m: '#B3A2F2', n1: '#F2A9D2', n2: '#9CC0F2', x: '#F6CF6E' }, // lavender
+  '#9FE3B8': { m: '#8FDDB0', n1: '#8FD6E0', n2: '#C6E88C', x: '#F29AC8' }, // green
+  '#F5C99A': { m: '#F5C08A', n1: '#F2A3B8', n2: '#F6DA7E', x: '#5CCFC6' }, // peach
+  '#F2A3B8': { m: '#F296B4', n1: '#D7A6F2', n2: '#F5C08A', x: '#5CCFC6' }, // pink
+};
+function iriPatches(tint) {
+  if (IRI_SET === 'tinted') {
+    const t = IRI_TINTED[tint] || IRI_TINTED['#9FCBEB'];
+    return {
+      patches: [
+        { c: t.m, cx: 50, cy: 50, rx: 46, ry: 46 },
+        { c: t.m, cx: 30, cy: 30, rx: 40, ry: 36 },
+        { c: t.n1, cx: 72, cy: 38, rx: 44, ry: 40 },
+        { c: t.n2, cx: 34, cy: 72, rx: 44, ry: 40 },
+        { c: t.x, cx: 78, cy: 76, rx: 28, ry: 24, o: 0.7 }, // the touch of opposite warmth
+      ],
+      shimmer: [
+        { c: t.n1, cx: 28, cy: 44, rx: 40, ry: 34 },
+        { c: t.x, cx: 70, cy: 22, rx: 22, ry: 18, o: 0.6 },
+      ],
+    };
+  }
+  const I = IRI_COLOURS[IRI_SET];
+  return {
+    patches: [
+      { c: I.a, cx: 34, cy: 30, rx: 50, ry: 44 },
+      { c: I.b, cx: 70, cy: 36, rx: 48, ry: 46 },
+      { c: I.c, cx: 66, cy: 72, rx: 50, ry: 44 },
+      { c: I.d, cx: 30, cy: 68, rx: 48, ry: 46 },
+      { c: I.e, cx: 50, cy: 50, rx: 40, ry: 40 },
+    ],
+    shimmer: [
+      { c: I.b, cx: 28, cy: 44, rx: 40, ry: 34 },
+      { c: IRI_SET === 'rainbow' ? I.d : I.a, cx: 72, cy: 58, rx: 40, ry: 36 },
+    ],
+  };
+}
 
 const BUBBLE_TINT = {
   main: '#9FCBEB', blue: '#9FCBEB',
@@ -489,6 +519,7 @@ function SoapBubble({ size, tint = '#9FCBEB', showSpot = true, iriScale = 1 }) {
     loop.start();
     return () => loop.stop();
   }, [still, spin2, cfg, iri]);
+  const iriSet = iri > 0 ? iriPatches(tint) : null;
   const rotate2 = spin2.interpolate({ inputRange: [0, 1], outputRange: ['0deg', `${-cfg.dir * 360}deg`] });
   const r = size / 2;
   const sw = B.rimWidth; // rim width: 0.7 px on every bubble (30 Nov)
@@ -524,7 +555,7 @@ function SoapBubble({ size, tint = '#9FCBEB', showSpot = true, iriScale = 1 }) {
           {iri > 0 ? (
             // 9 Dec, iridescent test (light mode): gold, pink, violet, teal and green patches,
             // almost clear in the centre and stronger towards the edge, turning with the rim.
-            <IriLayer ids={id} patches={IRI_PATCHES} size={size} opacity={iri} />
+            <IriLayer ids={id} patches={iriSet.patches} size={size} opacity={iri} />
           ) : B.film > 0 ? (
             // Rainbow film (light mode, option B, 1 Dec): pastel rainbow over the bubble's own
             // colour, clear in the centre and stronger towards the edge, turning with the rim.
@@ -557,7 +588,7 @@ function SoapBubble({ size, tint = '#9FCBEB', showSpot = true, iriScale = 1 }) {
       {iri > 0 ? (
         <Animated.View style={[StyleSheet.absoluteFill, { transform: [{ rotate: rotate2 }] }]} pointerEvents="none">
           <Svg width={size} height={size}>
-            <IriLayer ids={{ ...id, fade: `${id.fade}b`, mask: `${id.mask}b`, iri: `${id.body}s` }} patches={IRI_SHIMMER} size={size} opacity={iri * 0.6} />
+            <IriLayer ids={{ ...id, fade: `${id.fade}b`, mask: `${id.mask}b`, iri: `${id.body}s` }} patches={iriSet.shimmer} size={size} opacity={iri * 0.6} />
           </Svg>
         </Animated.View>
       ) : null}
@@ -576,8 +607,8 @@ function IriLayer({ ids, patches, size, opacity }) {
       <Defs>
         {patches.map((p, i) => (
           <RadialGradient key={i} id={`${pre}${i}`} cx="50%" cy="50%" r="50%">
-            <Stop offset="0" stopColor={p.c} stopOpacity={0.8} />
-            <Stop offset="0.5" stopColor={p.c} stopOpacity={0.45} />
+            <Stop offset="0" stopColor={p.c} stopOpacity={0.8 * (p.o ?? 1)} />
+            <Stop offset="0.5" stopColor={p.c} stopOpacity={0.45 * (p.o ?? 1)} />
             <Stop offset="1" stopColor={p.c} stopOpacity={0} />
           </RadialGradient>
         ))}
@@ -664,7 +695,7 @@ function Bubble({ label, groupId, img, size = 130, fontSize = 16, onPress }) {
       ]}
     >
       {/* Explicit size (an Image only filling its parent showed at its full size on the iPhone) */}
-      <SoapBubble size={size} tint={BUBBLE_TINT[groupId] || BUBBLE_TINT.blue} showSpot={false} iriScale={0.5} />
+      <SoapBubble size={size} tint={BUBBLE_TINT[groupId] || BUBBLE_TINT.blue} showSpot={false} iriScale={0.7} />
       {/* Text kept inside the visible circle: side padding of 14 % (6 % on small bubbles) */}
       <View style={[styles.bubble, { paddingHorizontal: Math.round(size * (size <= 100 ? 0.06 : 0.14)) }]}>
         {/* Text inside the bubble (30 Nov): 88 %, Medium, soft glow in the bubble's colour */}
