@@ -177,7 +177,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.43-testflight' },
+        properties: { ...properties, app_version: '0.9.44-light-saturated' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -458,6 +458,8 @@ function SoapBubble({ size, tint = '#9FCBEB', showSpot = true }) {
     return () => loop.stop();
   }, [still, spin, cfg]);
   const rotate = spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', `${cfg.dir * 360}deg`] });
+  // 9 Dec (light-saturated): light mode can use deeper versions of the bubble colours
+  tint = (B.tints && B.tints[tint]) || tint;
   const r = size / 2;
   const sw = B.rimWidth; // rim width: 0.7 px on every bubble (30 Nov)
   return (
@@ -2645,12 +2647,21 @@ const LIGHT_G = {
 // Bubble drawing: body tint opacities (centre, 75 %, edge), bottom glow, rim colours, highlight spot.
 const BG_BUBBLE_OPACITY_DARK = 0.35;
 const DARK_B = {
-  body: [0.04, 0.1, 0.3], glow: 0.14, spot: 0.75, rimWidth: 0.7, film: 0,
+  tints: null, body: [0.04, 0.1, 0.3], glow: 0.14, spot: 0.75, rimWidth: 0.7, film: 0,
   rim: ['#F7B6D2', '#B8F0D0', '#A8D8FF', '#CDB8FF'], rimOpacity: [0.75, 0.55, 0.75, 0.55],
   rimTint: false, bgOpacity: BG_BUBBLE_OPACITY_DARK, // explicit, so a switch from light mode resets them (6 Dec)
 };
 const LIGHT_B = {
-  body: [0.05, 0.2, 0.45], glow: 0.5, spot: 0.95, rimWidth: 0.5, // 6 Dec: 0.5 (was 0.7, as in dark mode)
+  // 9 Dec, branch light-saturated (Maria: light mode too pale): deeper bubble colours and a
+  // stronger tint (was [0.05, 0.2, 0.45] with the original colours)
+  tints: {
+    '#9FCBEB': '#7DB8EA', // blue (main bubble)
+    '#C3B5F5': '#A994F2', // lavender
+    '#9FE3B8': '#7DD9A0', // green
+    '#F5C99A': '#F4B677', // peach
+    '#F2A3B8': '#EE87A4', // pink
+  },
+  body: [0.08, 0.28, 0.6], glow: 0.5, spot: 0.95, rimWidth: 0.5, // 6 Dec: 0.5 (was 0.7, as in dark mode)
   // 1 Dec (0.9.27, option B): soft rainbow film at 45 % over the bubble's colour, rainbow rim 0.7 px
   film: 0.45,
   // 6 Dec, light-white: rim in the bubble's own colour (was the pink / lavender / blue rainbow)
