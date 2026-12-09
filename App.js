@@ -177,7 +177,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.44-iridescent' },
+        properties: { ...properties, app_version: '0.9.45-iridescent' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -437,15 +437,16 @@ const RAINBOW = ['#F7B6D2', '#CDB8FF', '#A8D8FF', '#CDB8FF', '#F7B6D2'];
 // 9 Dec (iridescent test, light mode): soft colour patches like a real soap film
 // (Maria's photo of the street bubbles). Position (cx, cy) and radii in a 100 x 100 box.
 const IRI_PATCHES = [
-  { c: '#F6CF6E', cx: 30, cy: 26, rx: 36, ry: 28 }, // gold
-  { c: '#F28DC6', cx: 76, cy: 34, rx: 34, ry: 32 }, // pink
-  { c: '#9F8CF0', cx: 72, cy: 78, rx: 36, ry: 28 }, // violet
-  { c: '#5CCFC6', cx: 24, cy: 72, rx: 32, ry: 32 }, // teal
-  { c: '#A9E282', cx: 50, cy: 10, rx: 28, ry: 18 }, // green
+  // 9 Dec (later): blue, purple and pink only (Maria), no gold, teal or green
+  { c: '#9CC8F2', cx: 30, cy: 26, rx: 36, ry: 28 }, // sky blue
+  { c: '#F29AC8', cx: 76, cy: 34, rx: 34, ry: 32 }, // pink
+  { c: '#A592F0', cx: 72, cy: 78, rx: 36, ry: 28 }, // purple
+  { c: '#8FB2F5', cx: 24, cy: 72, rx: 32, ry: 32 }, // periwinkle blue
+  { c: '#D7A6F2', cx: 50, cy: 10, rx: 28, ry: 18 }, // lilac
 ];
 const IRI_SHIMMER = [
-  { c: '#F28DC6', cx: 22, cy: 40, rx: 26, ry: 20 },
-  { c: '#5CCFC6', cx: 80, cy: 62, rx: 26, ry: 22 },
+  { c: '#F29AC8', cx: 22, cy: 40, rx: 26, ry: 20 }, // pink
+  { c: '#9CC8F2', cx: 80, cy: 62, rx: 26, ry: 22 }, // blue
 ];
 
 const BUBBLE_TINT = {

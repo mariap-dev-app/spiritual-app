@@ -1,5 +1,7 @@
 # Mousse (working name): prototype
 
+> **iridescent 0.9.45 (9 Dec 2026)**: soap film in blue, purple and pink only (Maria): sky blue, periwinkle, purple, lilac and pink; no gold, teal or green.
+
 > **iridescent 0.9.44 (9 Dec 2026)**: test branch from testflight 0.9.43, light mode only. Bubbles get a rainbow soap film like Maria's photo of the street bubbles: soft gold, pink, violet, teal and green patches, almost clear in the centre and stronger at the edge, on two layers turning slowly in opposite directions. Strength `iri` in LIGHT_B (0.75; 0 turns it off); half strength on the four emotion-group bubbles (S3), so their colour code stays readable. Dark mode unchanged. Not for the beta build.
 
 > **0.9.43-testflight (9 Dec 2026)**: practice name "Accept your negative emotions as part of life" (was "as a part of life"), to match "part of life" in the other texts. Over-the-air update.
