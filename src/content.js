@@ -24,7 +24,7 @@ export const APP_NAME = 'Mousse';
 export const TEXTS = {
   welcomeTitle: `Welcome to ${APP_NAME}`, // 7 Dec (no exclamation mark)
   // Two paragraphs, split by a blank line (\n\n)
-  welcomeBody: `You cannot control everything that happens, but you can choose your attitude and how you respond. When life gets in the way, it is easy to forget this.\n\n${APP_NAME} is here to bring more mindfulness into each day, to help you stay aware of your feelings, and to gently support your state with a short technique whenever you need one.`, // 7 Dec (additional comment)
+  welcomeBody: `Not everything that happens in life is in your hands, but how you respond often is. When things get busy, it's easy to forget this.\n\n${APP_NAME} is here to bring more mindfulness into each day, to help you stay aware of your feelings, and to gently support you with a short practice that suits your mood and the time you have.`, // 10 Dec (Maria's comment on 5.4)
   methodTitle: 'How it works',
   // 7 Dec: six steps (were four)
   methodSteps: [
