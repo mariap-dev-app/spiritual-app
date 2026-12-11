@@ -1,5 +1,7 @@
 # Mousse (working name): prototype
 
+> **0.9.48-testflight (11 Dec 2026)**: bug fix, check-in reminders. Each time the app opened, the reminder of the current period was planned again, so with "every 3 hours" Maria received three reminders between 9:00 and 12:00. Now reminders already planned are kept, and a period where a reminder was already sent or the person checked in gets no other one. After a check-in, the reminder of that period is cancelled. Everything is planned again only when the frequency, the hours or notifications on/off change. Over-the-air update.
+
 > **0.9.47-testflight (10 Dec 2026)**: new Welcome text (S0) from Maria's comment on 5.4. Over-the-air update.
 
 > **0.9.46-testflight (9 Dec 2026)**: light-saturated 0.9.44 and 0.9.45 merged (Maria: "let's roll with it"): deeper bubble colours in both modes (blue #7DB8EA, lavender #A994F2, green #7DD9A0, peach #F4B677, pink #EE87A4); light mode tint 8 / 28 / 60 %. Goes out as an over-the-air update. App icons replaced with E6 (assets/icon.png light, assets/icon-dark.png dark: E5 and E2 dark in the new colours); the icons only change with the next build.

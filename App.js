@@ -97,7 +97,12 @@ const floatDuration = (dx, dy) => Math.max(3000, (Math.hypot(dx, dy) / FLOAT_SPE
 // 1 Dec: two check-in reminders are always at least 1 hour apart.
 const MIN_GAP_MS = 60 * 60 * 1000;
 
-function planRandomTimes({ frequencyHours, quietStart, quietEnd, reminder }, from = new Date()) {
+// 11 Dec fix: `busy` = times already used in a period (reminders already sent, check-ins made):
+// that period gets no new reminder. `keep` = reminders already planned for later: kept as they
+// are, so opening the app no longer re-draws the current period's reminder. Before this fix,
+// each opening planned a new reminder in the current period, so with "every 3 hours" Maria got
+// three reminders between 9:00 and 12:00 (11 Dec).
+function planRandomTimes({ frequencyHours, quietStart, quietEnd, reminder }, from = new Date(), busy = [], keep = []) {
   const times = [];
   if (!frequencyHours) return times; // "No reminders"
   const practiceAt = reminder ? new Date(reminder.at).getTime() : null;
@@ -120,6 +125,17 @@ function planRandomTimes({ frequencyHours, quietStart, quietEnd, reminder }, fro
     end.setHours(quietStart, 0, 0, 0);
     while (start < end && times.length < MAX_RANDOM) {
       const periodEnd = new Date(Math.min(start.getTime() + frequencyHours * 3600 * 1000, end.getTime()));
+      const inPeriod = (t) => t >= start.getTime() && t < periodEnd.getTime();
+      if (busy.some(inPeriod)) {
+        start = periodEnd; // a reminder was already sent, or the person checked in: none needed
+        continue;
+      }
+      const kept = keep.find((t) => inPeriod(t) && t >= earliest && !clash(t));
+      if (kept != null) {
+        times.push(new Date(kept));
+        start = periodEnd;
+        continue;
+      }
       const last = times.length ? times[times.length - 1].getTime() : 0;
       const lo = Math.max(start.getTime(), earliest, last + MIN_GAP_MS);
       const hi = periodEnd.getTime();
@@ -135,8 +151,18 @@ function planRandomTimes({ frequencyHours, quietStart, quietEnd, reminder }, fro
 
 // Cancels the planned random reminders and plans them again from now.
 // Returns the planned times (ISO strings) so Home can show the next one.
-async function planRandomReminders(settings) {
+// keepPlan (11 Dec): keep the reminders already planned (app opening, practice reminder saved).
+// false when the frequency or the hours change: then everything is planned again.
+async function planRandomReminders(settings, { keepPlan = true, checkins = [] } = {}) {
   try {
+    const now = Date.now();
+    const dayAgo = now - 24 * 3600 * 1000;
+    const prev = (settings.randomPlan || []).map((t) => new Date(t).getTime()).filter((t) => !Number.isNaN(t));
+    const busy = [
+      ...prev.filter((t) => t <= now && t > dayAgo),
+      ...checkins.map((c) => new Date(c.createdAt).getTime()).filter((t) => t <= now && t > dayAgo),
+    ];
+    const keep = keepPlan ? prev.filter((t) => t > now) : [];
     const scheduled = await Notifications.getAllScheduledNotificationsAsync();
     await Promise.all(
       scheduled
@@ -144,7 +170,7 @@ async function planRandomReminders(settings) {
         .map((n) => Notifications.cancelScheduledNotificationAsync(n.identifier))
     );
     if (!settings.notificationsOn || !(await hasPermission())) return [];
-    const times = planRandomTimes(settings);
+    const times = planRandomTimes(settings, new Date(), busy, keep);
     for (const at of times) {
       await Notifications.scheduleNotificationAsync({
         content: {
@@ -177,7 +203,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.47-testflight' },
+        properties: { ...properties, app_version: '0.9.48-testflight' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -1484,11 +1510,11 @@ export default function App() {
       if (!s.analyticsId) s.analyticsId = newId();
       playSound = s.sound;
       await cancelOldNotifications(s.reminder?.id);
-      if (s.onboarded) s.randomPlan = await planRandomReminders(s);
+      const c = await loadJSON(KEYS.checkins, []);
+      if (s.onboarded) s.randomPlan = await planRandomReminders(s, { checkins: c });
       settingsRef.current = s;
       setSettings(s);
       saveJSON(KEYS.settings, s);
-      const c = await loadJSON(KEYS.checkins, []);
       setCheckins(c);
       checkinsRef.current = c;
       setScreen(s.onboarded ? 'home' : 'welcome');
@@ -1508,8 +1534,11 @@ export default function App() {
 
   // Save settings, then plan the random reminders again (frequency, quiet hours, on/off).
   const updateAndReplan = async (patch) => {
+    const before = settingsRef.current;
     const next = updateSettings(patch);
-    const plan = await planRandomReminders(next);
+    // 11 Dec: plan everything again only when the frequency, the hours or on/off change
+    const keepPlan = ['frequencyHours', 'quietStart', 'quietEnd', 'notificationsOn'].every((k) => next[k] === before[k]);
+    const plan = await planRandomReminders(next, { keepPlan, checkins: checkinsRef.current });
     updateSettings({ randomPlan: plan });
   };
 
@@ -1519,6 +1548,8 @@ export default function App() {
     checkinsRef.current = next;
     setCheckins(next);
     saveJSON(KEYS.checkins, next);
+    // 11 Dec: after a check-in, no other check-in reminder in the same period
+    if (settingsRef.current.onboarded && settingsRef.current.notificationsOn) updateAndReplan({}).catch(() => {});
   };
 
   const deleteRecord = (id) => {
