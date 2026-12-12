@@ -171,7 +171,13 @@ async function planRandomRemindersNow(settings, { keepPlan = true, checkins = []
     const prev = (settings.randomPlan || []).map((t) => new Date(t).getTime()).filter((t) => !Number.isNaN(t));
     const busy = [
       ...prev.filter((t) => t <= now && t > dayAgo),
-      ...checkins.map((c) => new Date(c.createdAt).getTime()).filter((t) => t <= now && t > dayAgo),
+      // 12 Dec: a check-in that answers a check-in reminder doesn't count here: that reminder is
+      // already in the list. Before, a reminder at 14:57 answered at 15:03 also used up the
+      // 15:00-18:00 period, so that period got no reminder.
+      ...checkins
+        .filter((c) => c.source !== 'random_reminder')
+        .map((c) => new Date(c.createdAt).getTime())
+        .filter((t) => t <= now && t > dayAgo),
     ];
     const keep = keepPlan ? prev.filter((t) => t > now) : [];
     const scheduled = await Notifications.getAllScheduledNotificationsAsync();
