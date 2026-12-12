@@ -1,5 +1,7 @@
 # Mousse (working name): prototype
 
+> **0.9.49-testflight (12 Dec 2026)**: bug fix, check-in reminders (second part). (1) A reminder already sent was forgotten at the next planning, so opening the app a second time in the same period without checking in planned another reminder in that period. Sent reminders now stay in the plan for 24 hours. (2) Two plannings running at once (quick taps on the Settings steppers, or a check-in while the app was still planning at launch) could each schedule a full set, so reminders came two or three times. Plannings now run one after the other. (3) A reminder less than 10 minutes away is kept instead of being moved. Over-the-air update.
+
 > **0.9.48-testflight (11 Dec 2026)**: bug fix, check-in reminders. Each time the app opened, the reminder of the current period was planned again, so with "every 3 hours" Maria received three reminders between 9:00 and 12:00. Now reminders already planned are kept, and a period where a reminder was already sent or the person checked in gets no other one. After a check-in, the reminder of that period is cancelled. Everything is planned again only when the frequency, the hours or notifications on/off change. Over-the-air update.
 
 > **0.9.47-testflight (10 Dec 2026)**: new Welcome text (S0) from Maria's comment on 5.4. Over-the-air update.

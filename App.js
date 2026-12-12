@@ -130,7 +130,8 @@ function planRandomTimes({ frequencyHours, quietStart, quietEnd, reminder }, fro
         start = periodEnd; // a reminder was already sent, or the person checked in: none needed
         continue;
       }
-      const kept = keep.find((t) => inPeriod(t) && t >= earliest && !clash(t));
+      // 12 Dec: a planned reminder is kept even if it is less than 10 minutes away
+      const kept = keep.find((t) => inPeriod(t) && t > from.getTime() && !clash(t));
       if (kept != null) {
         times.push(new Date(kept));
         start = periodEnd;
@@ -153,7 +154,17 @@ function planRandomTimes({ frequencyHours, quietStart, quietEnd, reminder }, fro
 // Returns the planned times (ISO strings) so Home can show the next one.
 // keepPlan (11 Dec): keep the reminders already planned (app opening, practice reminder saved).
 // false when the frequency or the hours change: then everything is planned again.
-async function planRandomReminders(settings, { keepPlan = true, checkins = [] } = {}) {
+// 12 Dec: plans run one after the other. Two plans at the same time (a quick double tap on a
+// stepper in Settings, or a check-in while the app is still planning at launch) could each
+// cancel the old reminders and then both schedule theirs, so every reminder came twice.
+let planQueue = Promise.resolve([]);
+function planRandomReminders(settings, options) {
+  const run = planQueue.then(() => planRandomRemindersNow(settings, options));
+  planQueue = run.catch(() => []);
+  return run;
+}
+
+async function planRandomRemindersNow(settings, { keepPlan = true, checkins = [] } = {}) {
   try {
     const now = Date.now();
     const dayAgo = now - 24 * 3600 * 1000;
@@ -170,7 +181,7 @@ async function planRandomReminders(settings, { keepPlan = true, checkins = [] } 
         .map((n) => Notifications.cancelScheduledNotificationAsync(n.identifier))
     );
     if (!settings.notificationsOn || !(await hasPermission())) return [];
-    const times = planRandomTimes(settings, new Date(), busy, keep);
+    const times = planRandomTimes(settings, new Date(now), busy, keep);
     for (const at of times) {
       await Notifications.scheduleNotificationAsync({
         content: {
@@ -182,7 +193,11 @@ async function planRandomReminders(settings, { keepPlan = true, checkins = [] } 
         trigger: { type: DATE_TRIGGER, date: at },
       });
     }
-    return times.map((t) => t.toISOString());
+    // 12 Dec: the reminders already sent in the last 24 hours stay in the plan. Before, they were
+    // dropped at the first replan, so the second opening of the app in the same period (without a
+    // check-in) no longer saw that period's reminder and planned another one.
+    const sent = prev.filter((t) => t <= now && t > dayAgo).map((t) => new Date(t));
+    return [...sent, ...times].map((t) => t.toISOString());
   } catch (e) {
     return [];
   }
@@ -203,7 +218,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.48-testflight' },
+        properties: { ...properties, app_version: '0.9.49-testflight' },
         timestamp: new Date().toISOString(),
       }),
     });
