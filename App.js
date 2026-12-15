@@ -224,7 +224,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.49-testflight' },
+        properties: { ...properties, app_version: '0.9.50-testflight' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -1526,6 +1526,16 @@ export default function App() {
   // ----- Load saved data, clean up and top up the random reminders -----
   useEffect(() => {
     (async () => {
+      // 15 Dec: opened by tapping a check-in or random reminder → no E1 loading screen,
+      // straight to S2 "Take a deep breath in". Normal openings keep E1.
+      const launch = await Notifications.getLastNotificationResponseAsync().catch(() => null);
+      const launchKind = launch?.notification?.request?.content?.data?.kind;
+      const fromReminder = launchKind === 'checkin' || launchKind === 'random';
+      if (fromReminder) {
+        splashFade.stopAnimation();
+        splashFade.setValue(0);
+        setSplashTimeUp(true);
+      }
       const s = { ...DEFAULT_SETTINGS, ...(await loadJSON(KEYS.settings, DEFAULT_SETTINGS)) };
       if (s.reminder && !s.reminder.repeat && new Date(s.reminder.at).getTime() < Date.now()) s.reminder = null;
       if (!s.analyticsId) s.analyticsId = newId();
@@ -1538,7 +1548,9 @@ export default function App() {
       saveJSON(KEYS.settings, s);
       setCheckins(c);
       checkinsRef.current = c;
-      setScreen(s.onboarded ? 'home' : 'welcome');
+      // The tap itself is handled below (handleResponse), as before; here we only open on S2
+      // so the home screen never shows first.
+      setScreen(!s.onboarded ? 'welcome' : fromReminder ? 'checkin' : 'home');
       setLoaded(true);
       track(s.analyticsId, 'app_opened');
     })();
