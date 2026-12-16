@@ -1,6 +1,6 @@
 # Mousse (working name): prototype
 
-> **0.9.51-testflight (16 Dec 2026)**: light mode cards (Mood tracker, Settings, practice steps) are more opaque, white at 80 % instead of 60 %, so the deeper background bubbles no longer show through the text (Maria: "yes, a bit"). Dark mode unchanged. Over-the-air update.
+> **0.9.51-testflight (16 Dec 2026)**: light mode cards (Mood tracker, Settings, practice steps) are more opaque, white at 80 % instead of 60 %, so the deeper background bubbles no longer show through the text (Maria: "yes, a bit"). Dark mode unchanged. Over-the-air update. Also new app icons for the next build (Maria, 16 Dec): E6b light (assets/icon.png: E6 with the soap film on the green bubble lowered from 70 % to 20 %, so it reads mint-green) and E7b dark (assets/icon-dark.png: peach bubble at the top, rims in each bubble's colour, tint 12 to 60 %). Icons only change with a new build.
 
 > **0.9.50-testflight (15 Dec 2026)**: tapping a check-in reminder or a random reminder while the app is closed now skips the E1 loading screen and opens straight on S2 ("Take a deep breath in. How are you feeling?"). Normal openings keep the loading screen. Reminder rules are unchanged. Over-the-air update.
 
