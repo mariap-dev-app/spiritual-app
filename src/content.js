@@ -399,6 +399,17 @@ export const TECHNIQUES = {
           "Write down 2 other things you intend to have or experience and why.",
           "When you are finished, read your list slowly, feeling grateful for what you have and for what you're moving towards."
         ]
+      },
+      {
+        "name": "Send loving kindness to yourself and others",
+        "by": "Sharon Salzberg",
+        "steps": [
+          "Silently repeat several times: \"May my happiness and ease multiply.\"",
+          "Think of someone you care about, and wish them the same.",
+          "Extend the same wish to another person who comes to mind.",
+          "Repeat with as many people as you like.",
+          "Stay with this deep sense of love inside you for several minutes."
+        ]
       }
     ]
   },
