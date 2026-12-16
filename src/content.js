@@ -194,7 +194,7 @@ export const GROUPS = [
       'Proud', 'Confident', 'Energised', 'Eager',
     ],
     explanation:
-      'Strong positive emotions carry a lot of energy. This is a good moment to let the feeling settle in your body.', // 7 Dec
+      'Strong positive emotions carry a lot of energy. This is a good moment to let the feeling settle in your body and become part of you.', // 16 Dec
     question: 'Would you like to make the most of it?', // 2 Dec
   },
   {
@@ -206,7 +206,7 @@ export const GROUPS = [
       'Serene', 'At ease', 'Secure', 'Fulfilled',
     ],
     explanation:
-      'You feel calm and steady. A short practice can help you come back to this state later.', // 7 Dec
+      'You feel calm and steady. A short practice can help you come back to this state more easily later.', // 16 Dec
     question: 'Would you like to take a moment to anchor this feeling?', // 2 Dec
   },
   {
@@ -230,7 +230,7 @@ export const GROUPS = [
       'Afraid', 'Irritated', 'Restless', 'Jealous',
     ],
     explanation:
-      'Strong emotions often come first. Accepting and softly feeling them in your body can bring more ease.', // 7 Dec
+      'Strong emotions can feel like a lot at first. Accepting them and gently noticing them in your body can bring more ease, little by little.', // 16 Dec
     question: 'Would you like to settle it a little?', // 2 Dec
   },
 ];
