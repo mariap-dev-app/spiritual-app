@@ -219,7 +219,7 @@ export const GROUPS = [
     ],
     explanation:
       "Low emotions are part of life. You don't need to change them right away: acknowledging them is the first step.",
-    question: 'Would you like to settle it in?', // 16 Dec
+    question: 'Would you like to let it be for a moment?', // 16 Dec
   },
   {
     id: 'strongNegative',
