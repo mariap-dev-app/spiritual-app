@@ -230,7 +230,7 @@ export const GROUPS = [
       'Afraid', 'Irritated', 'Restless', 'Jealous',
     ],
     explanation:
-      'Strong emotions can feel like a lot at first. Accepting them and gently noticing them in your body can bring more ease, little by little.', // 16 Dec
+      'Strong emotions can feel like a lot at first. Accepting them and gently focusing on them in your body can bring more ease.', // 16 Dec
     question: 'Would you like to soften this feeling a little?', // 16 Dec
   },
 ];
