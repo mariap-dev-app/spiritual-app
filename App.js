@@ -224,7 +224,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.50-testflight' },
+        properties: { ...properties, app_version: '0.9.51-testflight' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -2673,7 +2673,7 @@ const LIGHT_C = {
   onCta: '#2E4560',
   cta: 'rgba(205,184,255,0.45)',
   ctaBorder: 'rgba(62,88,115,0.2)',
-  surface: 'rgba(255,255,255,0.6)', // cards: white glass
+  surface: 'rgba(255,255,255,0.8)', // cards: white glass (16 Dec: 0.6 → 0.8 so the bubbles no longer show through the text)
   surfaceBorder: 'rgba(62,88,115,0.12)',
   surfaceStrong: 'rgba(78,134,181,0.12)',
   stepFill: 'rgba(255,255,255,0.65)',
