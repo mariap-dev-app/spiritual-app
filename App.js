@@ -23,6 +23,7 @@ import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Circle, Defs, Ellipse, G as SvgG, LinearGradient as SvgLinearGradient, Mask, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import * as Notifications from 'expo-notifications';
+import { createAudioPlayer, setAudioModeAsync } from 'expo-audio';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   APP_NAME,
@@ -38,6 +39,61 @@ import {
 
 // Follows the "Sound" setting (updated by the app when settings change).
 let playSound = true;
+
+// ----- Sounds (1.1.0, 16 Dec 2026) -----
+// chime: end of the practice timer (Pixabay "singing bowl hit 3", 4 s).
+// ambient: Mixkit bubbles loop, during the practice timer.
+// breath: Mixkit bubbles swelling with the main bubble (3 s in, 4.5 s out), on the check-in (S2).
+// All follow the "Sound" setting. Licences: assets/sounds/LICENCES.md.
+const SOUND_FILES = {
+  chime: require('./assets/sounds/chime-singing-bowl-4s.wav'),
+  ambient: require('./assets/sounds/ambient-mixkit-bubbles-loop.m4a'),
+  breath: require('./assets/sounds/breath-swell-mixkit-bubbles.m4a'),
+};
+const TIMER_CHIME_FILE = 'chime-singing-bowl-4s.wav'; // lock-screen notification (needs a build)
+const soundPlayers = {};
+let audioModeSet = false;
+function soundPlayer(key) {
+  if (!soundPlayers[key]) {
+    try {
+      if (!audioModeSet) {
+        audioModeSet = true;
+        // Plays with the silent switch on; mixes with the user's own music.
+        setAudioModeAsync({ playsInSilentMode: true, interruptionMode: 'mixWithOthers', shouldPlayInBackground: false }).catch(() => {});
+      }
+      const player = createAudioPlayer(SOUND_FILES[key]);
+      if (key !== 'chime') player.loop = true;
+      soundPlayers[key] = player;
+    } catch (e) {
+      return null;
+    }
+  }
+  return soundPlayers[key];
+}
+function startSound(key) {
+  if (!playSound) return;
+  const player = soundPlayer(key);
+  if (!player) return;
+  try {
+    player.seekTo(0).catch(() => {});
+    player.play();
+  } catch (e) {
+    // a sound that cannot play must never block the app
+  }
+}
+function stopSound(key) {
+  const player = soundPlayers[key];
+  if (!player) return;
+  try {
+    player.pause();
+    player.seekTo(0).catch(() => {});
+  } catch (e) {
+    // ignore
+  }
+}
+function stopAllSounds() {
+  Object.keys(soundPlayers).forEach(stopSound);
+}
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -224,7 +280,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.52-testflight' },
+        properties: { ...properties, app_version: '1.1.0-sounds' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -674,7 +730,7 @@ const MOTION = {
 // Main bubble: 220 px organic berry shape, no ring. It breathes: grows by 10 % on the
 // breath in (4 s) and returns on the breath out (6 s). Still when "Reduce motion" is on.
 // restartKey: when it changes, the breath starts again from a breath in (S1 → S2).
-function BreathingBubble({ size = 220, restartKey, breathing = true }) {
+function BreathingBubble({ size = 220, restartKey, breathing = true, withSound = false }) {
   const scale = useRef(new Animated.Value(1)).current;
   const still = useReduceMotion();
   useEffect(() => {
@@ -696,15 +752,19 @@ function BreathingBubble({ size = 220, restartKey, breathing = true }) {
     let loop = null;
     // Back to the resting size gently (0.4 s), then breathe in at once
     const settle = Animated.timing(scale, { toValue: 1, duration: 400, easing: Easing.out(Easing.ease), useNativeDriver: true });
-    settle.start(() => {
+    settle.start(({ finished }) => {
+      if (!finished) return;
       loop = run();
       loop.start();
+      // 1.1.0: the breathing sound starts with the first breath in, so it stays in step
+      if (withSound) startSound('breath');
     });
     return () => {
       settle.stop();
       if (loop) loop.stop();
+      if (withSound) stopSound('breath');
     };
-  }, [scale, still, restartKey, breathing]);
+  }, [scale, still, restartKey, breathing, withSound]);
   return (
     <Animated.View
       style={[
@@ -1042,7 +1102,7 @@ function CheckinStage({ phase, question, onTapBubble, onPick, hint, onBubbleRect
       </View>
       <Animated.View ref={bubbleRef} onLayout={measureBubble} style={{ zIndex: 1, transform: [{ translateX: pos.x }, { translateY: pos.y }] }}>
         <Pressable disabled={phase !== 'home'} onPress={onTapBubble}>
-          <BreathingBubble restartKey={phase} breathing={phase !== 'home'} />
+          <BreathingBubble restartKey={phase} breathing={phase !== 'home'} withSound={phase === 'checkin'} />
         </Pressable>
       </Animated.View>
       <Animated.View
@@ -1562,6 +1622,7 @@ export default function App() {
     const next = { ...settingsRef.current, ...patch };
     settingsRef.current = next;
     playSound = next.sound;
+    if (!next.sound) stopAllSounds();
     setSettings(next);
     saveJSON(KEYS.settings, next);
     return next;
@@ -1658,7 +1719,7 @@ export default function App() {
           content: {
             title: TEXTS.timerNotificationTitle,
             body: TEXTS.timerNotificationBody,
-            sound: settings.sound,
+            sound: settings.sound ? TIMER_CHIME_FILE : false, // 1.1.0: singing bowl (default sound in Expo Go)
             data: { kind: 'timerEnd', recordId: session.recordId },
           },
           trigger: { type: INTERVAL_TRIGGER, seconds: Math.max(1, minutes * 60), repeats: false },
@@ -1670,11 +1731,16 @@ export default function App() {
     updateRecord(session.recordId, { timerMinutes: minutes });
     setSession((s) => ({ ...s, timerEndAt: endAt, timerStartAt: Date.now(), timerNotificationId: notificationId }));
     setNow(Date.now());
+    startSound('ambient'); // 1.1.0: bubbles loop while the timer runs
   };
 
   // ⚙️ Timer ends: soft vibration if the app is open → S15
   const finishTimer = (recordId, minutes, appOpen) => {
-    if (appOpen) Vibration.vibrate(400); // no Vibration setting since 28 Nov: notifications follow the iPhone settings
+    stopSound('ambient');
+    if (appOpen) {
+      Vibration.vibrate(400); // no Vibration setting since 28 Nov: notifications follow the iPhone settings
+      startSound('chime'); // 1.1.0
+    }
     t('practice_done', { minutes, path: 'yes' });
     updateRecord(recordId, { completed: true, timeSpentSec: minutes * 60 });
     const record = checkinsRef.current.find((c) => c.id === recordId) || {};
@@ -1693,6 +1759,7 @@ export default function App() {
     if (session.timerNotificationId) {
       await Notifications.cancelScheduledNotificationAsync(session.timerNotificationId).catch(() => {});
     }
+    stopSound('ambient');
     const spent = session.timerStartAt ? (Date.now() - session.timerStartAt) / 1000 : 0;
     t('practice_stopped', { minutes_spent: Math.round(spent / 60) });
     updateRecord(session.recordId, { completed: false, timeSpentSec: Math.round(spent) });
