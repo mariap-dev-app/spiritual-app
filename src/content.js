@@ -678,8 +678,7 @@ export const TECHNIQUES = {
           "Pause, and notice where the emotion sits in your body.",
           "Breathe in and out while you stay with the physical sensation, without trying to change it.",
           "Let the feeling pass in its own time, without adding a story about it."
-        ],
-        "note": "The heavier the feeling, the longer it can take to pass. That's ok."
+        ]
       }
     ]
   }
