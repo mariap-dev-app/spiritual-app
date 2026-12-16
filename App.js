@@ -23,6 +23,7 @@ import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Circle, Defs, Ellipse, G as SvgG, LinearGradient as SvgLinearGradient, Mask, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import * as Notifications from 'expo-notifications';
+import * as SplashScreen from 'expo-splash-screen';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   APP_NAME,
@@ -35,6 +36,10 @@ import {
 } from './src/content';
 
 // ---------- Notifications setup ----------
+
+// 16 Dec (0.9.53): keep the phone's own launch screen up until the saved Light/Dark choice
+// is known, so the app never shows the light colours first and then switches to dark.
+SplashScreen.preventAutoHideAsync().catch(() => {});
 
 // Follows the "Sound" setting (updated by the app when settings change).
 let playSound = true;
@@ -224,7 +229,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.52-testflight' },
+        properties: { ...properties, app_version: '0.9.53-testflight' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -1460,6 +1465,7 @@ function ScreenFade({ screenKey, children }) {
 
 export default function App() {
   const [loaded, setLoaded] = useState(false);
+  const [themeReady, setThemeReady] = useState(false); // 0.9.53: saved Light/Dark choice known
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);
   const [hintRect, setHintRect] = useState(null); // 7 Dec: main bubble position for the spotlight
   // Light or dark mode (light-mode branch): chosen in Settings, Light by default.
@@ -1518,6 +1524,17 @@ export default function App() {
     ]).start(() => setSplashGone(true));
   }, [loaded, splashTimeUp, splashGone, reduceMotion, splashFade, contentFade]);
 
+  // 0.9.53: hide the phone's launch screen once the right colours are in place
+  // (and after 3 s at the latest, so the app can never stay hidden)
+  useEffect(() => {
+    if (themeReady) {
+      const id = setTimeout(() => SplashScreen.hideAsync().catch(() => {}), 50);
+      return () => clearTimeout(id);
+    }
+    const id = setTimeout(() => setThemeReady(true), 3000);
+    return () => clearTimeout(id);
+  }, [themeReady]);
+
   // S9b "You are set up!" (27 Nov): stays about 3 s, then goes on to where the reminder was opened from
   useEffect(() => {
     if (screen !== 'reminderSet') return undefined;
@@ -1539,6 +1556,9 @@ export default function App() {
         setSplashTimeUp(true);
       }
       const s = { ...DEFAULT_SETTINGS, ...(await loadJSON(KEYS.settings, DEFAULT_SETTINGS)) };
+      // 0.9.53: apply the saved Light/Dark choice before anything is drawn
+      setSettings((prev) => ({ ...prev, appearance: s.appearance }));
+      setThemeReady(true);
       if (s.reminder && !s.reminder.repeat && new Date(s.reminder.at).getTime() < Date.now()) s.reminder = null;
       if (!s.analyticsId) s.analyticsId = newId();
       playSound = s.sound;
@@ -2581,6 +2601,8 @@ export default function App() {
   }
 
   const contentRise = contentFade.interpolate({ inputRange: [0, 1], outputRange: [MOTION.rise, 0] });
+  // 0.9.53: nothing is drawn under the launch screen until the Light/Dark choice is known
+  if (!themeReady) return <View style={{ flex: 1 }} />;
   return (
     <View style={styles.root}>
       <StatusBar style={mode === 'light' ? 'dark' : 'light'} />
