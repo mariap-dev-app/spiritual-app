@@ -310,6 +310,17 @@ export const TECHNIQUES = {
     ],
     "under15": [
       {
+        "name": "Send loving kindness to yourself and others",
+        "by": "Sharon Salzberg",
+        "steps": [
+          "Silently repeat several times: \"May my happiness and ease multiply.\"",
+          "Think of someone you care about, and wish them the same.",
+          "Extend the same wish to another person who comes to mind.",
+          "Repeat with as many people as you like.",
+          "Stay with this deep sense of love inside you for several minutes."
+        ]
+      },
+      {
         "name": "Write a gratitude list",
         "by": "Martin Seligman",
         "steps": [
