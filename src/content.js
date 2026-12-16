@@ -194,7 +194,7 @@ export const GROUPS = [
       'Proud', 'Confident', 'Energised', 'Eager',
     ],
     explanation:
-      'Strong positive emotions carry a lot of energy. This is a good moment to let the feeling settle in your body and become part of you.', // 16 Dec
+      'Strong positive emotions carry a lot of energy. This is a good moment to let the feeling settle in your body, so it stays with you longer.', // 16 Dec
     question: 'Would you like to make the most of it?', // 2 Dec
   },
   {
