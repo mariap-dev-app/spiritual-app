@@ -1,5 +1,7 @@
 # Mousse (working name): prototype
 
+> **0.9.51-testflight (16 Dec 2026)**: light mode cards (Mood tracker, Settings, practice steps) are more opaque, white at 80 % instead of 60 %, so the deeper background bubbles no longer show through the text (Maria: "yes, a bit"). Dark mode unchanged. Over-the-air update.
+
 > **0.9.50-testflight (15 Dec 2026)**: tapping a check-in reminder or a random reminder while the app is closed now skips the E1 loading screen and opens straight on S2 ("Take a deep breath in. How are you feeling?"). Normal openings keep the loading screen. Reminder rules are unchanged. Over-the-air update.
 
 > **0.9.49-testflight (12 Dec 2026)**: bug fix, check-in reminders (second part). (1) A reminder already sent was forgotten at the next planning, so opening the app a second time in the same period without checking in planned another reminder in that period. Sent reminders now stay in the plan for 24 hours. (2) Two plannings running at once (quick taps on the Settings steppers, or a check-in while the app was still planning at launch) could each schedule a full set, so reminders came two or three times. Plannings now run one after the other. (3) A check-in made from a check-in reminder no longer uses up the next period: a reminder at 14:57 answered at 15:03 used to leave 15:00-18:00 with no reminder. Only check-ins made on your own skip a period. (4) A reminder less than 10 minutes away is kept instead of being moved. Over-the-air update.
