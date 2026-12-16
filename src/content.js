@@ -235,143 +235,432 @@ export const GROUPS = [
   },
 ];
 
-// Approved techniques: names, single author and steps from table 3 of the Notion content page
-// (final, 22 Nov 2026; steps and two names updated from Maria's "Changes" column, 2 Dec 2026). Steps marked "to check" in Notion: doNothing (Midal), relax (Singer),
-// slowDown (source for Nestor not found; author kept as Thich Nhat Hanh).
-// under1 = under 1 min (quick practice, S6)
-// under5 = 2 to 5 min ("Under 5 min" on S7)
-// under15 = 6 to 15 min ("Around 15 min" on S7)
-const T = {
-  anchor: {
-    name: 'Notice where your happiness lives in the body',
-    by: 'Rick Hanson',
-    steps: [
-      'Think of a good moment that is happening now.',
-      'Stay with the feeling, and notice where it sits in your body.',
-      'Let the feeling settle, and allow it to become part of you.',
-    ],
-  },
-  list5: {
-    name: 'Notice 5 things you are grateful for right now',
-    by: 'Martin Seligman',
-    steps: [
-      'Name one thing you feel grateful for right now.',
-      'Notice why it matters to you.',
-      'Continue until you have five things.',
-    ],
-  },
-  gratitudeList: {
-    name: 'Write a gratitude list',
-    by: 'Martin Seligman',
-    steps: [
-      'Write down three good things you enjoyed today or yesterday.',
-      'Next to each one, write how it made you feel.',
-      'When you are finished, read your list slowly.',
-    ],
-  },
-  lovingKindness: {
-    name: 'Send loving kindness to yourself and others',
-    by: 'Sharon Salzberg',
-    steps: [
-      'Repeat silently: "May I be safe, happy and at ease."', // 7 Dec, as in Changes
-      'Think of someone you care about, and wish them the same.',
-      'Extend the same wish to someone you feel neutral about.',
-    ],
-  },
-  accept: {
-    name: 'Accept your negative emotions as part of life', // 9 Dec (was "as a part of life")
-    by: 'Kristin Neff',
-    steps: [
-      'Acknowledge the difficulty: "This is a difficult moment."',
-      'Remind yourself: "Struggle is part of life."',
-      'Repeat during the day whenever you need it.', // 2 Dec (evening)
-    ],
-  },
-  doNothing: {
-    name: 'Allow yourself to do nothing',
-    by: 'Fabrice Midal',
-    steps: [
-      'Notice what you are feeling right now.',
-      'Give yourself a few quiet moments, with nothing to do.',
-      'Stay here for one minute, without needing to feel differently.',
-    ],
-  },
-  observe: {
-    name: 'Observe the difficult feelings in your body',
-    by: 'Pema Chödrön',
-    steps: [
-      'Pause, and notice where the emotion sits in your body.',
-      'Breathe in and out while you stay with it, without trying to change it.',
-      'Let the feeling pass in its own time, without adding a story about it.',
-    ],
-  },
-  reframe: {
-    name: 'Reframe your negative thoughts',
-    by: 'Byron Katie',
-    steps: [
-      'Write down the stressful thought in one short sentence.',
-      'Ask yourself the four questions: Is it true? Can you know for certain that it is true? How do you react when you believe it? How would you feel without it?',
-      'Turn the thought around to its opposite, and find a real example that it is also true.',
-    ],
-  },
-  bodyScan: {
-    name: 'Notice your body, one part at a time', // 2 Dec (was "Do your body scan")
-    by: 'Jon Kabat-Zinn',
-    steps: [
-      'Sit or lie down. Close your eyes if that feels comfortable, and bring your attention to your body.',
-      'Move your attention slowly, one area at a time, from your feet upwards.',
-      'Notice your whole body, then open your eyes slowly.',
-    ],
-  },
-  cyclicSighing: {
-    name: 'Practice calming breath', // 2 Dec (was "Practise cyclic sighing")
-    by: 'Andrew Huberman',
-    steps: [
-      'Breathe in through your nose.',
-      'Take a second breath in, deeper, to fill your lungs fully.',
-      'Breathe out slowly through your mouth, letting all the air out. Continue for about 5 minutes. Stop and return to normal breathing if you feel dizzy.',
-    ],
-  },
-  relax: {
-    name: 'Relax your shoulders and chest area',
-    by: 'Michael Singer',
-    steps: [
-      'Allow your shoulders to drop.', // 7 Dec, as in Changes
-      'Open your chest, and let your breath move through it.',
-      'Release any tension, letting it pass through you and out.',
-    ],
-  },
-  slowDown: {
-    name: 'Slow down your breath and movements',
-    by: 'Thich Nhat Hanh',
-    steps: [
-      'Stand or sit, and take a moment to breathe.',
-      'Slow your movements down, and notice what you do with each one.',
-    ],
-  },
-};
-
+// Approved techniques (16 Dec 2026): from the Notion database "Approved techniques" (5.2),
+// reworked by Maria on 15 Dec. Each group and duration has its own steps.
+// under1 = under 1 min (quick practice, S6); under5 = 2 to 5 min ("Under 5 min" on S7);
+// under15 = 6 to 15 min ("Around 15 min" on S7). `note` = an unnumbered line shown under the steps.
 export const TECHNIQUES = {
-  strongPositive: {
-    under1: [T.anchor, T.list5],
-    under5: [T.anchor, T.gratitudeList, T.lovingKindness],
-    under15: [T.gratitudeList, T.lovingKindness],
+  "strongPositive": {
+    "under1": [
+      {
+        "name": "Notice things you are grateful for right now",
+        "by": "Martin Seligman",
+        "steps": [
+          "Name one thing you feel grateful for right now.",
+          "Reflect on why it matters to you.",
+          "If you have time, think of another thing to be grateful for."
+        ]
+      },
+      {
+        "name": "Send loving kindness to yourself and others",
+        "by": "Sharon Salzberg",
+        "steps": [
+          "Think of someone you care about.",
+          "Wish them love and happiness.",
+          "Repeat with as many people as you feel inspired to."
+        ]
+      },
+      {
+        "name": "Notice where your happiness lives in the body",
+        "by": "Rick Hanson",
+        "steps": [
+          "Focus on this moment that you are enjoying.",
+          "Notice where the positive feeling sits in your body.",
+          "Let the feeling spread through your body and settle in."
+        ]
+      }
+    ],
+    "under5": [
+      {
+        "name": "Notice things you are grateful for right now",
+        "by": "Martin Seligman",
+        "steps": [
+          "Name one thing you feel grateful for right now.",
+          "Reflect on why it matters to you.",
+          "Think of 4 more things that bring you joy."
+        ]
+      },
+      {
+        "name": "Send loving kindness to yourself and others",
+        "by": "Sharon Salzberg",
+        "steps": [
+          "Silently repeat several times: \"May my happiness and ease multiply.\"",
+          "Think of someone you care about, and wish them the same.",
+          "Extend the same wish to another person who comes to mind."
+        ]
+      },
+      {
+        "name": "Write a gratitude list",
+        "by": "Martin Seligman",
+        "steps": [
+          "Write down 3 things you love about your life and why they matter to you.",
+          "Write down another thing you intend to have and why.",
+          "When you are finished, read your list slowly, feeling grateful for what you have and for what you're moving towards."
+        ]
+      },
+      {
+        "name": "Notice where your happiness lives in the body",
+        "by": "Rick Hanson",
+        "steps": [
+          "Focus on this moment that you are enjoying.",
+          "Notice where the positive feeling sits in your body.",
+          "Let the feeling spread through your body and settle in."
+        ]
+      }
+    ],
+    "under15": [
+      {
+        "name": "Write a gratitude list",
+        "by": "Martin Seligman",
+        "steps": [
+          "Write down 5 things you love about your life and why they matter to you.",
+          "Write down 2 other things you intend to have and why.",
+          "When you are finished, read your list slowly, feeling grateful for what you have and for what you're moving towards."
+        ]
+      }
+    ]
   },
-  lowPositive: {
-    under1: [T.anchor, T.list5],
-    under5: [T.anchor, T.gratitudeList, T.lovingKindness],
-    under15: [T.gratitudeList, T.lovingKindness],
+  "lowPositive": {
+    "under1": [
+      {
+        "name": "Send loving kindness to yourself and others",
+        "by": "Sharon Salzberg",
+        "steps": [
+          "Think of someone you care about.",
+          "Wish them love and happiness.",
+          "Repeat with as many people as you feel inspired to."
+        ]
+      },
+      {
+        "name": "Notice things you are grateful for right now",
+        "by": "Martin Seligman",
+        "steps": [
+          "Name one thing you feel grateful for right now.",
+          "Notice why it matters to you.",
+          "Continue until you have 5 things."
+        ]
+      },
+      {
+        "name": "Notice where your happiness lives in the body",
+        "by": "Rick Hanson",
+        "steps": [
+          "Focus on this moment and how comfortable you feel.",
+          "Notice where the positive feeling sits in your body.",
+          "Let the feeling spread through your body and settle in."
+        ]
+      }
+    ],
+    "under5": [
+      {
+        "name": "Write a gratitude list",
+        "by": "Martin Seligman",
+        "steps": [
+          "Write down 3 things you enjoyed today or yesterday.",
+          "Write down another thing you intend to have or experience and why.",
+          "When you are finished, read your list slowly, feeling grateful for what you have and for what you're moving towards."
+        ]
+      },
+      {
+        "name": "Send loving kindness to yourself and others",
+        "by": "Sharon Salzberg",
+        "steps": [
+          "Silently repeat several times: \"May my happiness and ease multiply.\"",
+          "Think of someone you care about, and wish them the same.",
+          "Extend the same wish to another person who comes to mind."
+        ]
+      },
+      {
+        "name": "Notice where your happiness lives in the body",
+        "by": "Rick Hanson",
+        "steps": [
+          "Focus on this moment and how comfortable you feel.",
+          "Notice where the positive feeling sits in your body.",
+          "Let the feeling spread through your body and settle in."
+        ]
+      }
+    ],
+    "under15": [
+      {
+        "name": "Write a gratitude list",
+        "by": "Martin Seligman",
+        "steps": [
+          "Write down 5 things you enjoyed today or yesterday.",
+          "Write down 2 other things you intend to have or experience and why.",
+          "When you are finished, read your list slowly, feeling grateful for what you have and for what you're moving towards."
+        ]
+      }
+    ]
   },
-  lowNegative: {
-    under1: [T.accept, T.doNothing, T.list5],
-    under5: [T.observe, T.reframe, T.accept, T.lovingKindness],
-    under15: [T.observe, T.reframe, T.bodyScan, T.lovingKindness],
+  "lowNegative": {
+    "under1": [
+      {
+        "name": "Allow yourself to do nothing",
+        "by": "Fabrice Midal",
+        "steps": [
+          "Notice what you are feeling right now.",
+          "Give yourself a few quiet moments, with nothing to do.",
+          "Stay here for 1 minute, without needing to feel differently."
+        ]
+      },
+      {
+        "name": "Send loving kindness to yourself and others",
+        "by": "Sharon Salzberg",
+        "steps": [
+          "Repeat silently: \"May I be safe, happy and at ease.\"",
+          "Stay with this feeling of love and support for yourself as you continue your day."
+        ]
+      },
+      {
+        "name": "Accept your negative emotions as part of life",
+        "by": "Kristin Neff",
+        "steps": [
+          "Acknowledge and name the negative feeling in this moment.",
+          "Remind yourself that difficult feelings are part of life.",
+          "Repeat during the day whenever you need it."
+        ]
+      },
+      {
+        "name": "Reframe your negative thoughts",
+        "by": "Byron Katie",
+        "steps": [
+          "Name one negative thought that disturbs you in the moment.",
+          "Challenge it and ask yourself if you know for sure that it is true.",
+          "Think of one piece of evidence, no matter how small, that a better outcome or conclusion is possible."
+        ]
+      },
+      {
+        "name": "Notice your body, one part at a time",
+        "by": "Jon Kabat-Zinn",
+        "steps": [
+          "Actively move your fingers and wrists.",
+          "Focus on your hands for several moments and notice the warmth or tingling in them.",
+          "Stay with this feeling as you continue your day."
+        ]
+      },
+      {
+        "name": "Notice things you can appreciate right now",
+        "by": "Martin Seligman",
+        "steps": [
+          "Find one thing around you that you appreciate right now, however small.",
+          "Notice why it matters to you.",
+          "If you have time, find another thing to be grateful for."
+        ]
+      }
+    ],
+    "under5": [
+      {
+        "name": "Allow yourself to do nothing",
+        "by": "Fabrice Midal",
+        "steps": [
+          "Notice what you are feeling right now.",
+          "Give yourself a few quiet moments, with nothing to do.",
+          "Stay here for 5 minutes, without needing to feel differently."
+        ]
+      },
+      {
+        "name": "Send loving kindness to yourself and others",
+        "by": "Sharon Salzberg",
+        "steps": [
+          "Silently repeat several times: \"May I be safe, happy and at ease.\"",
+          "Think of someone you care about, and wish them the same.",
+          "Extend the same wish to another person who comes to mind."
+        ]
+      },
+      {
+        "name": "Reframe your negative thoughts",
+        "by": "Byron Katie",
+        "steps": [
+          "Name and write down one negative thought that disturbs you in the moment.",
+          "Ask yourself 3 questions: Can I know for certain that it is true? How do I react when I believe it? How would I feel if the opposite were true?",
+          "Write down at least one piece of evidence that the opposite might also be true."
+        ]
+      },
+      {
+        "name": "Notice your body, one part at a time",
+        "by": "Jon Kabat-Zinn",
+        "steps": [
+          "Sit or lie down.",
+          "Close your eyes if that feels comfortable, and bring your attention to your body.",
+          "Find one area that feels tense or painful.",
+          "Focus on it for a while without any judgement and relax it as much as possible."
+        ]
+      },
+      {
+        "name": "Notice things you can appreciate right now",
+        "by": "Martin Seligman",
+        "steps": [
+          "Find one thing around you that you appreciate right now, however small.",
+          "Notice why it matters to you.",
+          "Think of 4 more things you appreciate."
+        ]
+      },
+      {
+        "name": "Observe the difficult feelings in your body",
+        "by": "Pema Chödrön",
+        "steps": [
+          "Pause, and notice where the negative emotion sits in your body.",
+          "Breathe in and out while you stay with the physical sensation, without trying to change it.",
+          "Let the feeling pass in its own time, without adding a story about it."
+        ]
+      }
+    ],
+    "under15": [
+      {
+        "name": "Send loving kindness to yourself and others",
+        "by": "Sharon Salzberg",
+        "steps": [
+          "Silently repeat several times: \"May I be safe, happy and at ease.\"",
+          "Think of someone you care about, and wish them the same.",
+          "Extend the same wish to another person who comes to mind."
+        ]
+      },
+      {
+        "name": "Reframe your negative thoughts",
+        "by": "Byron Katie",
+        "steps": [
+          "Name and write down one negative thought that disturbs you in the moment.",
+          "Ask yourself 3 questions: Can I know for certain that it is true? How do I react when I believe it? How would I feel if the opposite were true?",
+          "Write down at least one piece of evidence that the opposite might also be true.",
+          "Repeat with 2 more thoughts."
+        ]
+      },
+      {
+        "name": "Notice your body, one part at a time",
+        "by": "Jon Kabat-Zinn",
+        "steps": [
+          "Sit or lie down.",
+          "Close your eyes if that feels comfortable, and bring your attention to your body.",
+          "Move your attention slowly, one area at a time, from your feet upwards.",
+          "If an area feels tense or painful, stay with it a bit longer without any judgement and relax it as much as possible.",
+          "Scan your whole body, then open your eyes slowly."
+        ]
+      },
+      {
+        "name": "Observe the difficult feelings in your body",
+        "by": "Pema Chödrön",
+        "steps": [
+          "Pause, and notice where the emotion sits in your body.",
+          "Breathe in and out while you stay with the physical sensation, without trying to change it.",
+          "Let the feeling pass in its own time, without adding a story about it."
+        ]
+      }
+    ]
   },
-  strongNegative: {
-    under1: [T.cyclicSighing, T.relax, T.slowDown],
-    under5: [T.cyclicSighing, T.slowDown, T.observe],
-    under15: [T.observe, T.bodyScan],
-  },
+  "strongNegative": {
+    "under1": [
+      {
+        "name": "Practice calming breath",
+        "by": "Andrew Huberman",
+        "steps": [
+          "Breathe in through your nose.",
+          "Take a second breath in, deeper, to fill your lungs fully.",
+          "Breathe out slowly through your mouth, letting all the air out.",
+          "Repeat 5 times."
+        ],
+        "note": "Stop and return to normal breathing if you feel dizzy."
+      },
+      {
+        "name": "Notice your body, one part at a time",
+        "by": "Jon Kabat-Zinn",
+        "steps": [
+          "Actively move your fingers and wrists.",
+          "Focus on your hands for several moments and notice the warmth or tingling in them.",
+          "Stay with this feeling as you continue your day."
+        ]
+      },
+      {
+        "name": "Slow down your breath and movements",
+        "by": "Thich Nhat Hanh",
+        "steps": [
+          "Stand or sit, and take a moment to breathe.",
+          "Intentionally slow down your movements and your breath.",
+          "Continue your day at a slower pace."
+        ]
+      },
+      {
+        "name": "Relax your shoulders and chest area",
+        "by": "Michael Singer",
+        "steps": [
+          "Allow your shoulders to drop.",
+          "Open your chest and let your breath move through it.",
+          "Release any tension in your shoulders, chest, and back."
+        ]
+      }
+    ],
+    "under5": [
+      {
+        "name": "Practice calming breath",
+        "by": "Andrew Huberman",
+        "steps": [
+          "Breathe in through your nose.",
+          "Take a second breath in, deeper, to fill your lungs fully.",
+          "Breathe out slowly through your mouth, letting all the air out.",
+          "Continue for about 5 minutes."
+        ],
+        "note": "Stop and return to normal breathing if you feel dizzy."
+      },
+      {
+        "name": "Notice your body, one part at a time",
+        "by": "Jon Kabat-Zinn",
+        "steps": [
+          "Sit or lie down.",
+          "Close your eyes if that feels comfortable, and bring your attention to your body.",
+          "Find one area that feels tense or painful.",
+          "Focus on it for a while without any judgement and relax it as much as possible."
+        ]
+      },
+      {
+        "name": "Slow down your breath and movements",
+        "by": "Thich Nhat Hanh",
+        "steps": [
+          "Stand or sit, and take a moment to breathe.",
+          "Intentionally slow down your movements and your breath.",
+          "For the next several minutes, do what you need to do while focusing on being slow."
+        ]
+      },
+      {
+        "name": "Relax your shoulders and chest area",
+        "by": "Michael Singer",
+        "steps": [
+          "Allow your shoulders to drop.",
+          "Open your chest and let your breath move through it.",
+          "Take several minutes to gradually release any tension in your shoulders, chest, and back."
+        ]
+      },
+      {
+        "name": "Observe the difficult feelings in your body",
+        "by": "Pema Chödrön",
+        "steps": [
+          "Pause, and notice where the negative emotion sits in your body.",
+          "Breathe in and out while you stay with the physical sensation, without trying to change it.",
+          "Let the feeling pass in its own time, without adding a story about it."
+        ]
+      }
+    ],
+    "under15": [
+      {
+        "name": "Notice your body, one part at a time",
+        "by": "Jon Kabat-Zinn",
+        "steps": [
+          "Sit or lie down.",
+          "Close your eyes if that feels comfortable, and bring your attention to your body.",
+          "Move your attention slowly, one area at a time, from your feet upwards.",
+          "If an area feels tense or painful, stay with it a bit longer without any judgement and relax it as much as possible.",
+          "Scan your whole body, then open your eyes slowly."
+        ]
+      },
+      {
+        "name": "Observe the difficult feelings in your body",
+        "by": "Pema Chödrön",
+        "steps": [
+          "Pause, and notice where the emotion sits in your body.",
+          "Breathe in and out while you stay with the physical sensation, without trying to change it.",
+          "Let the feeling pass in its own time, without adding a story about it."
+        ],
+        "note": "The heavier the feeling, the longer it can take to pass. That's ok."
+      }
+    ]
+  }
 };
 
 // Default timer length (minutes) for each choice on S7.

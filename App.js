@@ -224,7 +224,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.50-testflight' },
+        properties: { ...properties, app_version: '0.9.52-testflight' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -372,7 +372,8 @@ function Gap({ h }) {
 }
 
 // Numbered steps (S00, S6, S8): number in pink 14 Semi Bold, text 16, 12 px between steps.
-function Steps({ steps }) {
+// 16 Dec: `note` is an unnumbered line under the steps (for example the dizziness warning).
+function Steps({ steps, note }) {
   return (
     <View style={{ gap: 12 }}>
       {steps.map((step, i) => (
@@ -381,6 +382,7 @@ function Steps({ steps }) {
           <Text style={[styles.body, styles.m0, { flex: 1 }]}>{step}</Text>
         </View>
       ))}
+      {note ? <Text style={[styles.body, styles.m0]}>{note}</Text> : null}
     </View>
   );
 }
@@ -2162,7 +2164,7 @@ export default function App() {
           <Title style={[styles.m0, { color: C.accent }]}>{session.technique.name}</Title>
           <Gap h={16} />
           <View style={[styles.card, styles.m0]}>
-            <Steps steps={session.technique.steps} />
+            <Steps steps={session.technique.steps} note={session.technique.note} />
           </View>
         </Screen>
       );
@@ -2286,7 +2288,7 @@ export default function App() {
           <Title style={{ color: C.accent }}>{session.technique.name}</Title>
           <Gap h={16} />
           <View style={[styles.card, styles.m0]}>
-            <Steps steps={session.technique.steps} />
+            <Steps steps={session.technique.steps} note={session.technique.note} />
           </View>
         </Screen>
       );
