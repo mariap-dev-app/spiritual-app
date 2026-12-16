@@ -219,7 +219,7 @@ export const GROUPS = [
     ],
     explanation:
       "Low emotions are part of life. You don't need to change them right away: acknowledging them is the first step.",
-    question: 'Would you like to soften this feeling a little?', // 7 Dec
+    question: 'Would you like to settle it a little?', // 16 Dec
   },
   {
     id: 'strongNegative',
@@ -231,7 +231,7 @@ export const GROUPS = [
     ],
     explanation:
       'Strong emotions can feel like a lot at first. Accepting them and gently noticing them in your body can bring more ease, little by little.', // 16 Dec
-    question: 'Would you like to settle it a little?', // 2 Dec
+    question: 'Would you like to soften this feeling a little?', // 16 Dec
   },
 ];
 
