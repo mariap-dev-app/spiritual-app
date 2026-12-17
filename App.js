@@ -68,9 +68,9 @@ const SOUND_FILES = {
   loading: require('./assets/sounds/loading-mixkit-bubbles-loop.m4a'),
   ambient: require('./assets/sounds/ambient-calm-bubbles.m4a'),
 };
-// Background volume: normal (home, loading) and quiet (after the main bubble is tapped, about a third).
-// Calm A is about 2 dB louder than the original, so its levels are a bit lower.
-const AMBIENT_LEVELS = { loading: { normal: 0.5, quiet: 0.17 }, ambient: { normal: 0.4, quiet: 0.135 } };
+// Background volume. 17 Dec (5): Calm A plays at one soft level on every screen from the home page
+// on (Maria: "the same volume everywhere"); only the loading screen is louder.
+const AMBIENT_LEVELS = { loading: { normal: 0.5, quiet: 0.17 }, ambient: { normal: 0.135, quiet: 0.135 } };
 // Short sounds get 2 copies, so quick taps never wait for each other
 const SHORT_SOUNDS = ['click', 'tick'];
 const TIMER_CHIME_FILE = 'bell-clear-chime.wav'; // lock-screen notification (needs a build). 17 Dec: Clear Bell Chime replaces the singing bowl
