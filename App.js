@@ -47,7 +47,7 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 let playSound = true;
 
 // ----- Sounds (1.1.0, 16 Dec 2026) -----
-// chime: end of the practice timer (Pixabay "singing bowl hit 3", 4 s).
+// chime: end of the practice timer (Pixabay "Clear Bell Chime", 1.6 s; replaced the singing bowl 17 Dec).
 // ambient: Mixkit bubbles loop, during the practice timer.
 // breath: Mixkit bubbles swelling with the main bubble (3 s in, 4.5 s out), on the check-in (S2).
 // All follow the "Sound" setting. Licences: assets/sounds/LICENCES.md.
