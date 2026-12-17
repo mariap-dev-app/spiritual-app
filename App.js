@@ -9,10 +9,10 @@ import {
   Easing,
   Image,
   Linking,
-  Pressable,
+  Pressable as RNPressable,
   ScrollView,
   StyleSheet,
-  Switch,
+  Switch as RNSwitch,
   Text,
   TextInput,
   Vibration,
@@ -51,11 +51,13 @@ let playSound = true;
 // tick: soft electronic tick (low tone, once a second), during the practice timer. Made by Claude,
 // 1 s file looped by the player. 17 Dec: replaces the Mixkit bubbles loop (Maria: "Tick only").
 // breath: Mixkit bubbles swelling with the main bubble (3 s in, 4.5 s out), on the check-in (S2).
+// click: Pixabay "Bubble Pop 06" (very short, quiet), on every button and switch (17 Dec).
 // All follow the "Sound" setting. Licences: assets/sounds/LICENCES.md.
 const SOUND_FILES = {
   chime: require('./assets/sounds/bell-clear-chime.wav'),
   tick: require('./assets/sounds/timer-tick-low.wav'),
   breath: require('./assets/sounds/breath-swell-mixkit-bubbles.m4a'),
+  click: require('./assets/sounds/click-bubble-pop.wav'),
 };
 const TIMER_CHIME_FILE = 'bell-clear-chime.wav'; // lock-screen notification (needs a build). 17 Dec: Clear Bell Chime replaces the singing bowl
 const soundPlayers = {};
@@ -75,7 +77,7 @@ function soundPlayer(key) {
         const asset = Asset.fromModule(SOUND_FILES[key]);
         await asset.downloadAsync();
         const player = createAudioPlayer({ uri: asset.localUri || asset.uri });
-        if (key !== 'chime') player.loop = true;
+        if (key !== 'chime' && key !== 'click') player.loop = true;
         player.volume = 1;
         soundPlayers[key] = player;
         console.log('[sound] ready', key);
@@ -116,6 +118,28 @@ function stopSound(key) {
   } catch (e) {
     // ignore
   }
+}
+// 17 Dec: soft bubble pop on every button and switch. Every Pressable and Switch in the app
+// goes through these two wrappers, so new buttons get the sound too.
+function playClick() {
+  if (!playSound) return;
+  startSound('click');
+}
+function Pressable({ onPress, ...props }) {
+  return (
+    <RNPressable
+      {...props}
+      onPress={onPress ? (e) => { playClick(); onPress(e); } : undefined}
+    />
+  );
+}
+function Switch({ onValueChange, ...props }) {
+  return (
+    <RNSwitch
+      {...props}
+      onValueChange={onValueChange ? (v) => { playClick(); onValueChange(v); } : undefined}
+    />
+  );
 }
 function stopAllSounds() {
   Object.keys(soundPlayers).forEach(stopSound);
