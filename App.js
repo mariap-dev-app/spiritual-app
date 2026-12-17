@@ -16,6 +16,7 @@ import {
   Text,
   TextInput,
   Vibration,
+  LogBox,
   View,
   useWindowDimensions,
 } from 'react-native';
@@ -25,6 +26,7 @@ import Svg, { Circle, Defs, Ellipse, G as SvgG, LinearGradient as SvgLinearGradi
 import * as Notifications from 'expo-notifications';
 import { createAudioPlayer, setAudioModeAsync } from 'expo-audio';
 import { Asset } from 'expo-asset';
+import Constants from 'expo-constants';
 import * as SplashScreen from 'expo-splash-screen';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
@@ -48,8 +50,8 @@ let playSound = true;
 
 // ----- Sounds (1.1.0, 16 Dec 2026) -----
 // chime: end of the practice timer (Pixabay "Clear Bell Chime", 1.6 s; replaced the singing bowl 17 Dec).
-// tick: soft electronic tick (low tone, once a second), during the practice timer. Made by Claude,
-// 1 s file looped by the player. 17 Dec: replaces the Mixkit bubbles loop (Maria: "Tick only").
+// tick: soft electronic tick (low tone), during the practice timer. Made by Claude. 17 Dec (2):
+// played once each time the seconds change on screen, so it stays in step with the timer. 17 Dec: replaces the Mixkit bubbles loop (Maria: "Tick only").
 // breath: Mixkit bubbles swelling with the main bubble (3 s in, 4.5 s out), on the check-in (S2).
 // click: Pixabay "Bubble Pop 06" (very short, quiet), on every button and switch (17 Dec).
 // loading: 5 s of the Mixkit bubbles with a fade in and out, on the E1 loading screen (17 Dec).
@@ -79,7 +81,7 @@ function soundPlayer(key) {
         const asset = Asset.fromModule(SOUND_FILES[key]);
         await asset.downloadAsync();
         const player = createAudioPlayer({ uri: asset.localUri || asset.uri });
-        if (key === 'tick' || key === 'breath') player.loop = true;
+        if (key === 'breath') player.loop = true; // 17 Dec: the tick is played once per second by the timer
         player.volume = 1;
         soundPlayers[key] = player;
         console.log('[sound] ready', key);
@@ -123,11 +125,11 @@ function stopSound(key) {
 }
 // 17 Dec: soft bubble pop on every button and switch. Every Pressable and Switch in the app
 // goes through these two wrappers, so new buttons get the sound too.
-// 17 Dec (2): the click plays at once, without the waits of startSound (they made it late).
-function playClick() {
+// 17 Dec (2): short sounds (click, tick) play at once, without the waits of startSound (they made them late).
+function playNow(key) {
   if (!playSound) return;
-  const player = soundPlayers.click;
-  if (!player) { startSound('click'); return; } // not loaded yet (first seconds after opening)
+  const player = soundPlayers[key];
+  if (!player) { startSound(key); return; } // not loaded yet (first seconds after opening)
   try {
     player.seekTo(0).catch(() => {});
     player.play();
@@ -139,7 +141,7 @@ function Pressable({ onPress, ...props }) {
   return (
     <RNPressable
       {...props}
-      onPress={onPress ? (e) => { playClick(); onPress(e); } : undefined}
+      onPress={onPress ? (e) => { playNow('click'); onPress(e); } : undefined}
     />
   );
 }
@@ -147,7 +149,7 @@ function Switch({ onValueChange, ...props }) {
   return (
     <RNSwitch
       {...props}
-      onValueChange={onValueChange ? (v) => { playClick(); onValueChange(v); } : undefined}
+      onValueChange={onValueChange ? (v) => { playNow('click'); onValueChange(v); } : undefined}
     />
   );
 }
@@ -155,12 +157,20 @@ function stopAllSounds() {
   Object.keys(soundPlayers).forEach(stopSound);
 }
 
+// Expo Go can't use the app's own notification sound (only a real build can), so it uses the
+// default sound there, and its warning about it is hidden (17 Dec).
+const IN_EXPO_GO = Constants.executionEnvironment === 'storeClient';
+if (IN_EXPO_GO) LogBox.ignoreLogs(['expo-notifications: Custom sound']);
+
+// This runs only when a notification arrives while the app is open.
+// 17 Dec: the timer-end notification is silent then, because the app plays the bell itself
+// (before, both played). With the phone locked, the notification still plays the bell.
 Notifications.setNotificationHandler({
-  handleNotification: async () => ({
+  handleNotification: async (notification) => ({
     shouldShowAlert: true,
     shouldShowBanner: true,
     shouldShowList: true,
-    shouldPlaySound: playSound,
+    shouldPlaySound: playSound && notification?.request?.content?.data?.kind !== 'timerEnd',
     shouldSetBadge: false,
   }),
 });
@@ -1777,9 +1787,19 @@ export default function App() {
   const running = screen === 'technique' && session.timerEndAt;
   useEffect(() => {
     if (!running) return undefined;
-    const interval = setInterval(() => setNow(Date.now()), 500);
+    const interval = setInterval(() => setNow(Date.now()), 200); // 17 Dec: 200 ms (was 500) so each second shows on time
     return () => clearInterval(interval);
   }, [running]);
+
+  // 17 Dec: one soft tick each time the seconds change on screen (same rounding as the countdown)
+  const lastTickSecond = useRef(null);
+  useEffect(() => {
+    if (!running) { lastTickSecond.current = null; return; }
+    const shown = Math.max(0, Math.round((session.timerEndAt - now) / 1000));
+    if (lastTickSecond.current !== null && shown !== lastTickSecond.current && shown > 0) playNow('tick');
+    lastTickSecond.current = shown;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [now, running]);
 
   useEffect(() => {
     if (running && now >= session.timerEndAt) {
@@ -1800,7 +1820,7 @@ export default function App() {
           content: {
             title: TEXTS.timerNotificationTitle,
             body: TEXTS.timerNotificationBody,
-            sound: settings.sound ? TIMER_CHIME_FILE : false, // 1.1.0: clear bell (default sound in Expo Go)
+            sound: settings.sound ? (IN_EXPO_GO ? true : TIMER_CHIME_FILE) : false, // 1.1.0: clear bell (default sound in Expo Go)
             data: { kind: 'timerEnd', recordId: session.recordId },
           },
           trigger: { type: INTERVAL_TRIGGER, seconds: Math.max(1, minutes * 60), repeats: false },
@@ -1812,7 +1832,6 @@ export default function App() {
     updateRecord(session.recordId, { timerMinutes: minutes });
     setSession((s) => ({ ...s, timerEndAt: endAt, timerStartAt: Date.now(), timerNotificationId: notificationId }));
     setNow(Date.now());
-    startSound('tick'); // 1.1.0: soft tick while the timer runs (17 Dec: was the bubbles loop)
   };
 
   // ⚙️ Timer ends: soft vibration if the app is open → S15
