@@ -57,36 +57,43 @@ const SOUND_FILES = {
 };
 const TIMER_CHIME_FILE = 'chime-singing-bowl-4s.wav'; // lock-screen notification (needs a build)
 const soundPlayers = {};
-let audioModeSet = false;
+const soundWanted = {};
+// 17 Dec: set the audio mode once, before the first sound. Before, it was set at the same
+// moment as the first play, so the first sound could start before "play in silent mode"
+// was on and stay silent with the silent switch on.
+const audioReady = setAudioModeAsync({ playsInSilentMode: true, interruptionMode: 'mixWithOthers', shouldPlayInBackground: false })
+  .catch((e) => console.warn('[sound] audio mode', e));
 function soundPlayer(key) {
   if (!soundPlayers[key]) {
     try {
-      if (!audioModeSet) {
-        audioModeSet = true;
-        // Plays with the silent switch on; mixes with the user's own music.
-        setAudioModeAsync({ playsInSilentMode: true, interruptionMode: 'mixWithOthers', shouldPlayInBackground: false }).catch(() => {});
-      }
       const player = createAudioPlayer(SOUND_FILES[key]);
       if (key !== 'chime') player.loop = true;
+      player.volume = 1;
       soundPlayers[key] = player;
     } catch (e) {
+      console.warn('[sound] cannot load', key, e);
       return null;
     }
   }
   return soundPlayers[key];
 }
-function startSound(key) {
+async function startSound(key) {
   if (!playSound) return;
+  soundWanted[key] = true;
+  await audioReady;
+  if (!soundWanted[key] || !playSound) return; // stopped while waiting
   const player = soundPlayer(key);
   if (!player) return;
   try {
-    player.seekTo(0).catch(() => {});
+    if (player.currentTime > 0) await player.seekTo(0);
     player.play();
   } catch (e) {
     // a sound that cannot play must never block the app
+    console.warn('[sound] cannot play', key, e);
   }
 }
 function stopSound(key) {
+  soundWanted[key] = false;
   const player = soundPlayers[key];
   if (!player) return;
   try {
