@@ -52,11 +52,11 @@ let playSound = true;
 // breath: Mixkit bubbles swelling with the main bubble (3 s in, 4.5 s out), on the check-in (S2).
 // All follow the "Sound" setting. Licences: assets/sounds/LICENCES.md.
 const SOUND_FILES = {
-  chime: require('./assets/sounds/chime-singing-bowl-4s.wav'),
+  chime: require('./assets/sounds/bell-clear-chime.wav'),
   ambient: require('./assets/sounds/ambient-mixkit-bubbles-loop.m4a'),
   breath: require('./assets/sounds/breath-swell-mixkit-bubbles.m4a'),
 };
-const TIMER_CHIME_FILE = 'chime-singing-bowl-4s.wav'; // lock-screen notification (needs a build)
+const TIMER_CHIME_FILE = 'bell-clear-chime.wav'; // lock-screen notification (needs a build). 17 Dec: Clear Bell Chime replaces the singing bowl
 const soundPlayers = {};
 const soundWanted = {};
 // 17 Dec: set the audio mode once, before the first sound. Before, it was set at the same
@@ -1763,7 +1763,7 @@ export default function App() {
           content: {
             title: TEXTS.timerNotificationTitle,
             body: TEXTS.timerNotificationBody,
-            sound: settings.sound ? TIMER_CHIME_FILE : false, // 1.1.0: singing bowl (default sound in Expo Go)
+            sound: settings.sound ? TIMER_CHIME_FILE : false, // 1.1.0: clear bell (default sound in Expo Go)
             data: { kind: 'timerEnd', recordId: session.recordId },
           },
           trigger: { type: INTERVAL_TRIGGER, seconds: Math.max(1, minutes * 60), repeats: false },

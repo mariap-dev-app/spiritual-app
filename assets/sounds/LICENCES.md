@@ -1,8 +1,8 @@
-# Sound licences (checked 16 Dec 2026)
+# Sound licences (checked 17 Dec 2026)
 
 | File | Source | Author | Licence | Downloaded | Credit needed |
 | --- | --- | --- | --- | --- | --- |
-| chime-singing-bowl-4s.wav | https://pixabay.com/sound-effects/film-special-effects-singing-bowl-hit-3-33366/ ("singing bowl hit 3"), trimmed to 4 s with a fade-out | ryancacophony (Freesound), uploaded by freesound_community | Pixabay Content License | 16 Dec 2026 | No |
+| bell-clear-chime.wav | https://pixabay.com/sound-effects/film-special-effects-clear-bell-chime-487898/ ("Clear Bell Chime"), start silence removed, 1.6 s with a fade-out | universfield | Pixabay Content License | 17 Dec 2026 | No |
 | ambient-mixkit-bubbles-loop.m4a | Mixkit sound effect no. 3017 "Ocean game movement, water air tank bubbles", looped to 1 min | Mixkit | Mixkit Sound Effects Free License (https://mixkit.co/license/#sfxFree) | 16 Dec 2026 | No |
 | breath-swell-mixkit-bubbles.m4a | Made from the Mixkit sound above, swelling 3 s in / 4.5 s out (60 s = 8 breaths) | Mixkit (edited for Mousse) | Mixkit Sound Effects Free License | 16 Dec 2026 | No |
 
