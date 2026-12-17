@@ -5,6 +5,7 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
+  AppState,
   Animated,
   Easing,
   Image,
@@ -49,20 +50,25 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 let playSound = true;
 
 // ----- Sounds (1.1.0, 16 Dec 2026) -----
-// chime: end of the practice timer (Pixabay "Clear Bell Chime", 1.6 s; replaced the singing bowl 17 Dec).
-// tick: soft electronic tick (low tone), during the practice timer. Made by Claude. 17 Dec (2):
-// played once each time the seconds change on screen, so it stays in step with the timer. 17 Dec: replaces the Mixkit bubbles loop (Maria: "Tick only").
-// breath: Mixkit bubbles swelling with the main bubble (3 s in, 4.5 s out), on the check-in (S2).
-// click: Pixabay "Bubble Pop 06" (very short, quiet), on every button and switch (17 Dec).
-// loading: 5 s of the Mixkit bubbles with a fade in and out, on the E1 loading screen (17 Dec).
+// Sounds as of 17 Dec 2026 (Maria's go, 5:35 PM):
+// ambient: Mixkit bubbles loop (1 min), in the background on every screen from the loading screen.
+//   Quieter once the main bubble is tapped (check-in, practice, timer); normal again on the home screen.
+// tick: soft electronic tick (low tone), once on each full second of the practice timer. Made by Claude.
+// chime: end of the practice timer (Pixabay "Clear Bell Chime", 1.6 s, made softer 17 Dec).
+// click: Pixabay "Bubble Pop 06" (very short, quiet), on every button and switch.
+// The expanding breathing bubble has no sound (removed 17 Dec).
 // All follow the "Sound" setting. Licences: assets/sounds/LICENCES.md.
 const SOUND_FILES = {
   chime: require('./assets/sounds/bell-clear-chime.wav'),
   tick: require('./assets/sounds/timer-tick-low.wav'),
-  breath: require('./assets/sounds/breath-swell-mixkit-bubbles.m4a'),
   click: require('./assets/sounds/click-bubble-pop.wav'),
-  loading: require('./assets/sounds/loading-mixkit-bubbles-5s.m4a'),
+  ambient: require('./assets/sounds/ambient-mixkit-bubbles-loop.m4a'),
 };
+// Background volume: normal (home, loading) and quiet (after the main bubble is tapped, about a third)
+const AMBIENT_VOLUME = 0.5;
+const AMBIENT_VOLUME_QUIET = 0.17;
+// Short sounds get 2 copies, so quick taps never wait for each other
+const SHORT_SOUNDS = ['click', 'tick'];
 const TIMER_CHIME_FILE = 'bell-clear-chime.wav'; // lock-screen notification (needs a build). 17 Dec: Clear Bell Chime replaces the singing bowl
 const soundPlayers = {};
 const soundWanted = {};
@@ -74,15 +80,27 @@ const audioReady = setAudioModeAsync({ playsInSilentMode: true, interruptionMode
 // 17 Dec (2): the sound file is copied onto the phone first, then played from there.
 // In Expo Go the files otherwise stream from the computer (slow or silent over --tunnel).
 const soundLoading = {};
+const shortPool = {};
+const shortNext = {};
+let ambientVolume = AMBIENT_VOLUME;
 function soundPlayer(key) {
   if (!soundLoading[key]) {
     soundLoading[key] = (async () => {
       try {
         const asset = Asset.fromModule(SOUND_FILES[key]);
         await asset.downloadAsync();
-        const player = createAudioPlayer({ uri: asset.localUri || asset.uri });
-        if (key === 'breath') player.loop = true; // 17 Dec: the tick is played once per second by the timer
-        player.volume = 1;
+        const make = () => {
+          const p = createAudioPlayer({ uri: asset.localUri || asset.uri });
+          p.volume = 1;
+          // 17 Dec: rewind as soon as a short sound ends, so it is ready to play at once next time
+          if (SHORT_SOUNDS.includes(key)) {
+            p.addListener('playbackStatusUpdate', (st) => { if (st.didJustFinish) p.seekTo(0).catch(() => {}); });
+          }
+          return p;
+        };
+        const player = make();
+        if (key === 'ambient') { player.loop = true; player.volume = ambientVolume; }
+        if (SHORT_SOUNDS.includes(key)) { shortPool[key] = [player, make()]; shortNext[key] = 0; }
         soundPlayers[key] = player;
         console.log('[sound] ready', key);
         return player;
@@ -114,27 +132,63 @@ async function startSound(key) {
 Object.keys(SOUND_FILES).forEach((key) => { soundPlayer(key); });
 function stopSound(key) {
   soundWanted[key] = false;
-  const player = soundPlayers[key];
-  if (!player) return;
-  try {
-    player.pause();
-    player.seekTo(0).catch(() => {});
-  } catch (e) {
-    // ignore
-  }
+  const players = shortPool[key] || (soundPlayers[key] ? [soundPlayers[key]] : []);
+  players.forEach((player) => {
+    try {
+      player.pause();
+      player.seekTo(0).catch(() => {});
+    } catch (e) {
+      // ignore
+    }
+  });
 }
 // 17 Dec: soft bubble pop on every button and switch. Every Pressable and Switch in the app
 // goes through these two wrappers, so new buttons get the sound too.
 // 17 Dec (2): short sounds (click, tick) play at once, without the waits of startSound (they made them late).
+// 17 Dec (3): 2 copies used in turn; each is rewound when it ends, so play() starts at once.
 function playNow(key) {
   if (!playSound) return;
-  const player = soundPlayers[key];
-  if (!player) { startSound(key); return; } // not loaded yet (first seconds after opening)
+  const pool = shortPool[key];
+  if (!pool) { startSound(key); return; } // not loaded yet (first seconds after opening)
+  const player = pool[shortNext[key]];
+  shortNext[key] = (shortNext[key] + 1) % pool.length;
   try {
-    player.seekTo(0).catch(() => {});
+    if (player.playing) player.seekTo(0).catch(() => {}); // still playing from a very quick tap
     player.play();
   } catch (e) {
     // ignore
+  }
+}
+// Background bubbles: start (if Sound is on) and glide to a volume over about 1 s
+let ambientFade = null;
+function setAmbientVolume(target, ms = 1000) {
+  ambientVolume = target;
+  const player = soundPlayers.ambient;
+  if (!player) return; // the loader applies ambientVolume when ready
+  if (ambientFade) clearInterval(ambientFade);
+  const from = player.volume;
+  const steps = Math.max(1, Math.round(ms / 50));
+  let i = 0;
+  ambientFade = setInterval(() => {
+    i += 1;
+    try { player.volume = from + ((target - from) * i) / steps; } catch (e) { /* ignore */ }
+    if (i >= steps) { clearInterval(ambientFade); ambientFade = null; }
+  }, 50);
+}
+async function startAmbient() {
+  if (!playSound) return;
+  const player = await soundPlayer('ambient');
+  if (!player || !playSound) return;
+  if (player.playing) return;
+  try {
+    await audioReady;
+    player.volume = 0;
+    player.play();
+    soundWanted.ambient = true;
+    const target = ambientVolume;
+    setAmbientVolume(target, 1500); // soft fade in
+  } catch (e) {
+    console.warn('[sound] cannot play ambient', e);
   }
 }
 function Pressable({ onPress, ...props }) {
@@ -429,7 +483,7 @@ function formatReminder(iso) {
 }
 
 function formatCountdown(seconds) {
-  const s = Math.max(0, Math.round(seconds));
+  const s = Math.max(0, Math.ceil(seconds - 0.001)); // 17 Dec: counts down on each full second (was rounded)
   return `${pad(Math.floor(s / 60))}:${pad(s % 60)}`;
 }
 
@@ -800,14 +854,12 @@ const MOTION = {
 // Main bubble: 220 px organic berry shape, no ring. It breathes: grows by 10 % on the
 // breath in (4 s) and returns on the breath out (6 s). Still when "Reduce motion" is on.
 // restartKey: when it changes, the breath starts again from a breath in (S1 → S2).
-function BreathingBubble({ size = 220, restartKey, breathing = true, withSound = false }) {
+function BreathingBubble({ size = 220, restartKey, breathing = true }) {
   const scale = useRef(new Animated.Value(1)).current;
   const still = useReduceMotion();
   useEffect(() => {
     if (still) {
-      // 17 Dec: with "Reduce motion" on the bubble stays still, but the breathing sound still plays
-      if (withSound) startSound('breath');
-      return () => { if (withSound) stopSound('breath'); };
+      return undefined;
     }
     if (!breathing) {
       // Home (30 Nov): the bubble only floats; it does not breathe
@@ -830,15 +882,12 @@ function BreathingBubble({ size = 220, restartKey, breathing = true, withSound =
       if (!finished) return;
       loop = run();
       loop.start();
-      // 1.1.0: the breathing sound starts with the first breath in, so it stays in step
-      if (withSound) startSound('breath');
     });
     return () => {
       settle.stop();
       if (loop) loop.stop();
-      if (withSound) stopSound('breath');
     };
-  }, [scale, still, restartKey, breathing, withSound]);
+  }, [scale, still, restartKey, breathing]);
   return (
     <Animated.View
       style={[
@@ -1176,7 +1225,7 @@ function CheckinStage({ phase, question, onTapBubble, onPick, hint, onBubbleRect
       </View>
       <Animated.View ref={bubbleRef} onLayout={measureBubble} style={{ zIndex: 1, transform: [{ translateX: pos.x }, { translateY: pos.y }] }}>
         <Pressable disabled={phase !== 'home'} onPress={onTapBubble}>
-          <BreathingBubble restartKey={phase} breathing={phase !== 'home'} withSound={phase === 'checkin'} />
+          <BreathingBubble restartKey={phase} breathing={phase !== 'home'} />
         </Pressable>
       </Animated.View>
       <Animated.View
@@ -1691,8 +1740,9 @@ export default function App() {
       if (s.reminder && !s.reminder.repeat && new Date(s.reminder.at).getTime() < Date.now()) s.reminder = null;
       if (!s.analyticsId) s.analyticsId = newId();
       playSound = s.sound;
-      // 17 Dec: soft bubbles on the loading screen (not when opened from a reminder: no E1 then)
-      if (!fromReminder) startSound('loading');
+      // 17 Dec: background bubbles from the loading screen on (quiet straight away when opened from a reminder)
+      if (fromReminder) ambientVolume = AMBIENT_VOLUME_QUIET;
+      startAmbient();
       await cancelOldNotifications(s.reminder?.id);
       const c = await loadJSON(KEYS.checkins, []);
       if (s.onboarded) s.randomPlan = await planRandomReminders(s, { checkins: c });
@@ -1709,11 +1759,28 @@ export default function App() {
     })();
   }, []);
 
+  // 17 Dec: background bubbles get quieter once the main bubble is tapped (check-in and after),
+  // and normal again on the home screen
+  useEffect(() => {
+    if (screen === 'home') setAmbientVolume(AMBIENT_VOLUME);
+    else if (screen === 'checkin') setAmbientVolume(AMBIENT_VOLUME_QUIET);
+  }, [screen]);
+
+  // Back from another app or the lock screen: the background bubbles start again
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') startAmbient();
+    });
+    return () => sub.remove();
+  }, []);
+
   const updateSettings = (patch) => {
     const next = { ...settingsRef.current, ...patch };
     settingsRef.current = next;
+    const wasOn = playSound;
     playSound = next.sound;
     if (!next.sound) stopAllSounds();
+    if (next.sound && !wasOn) startAmbient(); // Sound switched back on
     setSettings(next);
     saveJSON(KEYS.settings, next);
     return next;
@@ -1787,15 +1854,25 @@ export default function App() {
   const running = screen === 'technique' && session.timerEndAt;
   useEffect(() => {
     if (!running) return undefined;
-    const interval = setInterval(() => setNow(Date.now()), 200); // 17 Dec: 200 ms (was 500) so each second shows on time
-    return () => clearInterval(interval);
-  }, [running]);
+    // 17 Dec (3): wake up exactly on each full second before the end, so every number (and tick)
+    // lasts 1 second. Before, the time was checked every 200 to 500 ms, which felt irregular.
+    let id = null;
+    const step = () => {
+      const t0 = Date.now();
+      setNow(t0);
+      const left = session.timerEndAt - t0;
+      id = setTimeout(step, left > 0 ? (left % 1000 || 1000) + 5 : 1000);
+    };
+    step();
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [running, session.timerEndAt]);
 
-  // 17 Dec: one soft tick each time the seconds change on screen (same rounding as the countdown)
+  // One soft tick each time the seconds change on screen (same rounding as the countdown)
   const lastTickSecond = useRef(null);
   useEffect(() => {
     if (!running) { lastTickSecond.current = null; return; }
-    const shown = Math.max(0, Math.round((session.timerEndAt - now) / 1000));
+    const shown = Math.max(0, Math.ceil((session.timerEndAt - now) / 1000 - 0.001));
     if (lastTickSecond.current !== null && shown !== lastTickSecond.current && shown > 0) playNow('tick');
     lastTickSecond.current = shown;
     // eslint-disable-next-line react-hooks/exhaustive-deps
