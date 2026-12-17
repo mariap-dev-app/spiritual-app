@@ -123,9 +123,17 @@ function stopSound(key) {
 }
 // 17 Dec: soft bubble pop on every button and switch. Every Pressable and Switch in the app
 // goes through these two wrappers, so new buttons get the sound too.
+// 17 Dec (2): the click plays at once, without the waits of startSound (they made it late).
 function playClick() {
   if (!playSound) return;
-  startSound('click');
+  const player = soundPlayers.click;
+  if (!player) { startSound('click'); return; } // not loaded yet (first seconds after opening)
+  try {
+    player.seekTo(0).catch(() => {});
+    player.play();
+  } catch (e) {
+    // ignore
+  }
 }
 function Pressable({ onPress, ...props }) {
   return (
