@@ -52,12 +52,14 @@ let playSound = true;
 // 1 s file looped by the player. 17 Dec: replaces the Mixkit bubbles loop (Maria: "Tick only").
 // breath: Mixkit bubbles swelling with the main bubble (3 s in, 4.5 s out), on the check-in (S2).
 // click: Pixabay "Bubble Pop 06" (very short, quiet), on every button and switch (17 Dec).
+// loading: 5 s of the Mixkit bubbles with a fade in and out, on the E1 loading screen (17 Dec).
 // All follow the "Sound" setting. Licences: assets/sounds/LICENCES.md.
 const SOUND_FILES = {
   chime: require('./assets/sounds/bell-clear-chime.wav'),
   tick: require('./assets/sounds/timer-tick-low.wav'),
   breath: require('./assets/sounds/breath-swell-mixkit-bubbles.m4a'),
   click: require('./assets/sounds/click-bubble-pop.wav'),
+  loading: require('./assets/sounds/loading-mixkit-bubbles-5s.m4a'),
 };
 const TIMER_CHIME_FILE = 'bell-clear-chime.wav'; // lock-screen notification (needs a build). 17 Dec: Clear Bell Chime replaces the singing bowl
 const soundPlayers = {};
@@ -77,7 +79,7 @@ function soundPlayer(key) {
         const asset = Asset.fromModule(SOUND_FILES[key]);
         await asset.downloadAsync();
         const player = createAudioPlayer({ uri: asset.localUri || asset.uri });
-        if (key !== 'chime' && key !== 'click') player.loop = true;
+        if (key === 'tick' || key === 'breath') player.loop = true;
         player.volume = 1;
         soundPlayers[key] = player;
         console.log('[sound] ready', key);
@@ -1671,6 +1673,8 @@ export default function App() {
       if (s.reminder && !s.reminder.repeat && new Date(s.reminder.at).getTime() < Date.now()) s.reminder = null;
       if (!s.analyticsId) s.analyticsId = newId();
       playSound = s.sound;
+      // 17 Dec: soft bubbles on the loading screen (not when opened from a reminder: no E1 then)
+      if (!fromReminder) startSound('loading');
       await cancelOldNotifications(s.reminder?.id);
       const c = await loadJSON(KEYS.checkins, []);
       if (s.onboarded) s.randomPlan = await planRandomReminders(s, { checkins: c });
