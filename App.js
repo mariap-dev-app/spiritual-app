@@ -24,6 +24,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Circle, Defs, Ellipse, G as SvgG, LinearGradient as SvgLinearGradient, Mask, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import * as Notifications from 'expo-notifications';
 import { createAudioPlayer, setAudioModeAsync } from 'expo-audio';
+import { Asset } from 'expo-asset';
 import * as SplashScreen from 'expo-splash-screen';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
@@ -63,35 +64,47 @@ const soundWanted = {};
 // was on and stay silent with the silent switch on.
 const audioReady = setAudioModeAsync({ playsInSilentMode: true, interruptionMode: 'mixWithOthers', shouldPlayInBackground: false })
   .catch((e) => console.warn('[sound] audio mode', e));
+// 17 Dec (2): the sound file is copied onto the phone first, then played from there.
+// In Expo Go the files otherwise stream from the computer (slow or silent over --tunnel).
+const soundLoading = {};
 function soundPlayer(key) {
-  if (!soundPlayers[key]) {
-    try {
-      const player = createAudioPlayer(SOUND_FILES[key]);
-      if (key !== 'chime') player.loop = true;
-      player.volume = 1;
-      soundPlayers[key] = player;
-    } catch (e) {
-      console.warn('[sound] cannot load', key, e);
-      return null;
-    }
+  if (!soundLoading[key]) {
+    soundLoading[key] = (async () => {
+      try {
+        const asset = Asset.fromModule(SOUND_FILES[key]);
+        await asset.downloadAsync();
+        const player = createAudioPlayer({ uri: asset.localUri || asset.uri });
+        if (key !== 'chime') player.loop = true;
+        player.volume = 1;
+        soundPlayers[key] = player;
+        console.log('[sound] ready', key);
+        return player;
+      } catch (e) {
+        console.warn('[sound] cannot load', key, e);
+        soundLoading[key] = null; // try again next time
+        return null;
+      }
+    })();
   }
-  return soundPlayers[key];
+  return soundLoading[key];
 }
 async function startSound(key) {
   if (!playSound) return;
   soundWanted[key] = true;
   await audioReady;
-  if (!soundWanted[key] || !playSound) return; // stopped while waiting
-  const player = soundPlayer(key);
-  if (!player) return;
+  const player = await soundPlayer(key);
+  if (!player || !soundWanted[key] || !playSound) return; // stopped while loading
   try {
     if (player.currentTime > 0) await player.seekTo(0);
     player.play();
+    console.log('[sound] play', key);
   } catch (e) {
     // a sound that cannot play must never block the app
     console.warn('[sound] cannot play', key, e);
   }
 }
+// Load the files at start, so the first sound is not late
+Object.keys(SOUND_FILES).forEach((key) => { soundPlayer(key); });
 function stopSound(key) {
   soundWanted[key] = false;
   const player = soundPlayers[key];
@@ -746,7 +759,11 @@ function BreathingBubble({ size = 220, restartKey, breathing = true, withSound =
   const scale = useRef(new Animated.Value(1)).current;
   const still = useReduceMotion();
   useEffect(() => {
-    if (still) return undefined;
+    if (still) {
+      // 17 Dec: with "Reduce motion" on the bubble stays still, but the breathing sound still plays
+      if (withSound) startSound('breath');
+      return () => { if (withSound) stopSound('breath'); };
+    }
     if (!breathing) {
       // Home (30 Nov): the bubble only floats; it does not breathe
       const rest = Animated.timing(scale, { toValue: 1, duration: 400, easing: Easing.out(Easing.ease), useNativeDriver: true });
