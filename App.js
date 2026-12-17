@@ -48,12 +48,13 @@ let playSound = true;
 
 // ----- Sounds (1.1.0, 16 Dec 2026) -----
 // chime: end of the practice timer (Pixabay "Clear Bell Chime", 1.6 s; replaced the singing bowl 17 Dec).
-// ambient: Mixkit bubbles loop, during the practice timer.
+// tick: soft electronic tick (low tone, once a second), during the practice timer. Made by Claude,
+// 1 s file looped by the player. 17 Dec: replaces the Mixkit bubbles loop (Maria: "Tick only").
 // breath: Mixkit bubbles swelling with the main bubble (3 s in, 4.5 s out), on the check-in (S2).
 // All follow the "Sound" setting. Licences: assets/sounds/LICENCES.md.
 const SOUND_FILES = {
   chime: require('./assets/sounds/bell-clear-chime.wav'),
-  ambient: require('./assets/sounds/ambient-mixkit-bubbles-loop.m4a'),
+  tick: require('./assets/sounds/timer-tick-low.wav'),
   breath: require('./assets/sounds/breath-swell-mixkit-bubbles.m4a'),
 };
 const TIMER_CHIME_FILE = 'bell-clear-chime.wav'; // lock-screen notification (needs a build). 17 Dec: Clear Bell Chime replaces the singing bowl
@@ -1775,12 +1776,12 @@ export default function App() {
     updateRecord(session.recordId, { timerMinutes: minutes });
     setSession((s) => ({ ...s, timerEndAt: endAt, timerStartAt: Date.now(), timerNotificationId: notificationId }));
     setNow(Date.now());
-    startSound('ambient'); // 1.1.0: bubbles loop while the timer runs
+    startSound('tick'); // 1.1.0: soft tick while the timer runs (17 Dec: was the bubbles loop)
   };
 
   // ⚙️ Timer ends: soft vibration if the app is open → S15
   const finishTimer = (recordId, minutes, appOpen) => {
-    stopSound('ambient');
+    stopSound('tick');
     if (appOpen) {
       Vibration.vibrate(400); // no Vibration setting since 28 Nov: notifications follow the iPhone settings
       startSound('chime'); // 1.1.0
@@ -1803,7 +1804,7 @@ export default function App() {
     if (session.timerNotificationId) {
       await Notifications.cancelScheduledNotificationAsync(session.timerNotificationId).catch(() => {});
     }
-    stopSound('ambient');
+    stopSound('tick');
     const spent = session.timerStartAt ? (Date.now() - session.timerStartAt) / 1000 : 0;
     t('practice_stopped', { minutes_spent: Math.round(spent / 60) });
     updateRecord(session.recordId, { completed: false, timeSpentSec: Math.round(spent) });
