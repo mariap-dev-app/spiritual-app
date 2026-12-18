@@ -54,7 +54,7 @@ let playSound = true;
 // loading: Mixkit bubbles loop (1 min), on the loading screen. ambient: "Calm A" (same bubbles, slower
 // and deeper), in the background on every other screen.
 //   18 Dec (3): once the main bubble is tapped (check-in, practice, timer), "Calm A in parts" plays
-//   instead (short parts with soft starts and ends, pauses between them), same volume; Calm A again on home.
+//   instead (short parts with a soft start, a slow 4 s fade-out, pauses between them), same volume; Calm A again on home.
 // tick: soft electronic tick (low tone), once on each full second of the practice timer. Made by Claude.
 // chime: end of the practice timer (Pixabay "Clear Bell Chime", 1.6 s, made softer twice 17 Dec).
 // click: Pixabay "Bubble Pop 06" (very short, quiet), on every button and switch.
