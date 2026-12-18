@@ -202,7 +202,7 @@ function setAmbientQuiet(quiet) {
 async function startAmbient() {
   if (!playSound) return;
   const key = ambientKey;
-  if (ambientTarget(key) === 0) return; // no background on this screen
+  if (!ambientAllowed || ambientTarget(key) === 0) return; // settings not read yet, or no background on this screen
   const player = await soundPlayer(key);
   if (!player || !playSound || key !== ambientKey || ambientTarget(key) === 0) return;
   if (player.playing) return;
