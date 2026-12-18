@@ -62,7 +62,7 @@ let playSound = true;
 // All follow the "Sound" setting. Licences: assets/sounds/LICENCES.md.
 const SOUND_FILES = {
   // 18 Dec: testing Pixabay "Bubble Pop 07" (Maria) instead of the bell, which felt too strong.
-  // Same peak level as the bell. The lock-screen notification still uses the bell for now.
+  // Same peak level as the bell. Also the lock-screen notification sound (app.json).
   chime: require('./assets/sounds/end-bubble-pop.wav'),
   tick: require('./assets/sounds/timer-tick-low.wav'),
   click: require('./assets/sounds/click-bubble-pop.wav'),
@@ -80,7 +80,7 @@ const SOUND_FILES = {
 const AMBIENT_LEVELS = { loading: 0.7, parts: 0.19 };
 // Short sounds get 2 copies, so quick taps never wait for each other
 const SHORT_SOUNDS = ['click', 'tick'];
-const TIMER_CHIME_FILE = 'bell-clear-chime.wav'; // lock-screen notification (needs a build). 17 Dec: Clear Bell Chime replaces the singing bowl
+const TIMER_CHIME_FILE = 'end-bubble-pop.wav'; // lock-screen notification (needs a build). 18 Dec: Bubble Pop 07 replaces the bell, same as in the app
 const soundPlayers = {};
 const soundWanted = {};
 // 17 Dec: set the audio mode once, before the first sound. Before, it was set at the same

@@ -26,7 +26,7 @@
         "expo-notifications",
         {
           "sounds": [
-            "./assets/sounds/bell-clear-chime.wav"
+            "./assets/sounds/end-bubble-pop.wav"
           ]
         }
       ],
