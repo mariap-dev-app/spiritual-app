@@ -70,7 +70,8 @@ const SOUND_FILES = {
 };
 // Background volume. 17 Dec (5): Calm A plays at one soft level on every screen from the home page
 // on (Maria: "the same volume everywhere"); only the loading screen is louder.
-const AMBIENT_LEVELS = { loading: { normal: 0.5, quiet: 0.17 }, ambient: { normal: 0.135, quiet: 0.135 } };
+// 18 Dec: 40 % louder (Maria: "all other sounds are too quiet now").
+const AMBIENT_LEVELS = { loading: { normal: 0.7, quiet: 0.24 }, ambient: { normal: 0.19, quiet: 0.19 } };
 // Short sounds get 2 copies, so quick taps never wait for each other
 const SHORT_SOUNDS = ['click', 'tick'];
 const TIMER_CHIME_FILE = 'bell-clear-chime.wav'; // lock-screen notification (needs a build). 17 Dec: Clear Bell Chime replaces the singing bowl
@@ -241,14 +242,18 @@ if (IN_EXPO_GO) LogBox.ignoreLogs(['expo-notifications: Custom sound']);
 // This runs only when a notification arrives while the app is open.
 // 17 Dec: the timer-end notification is silent then, because the app plays the bell itself
 // (before, both played). With the phone locked, the notification still plays the bell.
+// 18 Dec: no banner either then, since the app already shows "How are you feeling after the practice?".
 Notifications.setNotificationHandler({
-  handleNotification: async (notification) => ({
-    shouldShowAlert: true,
-    shouldShowBanner: true,
-    shouldShowList: true,
-    shouldPlaySound: playSound && notification?.request?.content?.data?.kind !== 'timerEnd',
-    shouldSetBadge: false,
-  }),
+  handleNotification: async (notification) => {
+    const timerEnd = notification?.request?.content?.data?.kind === 'timerEnd';
+    return {
+      shouldShowAlert: !timerEnd,
+      shouldShowBanner: !timerEnd,
+      shouldShowList: !timerEnd,
+      shouldPlaySound: playSound && !timerEnd,
+      shouldSetBadge: false,
+    };
+  },
 });
 
 const TRIGGER = Notifications.SchedulableTriggerInputTypes || {};
