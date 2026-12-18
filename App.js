@@ -61,9 +61,7 @@ let playSound = true;
 // The expanding breathing bubble has no sound (removed 17 Dec).
 // All follow the "Sound" setting. Licences: assets/sounds/LICENCES.md.
 const SOUND_FILES = {
-  // 18 Dec: testing Pixabay "Bubble Pop 07" (Maria) instead of the bell, which felt too strong.
-  // Same peak level as the bell. The lock-screen notification still uses the bell for now.
-  chime: require('./assets/sounds/end-bubble-pop.wav'),
+  chime: require('./assets/sounds/bell-clear-chime.wav'),
   tick: require('./assets/sounds/timer-tick-low.wav'),
   click: require('./assets/sounds/click-bubble-pop.wav'),
   // 17 Dec (4): the loading screen keeps the original bubbles; every other screen uses "Calm A"
