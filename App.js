@@ -53,21 +53,22 @@ let playSound = true;
 // Sounds as of 17 Dec 2026 (Maria's go, 5:35 PM):
 // loading: Mixkit bubbles loop (1 min), on the loading screen. ambient: "Calm A" (same bubbles, slower
 // and deeper), in the background on every other screen.
-//   18 Dec (3): once the main bubble is tapped (check-in, practice, timer), "Calm A in parts" plays
-//   instead (short parts with a soft start, a slow 4 s fade-out, pauses between them), same volume; Calm A again on home.
+//   18 Dec (4): Calm A is replaced by "Calm A in parts" (short parts with a soft start, a slow 4 s
+//   fade-out, pauses between them) on every screen after the loading screen, home page included.
 // tick: soft electronic tick (low tone), once on each full second of the practice timer. Made by Claude.
 // chime: end of the practice timer (Pixabay "Clear Bell Chime", 1.6 s, made softer twice 17 Dec).
 // click: Pixabay "Bubble Pop 06" (very short, quiet), on every button and switch.
 // The expanding breathing bubble has no sound (removed 17 Dec).
 // All follow the "Sound" setting. Licences: assets/sounds/LICENCES.md.
 const SOUND_FILES = {
-  chime: require('./assets/sounds/bell-clear-chime.wav'),
+  // 18 Dec: testing Pixabay "Bubble Pop 07" (Maria) instead of the bell, which felt too strong.
+  // Same peak level as the bell. The lock-screen notification still uses the bell for now.
+  chime: require('./assets/sounds/end-bubble-pop.wav'),
   tick: require('./assets/sounds/timer-tick-low.wav'),
   click: require('./assets/sounds/click-bubble-pop.wav'),
   // 17 Dec (4): the loading screen keeps the original bubbles; every other screen uses "Calm A"
   // (the same bubbles at 70 % speed, deeper, peaks evened out), chosen by Maria.
   loading: require('./assets/sounds/loading-mixkit-bubbles-loop.m4a'),
-  ambient: require('./assets/sounds/ambient-calm-bubbles.m4a'),
   parts: require('./assets/sounds/ambient-calm-parts.m4a'),
 };
 // Background volume. 17 Dec (5): Calm A plays at one soft level on every screen from the home page
@@ -76,7 +77,7 @@ const SOUND_FILES = {
 // 18 Dec (2): no background once the main bubble is tapped ("quiet" = 0: it fades out and stops);
 // it comes back on the home screen.
 // 18 Dec (3): after the main bubble, "parts" plays at the same volume as the home page.
-const AMBIENT_LEVELS = { loading: 0.7, ambient: 0.19, parts: 0.19 };
+const AMBIENT_LEVELS = { loading: 0.7, parts: 0.19 };
 // Short sounds get 2 copies, so quick taps never wait for each other
 const SHORT_SOUNDS = ['click', 'tick'];
 const TIMER_CHIME_FILE = 'bell-clear-chime.wav'; // lock-screen notification (needs a build). 17 Dec: Clear Bell Chime replaces the singing bowl
@@ -95,8 +96,9 @@ const shortNext = {};
 let ambientKey = 'loading'; // 'loading' (E1) then 'ambient'
 let ambientQuiet = false; // true once the main bubble is tapped: "parts" instead of Calm A
 let ambientAllowed = false; // true once the saved settings are read (so Sound off is respected)
-const BACKGROUND_KEYS = ['loading', 'ambient', 'parts'];
-const backgroundKey = () => (ambientKey === 'loading' ? 'loading' : ambientQuiet ? 'parts' : 'ambient');
+const BACKGROUND_KEYS = ['loading', 'parts'];
+// 18 Dec (4): the home screen uses "parts" too (Maria), so after the loading screen it is always "parts"
+const backgroundKey = () => (ambientKey === 'loading' ? 'loading' : 'parts');
 const ambientTarget = (key) => AMBIENT_LEVELS[key];
 function soundPlayer(key) {
   if (!soundLoading[key]) {
@@ -224,13 +226,13 @@ async function startAmbient() {
     console.warn('[sound] cannot play background', e);
   }
 }
-// After the loading screen: the original bubbles fade out while Calm A fades in
+// After the loading screen: the original bubbles fade out while "parts" fades in
 function switchToCalmAmbient() {
   if (ambientKey === 'ambient') return;
   const old = soundPlayers.loading;
   ambientKey = 'ambient';
   if (old && old.playing) fadeVolume('loading', 0, 1500, () => stopSound('loading'));
-  startAmbient(); // Calm A, or "parts" if the main bubble was already tapped
+  startAmbient(); // "parts"
 }
 function Pressable({ onPress, ...props }) {
   return (
