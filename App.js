@@ -53,7 +53,8 @@ let playSound = true;
 // Sounds as of 17 Dec 2026 (Maria's go, 5:35 PM):
 // loading: Mixkit bubbles loop (1 min), on the loading screen. ambient: "Calm A" (same bubbles, slower
 // and deeper), in the background on every other screen.
-//   18 Dec: stops once the main bubble is tapped (check-in, practice, timer); back on the home screen.
+//   18 Dec (3): once the main bubble is tapped (check-in, practice, timer), "Calm A in parts" plays
+//   instead (short parts with soft starts and ends, pauses between them), same volume; Calm A again on home.
 // tick: soft electronic tick (low tone), once on each full second of the practice timer. Made by Claude.
 // chime: end of the practice timer (Pixabay "Clear Bell Chime", 1.6 s, made softer twice 17 Dec).
 // click: Pixabay "Bubble Pop 06" (very short, quiet), on every button and switch.
@@ -67,13 +68,15 @@ const SOUND_FILES = {
   // (the same bubbles at 70 % speed, deeper, peaks evened out), chosen by Maria.
   loading: require('./assets/sounds/loading-mixkit-bubbles-loop.m4a'),
   ambient: require('./assets/sounds/ambient-calm-bubbles.m4a'),
+  parts: require('./assets/sounds/ambient-calm-parts.m4a'),
 };
 // Background volume. 17 Dec (5): Calm A plays at one soft level on every screen from the home page
 // on (Maria: "the same volume everywhere"); only the loading screen is louder.
 // 18 Dec: 40 % louder (Maria: "all other sounds are too quiet now").
 // 18 Dec (2): no background once the main bubble is tapped ("quiet" = 0: it fades out and stops);
 // it comes back on the home screen.
-const AMBIENT_LEVELS = { loading: { normal: 0.7, quiet: 0 }, ambient: { normal: 0.19, quiet: 0 } };
+// 18 Dec (3): after the main bubble, "parts" plays at the same volume as the home page.
+const AMBIENT_LEVELS = { loading: 0.7, ambient: 0.19, parts: 0.19 };
 // Short sounds get 2 copies, so quick taps never wait for each other
 const SHORT_SOUNDS = ['click', 'tick'];
 const TIMER_CHIME_FILE = 'bell-clear-chime.wav'; // lock-screen notification (needs a build). 17 Dec: Clear Bell Chime replaces the singing bowl
@@ -89,10 +92,12 @@ const audioReady = setAudioModeAsync({ playsInSilentMode: true, interruptionMode
 const soundLoading = {};
 const shortPool = {};
 const shortNext = {};
-let ambientKey = 'loading'; // which background is playing: 'loading' (E1) then 'ambient'
-let ambientQuiet = false;
+let ambientKey = 'loading'; // 'loading' (E1) then 'ambient'
+let ambientQuiet = false; // true once the main bubble is tapped: "parts" instead of Calm A
 let ambientAllowed = false; // true once the saved settings are read (so Sound off is respected)
-const ambientTarget = (key) => AMBIENT_LEVELS[key][ambientQuiet ? 'quiet' : 'normal'];
+const BACKGROUND_KEYS = ['loading', 'ambient', 'parts'];
+const backgroundKey = () => (ambientKey === 'loading' ? 'loading' : ambientQuiet ? 'parts' : 'ambient');
+const ambientTarget = (key) => AMBIENT_LEVELS[key];
 function soundPlayer(key) {
   if (!soundLoading[key]) {
     soundLoading[key] = (async () => {
@@ -109,7 +114,7 @@ function soundPlayer(key) {
           return p;
         };
         const player = make();
-        if (key === 'ambient' || key === 'loading') { player.loop = true; player.volume = 0; }
+        if (BACKGROUND_KEYS.includes(key)) { player.loop = true; player.volume = 0; }
         if (SHORT_SOUNDS.includes(key)) { shortPool[key] = [player, make()]; shortNext[key] = 0; }
         soundPlayers[key] = player;
         console.log('[sound] ready', key);
@@ -188,23 +193,26 @@ function fadeVolume(key, target, ms, then) {
     }
   }, 50);
 }
-function setAmbientQuiet(quiet) {
-  ambientQuiet = quiet;
-  const key = ambientKey;
+// Fade one background out and stop it (unless it became the wanted one again meanwhile)
+function fadeOutBackground(key) {
   const player = soundPlayers[key];
-  const target = ambientTarget(key);
-  if (player && player.playing) {
-    fadeVolume(key, target, 1000, target === 0 ? () => { if (ambientQuiet) stopSound(key); } : undefined);
-  } else if (target > 0 && ambientAllowed) {
-    startAmbient();
-  }
+  if (player && player.playing) fadeVolume(key, 0, 1000, () => { if (backgroundKey() !== key) stopSound(key); });
+}
+// 18 Dec (3): quiet = after the main bubble: Calm A fades out, "parts" fades in (and back on home)
+function setAmbientQuiet(quiet) {
+  const oldKey = backgroundKey();
+  ambientQuiet = quiet;
+  if (backgroundKey() === oldKey) return;
+  fadeOutBackground(oldKey);
+  startAmbient();
 }
 async function startAmbient() {
   if (!playSound) return;
-  const key = ambientKey;
-  if (!ambientAllowed || ambientTarget(key) === 0) return; // settings not read yet, or no background on this screen
+  const key = backgroundKey();
+  if (!ambientAllowed) return; // settings not read yet
   const player = await soundPlayer(key);
-  if (!player || !playSound || key !== ambientKey || ambientTarget(key) === 0) return;
+  if (!player || !playSound || key !== backgroundKey()) return;
+  if (ambientFades[key]) fadeVolume(key, ambientTarget(key), 500); // was fading out: back up
   if (player.playing) return;
   try {
     await audioReady;
@@ -222,7 +230,7 @@ function switchToCalmAmbient() {
   const old = soundPlayers.loading;
   ambientKey = 'ambient';
   if (old && old.playing) fadeVolume('loading', 0, 1500, () => stopSound('loading'));
-  startAmbient();
+  startAmbient(); // Calm A, or "parts" if the main bubble was already tapped
 }
 function Pressable({ onPress, ...props }) {
   return (
@@ -1778,7 +1786,7 @@ export default function App() {
       if (!s.analyticsId) s.analyticsId = newId();
       playSound = s.sound;
       // 17 Dec: background bubbles from the loading screen on (quiet straight away when opened from a reminder)
-      if (fromReminder) { ambientQuiet = true; ambientKey = 'ambient'; } // no loading screen then
+      if (fromReminder) { ambientQuiet = true; ambientKey = 'ambient'; } // no loading screen then: "parts" straight away
       ambientAllowed = true;
       startAmbient();
       await cancelOldNotifications(s.reminder?.id);
@@ -1802,8 +1810,8 @@ export default function App() {
     if (splashGone) switchToCalmAmbient();
   }, [splashGone]);
 
-  // 18 Dec: background bubbles stop once the main bubble is tapped (check-in and after),
-  // and normal again on the home screen
+  // 18 Dec (3): once the main bubble is tapped (check-in and after) the background changes to
+  // "parts"; Calm A again on the home screen
   useEffect(() => {
     if (screen === 'home') setAmbientQuiet(false);
     else if (screen === 'checkin') setAmbientQuiet(true);
