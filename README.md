@@ -1,5 +1,7 @@
 # Mousse (working name): prototype
 
+> **0.9.54-testflight (21 Dec 2026)**: Mood tracker calendar built as one row per week, so Sunday can no longer drop onto a new line on some iPhone widths (beta tester report, 20 Dec: dates shown one column off). Over-the-air update.
+
 > **0.9.53-testflight (16 Dec 2026)**: opening the app (from a reminder or not) no longer shows the light colours for a moment before switching to dark. The phone's launch screen now stays until the saved Light/Dark choice is loaded (3 s at most). Over-the-air update.
 
 > **0.9.52-testflight (16 Dec 2026, to check in Expo Go)**: technique steps reworked by Maria (Notion database "Approved techniques", 15 Dec). Each emotion group and each duration (under 1 min, 2 to 5 min, 6 to 15 min) now has its own steps, and the techniques offered per group and duration follow that database. New practice for low negative: "Notice things you can appreciate right now". An unnumbered line can follow the steps (`note`): the dizziness warning on the calming breath. Strong positive, around 15 min: "Send loving kindness to yourself and others" added next to the gratitude list (Maria, 16 Dec), so that screen offers two practices again. Includes 0.9.51 (whiter light-mode cards, icons E6b and E7b). Also new S5 explanations for strong positive, low positive and strong negative (Maria, 16 Dec; 5.4 "Emotion groups" table). Questions of the two negative groups swapped (Maria, 16 Dec).

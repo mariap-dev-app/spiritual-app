@@ -229,7 +229,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.53-testflight' },
+        properties: { ...properties, app_version: '0.9.54-testflight' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -1348,11 +1348,18 @@ function MoodTracker({ checkins }) {
           <Text style={styles.monthNav}>›</Text>
         </Pressable>
       </View>
+      {/* 21 Dec: one row per week, 7 equal columns. The old single wrapping row could push
+          Sunday onto a new line on some iPhone widths, moving every date one column. */}
       <View style={styles.calendar}>
-        {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => (
-          <Text key={`h${i}`} style={styles.calendarHead}>{d}</Text>
-        ))}
-        {cells.map((date, i) => {
+        <View style={styles.calendarWeek}>
+          {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => (
+            <Text key={`h${i}`} style={styles.calendarHead}>{d}</Text>
+          ))}
+        </View>
+        {Array.from({ length: Math.ceil(cells.length / 7) }, (_, w) => (
+        <View key={`w${w}`} style={styles.calendarWeek}>
+        {Array.from({ length: 7 }, (_, j) => cells[w * 7 + j] || null).map((date, j) => {
+          const i = w * 7 + j;
           if (!date) return <View key={`e${i}`} style={styles.calendarCell} />;
           const k = dayKey(date);
           const count = (byDay[k] || []).length;
@@ -1382,6 +1389,8 @@ function MoodTracker({ checkins }) {
             </Pressable>
           );
         })}
+        </View>
+        ))}
       </View>
       <Gap h={16} />
       <View style={styles.legendRow}>
@@ -2854,9 +2863,10 @@ function makeStyles() {
   settingRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginVertical: 12 },
   monthRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   monthNav: { fontSize: 28, color: C.accent, paddingHorizontal: 12 },
-  calendar: { flexDirection: 'row', flexWrap: 'wrap' },
-  calendarHead: { width: `${100 / 7}%`, textAlign: 'center', fontSize: 13, fontWeight: '600', color: C.accent, marginBottom: 6 },
-  calendarCell: { width: `${100 / 7}%`, aspectRatio: 1, alignItems: 'center', justifyContent: 'center' },
+  calendar: {},
+  calendarWeek: { flexDirection: 'row' },
+  calendarHead: { flex: 1, textAlign: 'center', fontSize: 13, fontWeight: '600', color: C.accent, marginBottom: 6 },
+  calendarCell: { flex: 1, aspectRatio: 1, alignItems: 'center', justifyContent: 'center' },
   calendarDot: { width: 40, height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   wheel: {
     flexDirection: 'row', backgroundColor: C.picker, borderRadius: 16, overflow: 'hidden',
