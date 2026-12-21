@@ -1,5 +1,7 @@
 # Mousse (working name): prototype
 
+> **Calendar fix (21 Dec 2026)**: Mood tracker calendar built as one row per week, so Sunday can no longer drop onto a new line (same fix as 0.9.54).
+
 > **1.1.0 fix (17 Dec 2026)**: Maria heard no sound in Expo Go. The "play with the silent switch on" setting is now applied when the app starts, before any sound, instead of at the same moment as the first sound (so the first sound could stay silent). Sound problems now show as "[sound] ..." warnings in the Terminal where Expo runs.
 
 > **1.1.0 (16 Dec 2026, to check in Expo Go)**: sounds. Singing bowl chime at the end of the practice timer; Mixkit bubbles loop while the timer runs; Mixkit bubbles swelling in step with the main bubble on the check-in (S2). All follow the "Sound" setting, play with the silent switch on and mix with other music. The timer-end notification uses the chime once the app is a real build (Expo Go plays the default sound). Adds expo-audio, so it needs a new build (version 1.1.0): never publish it as an over-the-air update to the current 1.0.0 build. Based on 0.9.53.
