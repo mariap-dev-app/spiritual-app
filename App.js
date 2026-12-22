@@ -2506,7 +2506,9 @@ export default function App() {
           centered
           after={
             <FadeIn visible>
-              <Button label={TEXTS.quickContinue} onPress={() => setScreen('reminderAsk')} />
+              {/* 22 Dec (Maria): two choices instead of "Continue", so skipping takes fewer steps */}
+              <Button label={TEXTS.quickHome} onPress={goHome} />
+              <Button label={TEXTS.quickReminder} kind="secondary" onPress={() => openReminder('home', 's9')} />
             </FadeIn>
           }
         >

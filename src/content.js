@@ -95,7 +95,9 @@ export const TEXTS = {
 
   // S6: one intro line for all four groups, then the steps of one "under 1 min" practice
   quickIntro: "That's ok. You can practice later.\nHere is something you can do in the meantime.", // 2 Dec
-  quickContinue: 'Continue',
+  quickContinue: 'Continue', // no longer shown on S6 (22 Dec)
+  quickHome: 'Go back to homepage', // S6 (Maria, 22 Dec)
+  quickReminder: 'Set up a reminder for later', // S6, opens the reminder date and time (Maria, 22 Dec)
 
   reminderAsk: 'Would you like a reminder to do a full practice later?', // 2 Dec (evening)
   reminderAskYes: 'Yes, please', // 2 Dec

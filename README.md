@@ -1,5 +1,7 @@
 # Mousse (working name): prototype
 
+> **Skip a practice in fewer steps (22 Dec 2026)**: on S6 (the short practice shown after "not now"), "Continue" is replaced by "Go back to homepage" and "Set up a reminder for later" (opens the reminder date and time). The extra S9 question is skipped. Maria's Notion comment.
+
 > **Home bubbles and Back icon (22 Dec 2026)**: on Home every floating bubble comes to the front at full strength and tapping any of them opens the check-in (a bubble over "Menu" still opens the Menu); other screens unchanged. Back is now a double arrow (<<). Maria's Notion comments.
 
 > **Icons and emotion sizes (22 Dec 2026)**: Back and Home are now simple line icons (arrow, house) with no bubble around them. On S4 the emotion bubbles have fixed but varied sizes set by position, not by word length; long words shrink slightly to fit. Beta feedback.
