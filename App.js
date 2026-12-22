@@ -2199,7 +2199,6 @@ export default function App() {
     specify: 'checkin',
     explain: 'specify',
     quick: 'explain',
-    reminderAsk: 'quick',
     time: 'explain',
     options: 'time',
     technique: 'options',
@@ -2306,7 +2305,7 @@ export default function App() {
               />
               <Button
                 label={TEXTS.permissionLater}
-                kind="secondary"
+                kind="link" // 22 Dec: "Not now" as a pink link (CTA consistency)
                 onPress={() => finishOnboarding({ notificationsOn: false })}
               />
             </>
@@ -2480,7 +2479,8 @@ export default function App() {
           after={
             <>
               <Button label={TEXTS.answerYes} onPress={() => setScreen('time')} />
-              <Button label={TEXTS.answerNope} kind="secondary" onPress={chooseQuick} />
+              {/* 22 Dec: "Not now" as a pink link (CTA consistency) */}
+              <Button label={TEXTS.answerNope} kind="link" onPress={chooseQuick} />
             </>
           }
         >
@@ -2528,23 +2528,6 @@ export default function App() {
       );
       break;
 
-    // S9 Do you want to set up a reminder for the next session?
-    case 'reminderAsk':
-      body = (
-        <Screen
-          onBack={goHome}
-          centered
-          after={
-            <>
-              <Button label={TEXTS.reminderAskYes} onPress={() => openReminder('home', 's9')} />
-              <Button label={TEXTS.reminderAskNo} kind="secondary" onPress={goHome} />
-            </>
-          }
-        >
-          <Title small>{TEXTS.reminderAsk}</Title>
-        </Screen>
-      );
-      break;
 
     // S7 How much time do you have?
     case 'time':

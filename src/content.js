@@ -90,7 +90,7 @@ export const TEXTS = {
   specifyQuestion: 'Would you like to be more specific?', // 2 Dec
   specifySkip: 'Skip',
 
-  answerNope: "No, I'm good for now", // 2 Dec
+  answerNope: 'Not now', // 22 Dec (Maria, CTA consistency; was "No, I'm good for now")
   answerYes: 'Yes, please', // 2 Dec
 
   // S6: one intro line for all four groups, then the steps of one "under 1 min" practice
@@ -99,9 +99,6 @@ export const TEXTS = {
   quickHome: 'Go back to Home', // S6 (Maria, 22 Dec)
   quickReminder: 'Set up a reminder for later', // S6, opens the reminder date and time (Maria, 22 Dec)
 
-  reminderAsk: 'Would you like a reminder to do a full practice later?', // 2 Dec (evening)
-  reminderAskYes: 'Yes, please', // 2 Dec
-  reminderAskNo: 'No, thanks', // 2 Dec
   thanksTitle: 'Thanks for checking in.', // S17 title (7 Dec, was "Thanks for recording!")
   thanksBody: "It's consistency that matters. Come back whenever you need a moment.", // 2 Dec (evening)
   anotherSessionAsk: 'Do you want a reminder for your next session?',
@@ -124,7 +121,7 @@ export const TEXTS = {
   reminderSave: 'Save reminder',
   reminderSetTitle: 'All good.', // S9b, shown about 3 s after saving a reminder
   reminderCancel: 'Cancel',
-  reminderCancelExisting: 'Cancel reminder', // S9a when changing an existing reminder: removes it
+  reminderCancelExisting: 'Delete reminder', // S9a when changing an existing reminder: removes it (22 Dec, was "Cancel reminder")
   reminderPast: 'Choose a date and time in the future.',
   // S9a quick choices (1 Dec)
   reminderIn30: 'In 30 min',
@@ -149,7 +146,7 @@ export const TEXTS = {
   settingsOpenPhoneSettings: 'Open iPhone Settings',
   settingsFrequency: 'Check-in reminders',
   settingsFrequencyNote: 'One reminder in each period, at a surprise moment.',
-  settingsOneOffNote: "One reminder you set yourself, when you can't practise right away.",
+  settingsOneOffNote: "One reminder you set yourself, when you can't practice right away.", // 22 Dec: US spelling as in the rest of the app
   settingsRepeatDaily: 'Repeat every day', // practice reminder (1 Dec)
   settingsAppearance: 'Appearance', // light-mode branch (1 Dec)
   lookTitle: 'Light or dark?', // S0c onboarding (7 Dec, was "Choose your look")
@@ -162,7 +159,7 @@ export const TEXTS = {
   settingsStartingAt: 'Starting at',
   settingsOneOff: 'Practice reminder',
   settingsOneOffNone: 'No practice reminder set.',
-  settingsOneOffSet: 'Set a practice reminder',
+  settingsOneOffSet: 'Set up a practice reminder', // 22 Dec (was "Set a practice reminder")
   settingsOneOffChange: 'Change practice reminder',
   settingsQuiet: 'Quiet hours',
   settingsStopAt: 'Reminders stop at',

@@ -1,5 +1,7 @@
 # Mousse (working name): prototype
 
+> **Consistent buttons (22 Dec 2026)**: "Skip" for optional steps (S4, S15) and "Not now" for invitations (S0a, Home hint, S5), both as pink links; S5 "No, I'm good for now" became "Not now". S9a "Cancel reminder" became "Delete reminder". Settings "Set up a practice reminder". "practice" spelling everywhere. The unused S9 question (reminder for a full practice) was removed. S17 keeps "End this session". Maria's Notion comments.
+
 > **Emotion bubble placement (22 Dec 2026)**: the centre bubble on S4 is now average size (not the biggest), to avoid biased taps. Long words sit in big bubbles instead of shrinking: Discouraged takes Drained's old bubble (bottom right), Disappointed moves to the top right, Overwhelmed to the middle right. Maria's request.
 
 > **Bubble colours (22 Dec 2026)**: the second-biggest background bubble is now green (was blue) and the 60 px bubble is blue (was green). Maria's request.
