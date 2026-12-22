@@ -63,7 +63,7 @@ export const TEXTS = {
   homeTap: 'Tap any bubbles to check in', // 22 Dec (Maria), was "Tap the bubble to check in"
   // 7 Dec: spotlight on the main bubble, first Home after onboarding
   homeHintTitle: 'Your moment starts here',
-  homeHintBody: 'Whenever you want to check in, tap the bubble. Try it now.',
+  homeHintBody: 'Whenever you want to check in, tap any bubble. Try it now.', // 22 Dec (Maria), was "tap the bubble"
   homeHintClose: 'Not now',
   menuLink: 'Menu',
   menuTitle: 'Menu',
