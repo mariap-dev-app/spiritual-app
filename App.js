@@ -1078,7 +1078,7 @@ function BackgroundBubbles({ splash, onHome, onTap }) {
 // Back button (1 Dec): App provides the step to go back to for the current screen.
 const BackContext = createContext(null);
 
-function Screen({ children, onBack, left, right, centered = false, after, scroll = true, footer }) {
+function Screen({ children, onBack, left, right, centered = false, after, scroll = true, footer, still = false }) {
   const onPrev = useContext(BackContext);
   const Body = scroll ? ScrollView : View;
   const bodyStyle = [styles.content, centered && styles.centered];
@@ -1116,7 +1116,7 @@ function Screen({ children, onBack, left, right, centered = false, after, scroll
       <Body
         style={{ flex: 1 }}
         contentContainerStyle={scroll ? bodyStyle : undefined}
-        {...(scroll ? { keyboardShouldPersistTaps: 'handled', automaticallyAdjustKeyboardInsets: true } : {})}
+        {...(scroll ? { keyboardShouldPersistTaps: 'handled', automaticallyAdjustKeyboardInsets: true, bounces: !still } : {})}
       >
         {scroll ? content : <View style={bodyStyle}>{content}</View>}
       </Body>
@@ -2359,6 +2359,7 @@ export default function App() {
       const showHint = phase === 'home' && settings.onboarded && !settings.homeHintSeen;
       body = (
         <Screen
+          still={phase === 'home'} // 22 Dec (Maria): Home no longer stretches up and down when dragged
           footer={
             // 1 Dec: "Tap the bubble to check in" as a pink text link at the bottom of Home
             <CrossFade active={phase === 'home'}>
