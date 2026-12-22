@@ -6,7 +6,7 @@
 
 > **Home bubbles and Back icon (22 Dec 2026)**: on Home every floating bubble comes to the front at full strength and tapping any of them opens the check-in (a bubble over "Menu" still opens the Menu); other screens unchanged. Back is now a double arrow (<<). Maria's Notion comments.
 
-> **Icons and emotion sizes (22 Dec 2026)**: Back and Home are now simple line icons (arrow, house) with no bubble around them. On S4 the emotion bubbles have fixed but varied sizes set by position, not by word length; long words shrink slightly to fit. Beta feedback.
+> **Icons and emotion sizes (22 Dec 2026)**: Back and Home are now simple line icons (arrow, house) with no bubble around them. On S4 the emotion bubbles have fixed but varied sizes set by position, not by word length; long words shrink slightly to fit and a single word never breaks onto two lines. Beta feedback.
 
 > **Calendar fix (21 Dec 2026)**: Mood tracker calendar built as one row per week, so Sunday can no longer drop onto a new line (same fix as 0.9.54).
 

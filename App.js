@@ -871,9 +871,9 @@ function Bubble({ label, groupId, img, size = 130, fontSize = 16, onPress }) {
       <View style={[styles.bubble, { paddingHorizontal: Math.round(size * (size <= 100 ? 0.06 : 0.14)) }]}>
         {/* Text inside the bubble (30 Nov): 88 %, Medium, soft glow in the bubble's colour */}
         <Text
-          numberOfLines={2}
+          numberOfLines={/\s/.test(label) ? 2 : 1} // 22 Dec: a single word never breaks in the middle ("Discourage-d")
           adjustsFontSizeToFit // 22 Dec: long words shrink a little in small bubbles
-          minimumFontScale={0.75}
+          minimumFontScale={0.7}
           style={[
             styles.bubbleText,
             { fontSize, lineHeight: Math.round(fontSize * 1.3), opacity: 0.88, fontWeight: '500', textShadowColor: BUBBLE_TINT[groupId] || BUBBLE_TINT.blue, textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 6 },
