@@ -872,6 +872,8 @@ function Bubble({ label, groupId, img, size = 130, fontSize = 16, onPress }) {
         {/* Text inside the bubble (30 Nov): 88 %, Medium, soft glow in the bubble's colour */}
         <Text
           numberOfLines={2}
+          adjustsFontSizeToFit // 22 Dec: long words shrink a little in small bubbles
+          minimumFontScale={0.75}
           style={[
             styles.bubbleText,
             { fontSize, lineHeight: Math.round(fontSize * 1.3), opacity: 0.88, fontWeight: '500', textShadowColor: BUBBLE_TINT[groupId] || BUBBLE_TINT.blue, textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 6 },
@@ -1067,12 +1069,12 @@ function Screen({ children, onBack, left, right, centered = false, after, scroll
         {left ||
           (onPrev ? (
             // "‹ Back" on the left, one step back
-            <Pressable onPress={onPrev} hitSlop={8}>
-              <LinearGradient colors={G.pill} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={styles.backPill}><Text style={styles.backText}>‹ Back</Text></LinearGradient>
+            <Pressable onPress={onPrev} hitSlop={12} accessibilityRole="button" accessibilityLabel="Back">
+              <NavIcon kind="back" />
             </Pressable>
           ) : onBack ? (
-            <Pressable onPress={onBack} hitSlop={8}>
-              <LinearGradient colors={G.pillHome} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={styles.backPill}><Text style={styles.backText}>‹ Home</Text></LinearGradient>
+            <Pressable onPress={onBack} hitSlop={12} accessibilityRole="button" accessibilityLabel="Home">
+              <NavIcon kind="home" />
             </Pressable>
           ) : (
             <View />
@@ -1080,8 +1082,8 @@ function Screen({ children, onBack, left, right, centered = false, after, scroll
         {right ||
           (onPrev && onBack ? (
             // "Home" on the right when Back is shown
-            <Pressable onPress={onBack} hitSlop={8}>
-              <LinearGradient colors={G.pillHome} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={styles.backPill}><Text style={styles.backText}>Home</Text></LinearGradient>
+            <Pressable onPress={onBack} hitSlop={12} accessibilityRole="button" accessibilityLabel="Home">
+              <NavIcon kind="home" />
             </Pressable>
           ) : null)}
       </View>
@@ -1138,6 +1140,22 @@ function CrossFade({ active, children, style }) {
   );
 }
 
+// 22 Dec: Back and Home are simple line icons, with no bubble around them (beta feedback).
+function NavIcon({ kind }) {
+  const stroke = { stroke: C.text, strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', fill: 'none' };
+  return (
+    <View style={styles.navIcon}>
+      <Svg width={26} height={26} viewBox="0 0 24 24">
+        {kind === 'back' ? (
+          <Path d="M15 5 L8 12 L15 19" {...stroke} />
+        ) : (
+          <Path d="M3.5 11 L12 4 L20.5 11 M6 9 V19.5 H10 V14.5 H14 V19.5 H18 V9" {...stroke} />
+        )}
+      </Svg>
+    </View>
+  );
+}
+
 // Top-left link on Home and the check-in: "Menu" cross-fades into "‹ Home".
 function StageTopLink({ phase, onMenu, onHome }) {
   return (
@@ -1148,8 +1166,8 @@ function StageTopLink({ phase, onMenu, onHome }) {
         </Pressable>
       </CrossFade>
       <CrossFade active={phase === 'checkin'} style={StyleSheet.absoluteFill}>
-        <Pressable onPress={onHome} hitSlop={8}>
-          <LinearGradient colors={G.pillHome} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={styles.backPill}><Text style={styles.backText}>‹ Home</Text></LinearGradient>
+        <Pressable onPress={onHome} hitSlop={12} accessibilityRole="button" accessibilityLabel="Home">
+          <NavIcon kind="home" />
         </Pressable>
       </CrossFade>
     </View>
@@ -1310,6 +1328,9 @@ function StateQuestion({ question, onPick }) {
   );
 }
 
+// 22 Dec: bubble size on S4 by position in the 3 x 3 grid (share of the cell)
+const EMOTION_SIZES = [1, 0.82, 0.92, 0.86, 1, 0.84, 0.94, 0.88, 0.98];
+
 // S4 and S16: optional emotion within the chosen group. Always 3 bubbles per row: the
 // bubble size follows the screen width (at most 100 px).
 function SpecifyEmotion({ groupId, onPick }) {
@@ -1321,11 +1342,11 @@ function SpecifyEmotion({ groupId, onPick }) {
     <>
       <Title>{TEXTS.specifyQuestion}</Title>
       <View style={[styles.bubbleGrid, { gap, marginTop: 32, marginBottom: 0 }]}>
-        {/* Different sizes (30 Nov, dark): 82 % to 100 % of the cell, longer words in bigger bubbles,
-            so every label stays inside its bubble; each bubble is centred in its cell */}
-        {group.emotions.map((e) => {
-          const k = Math.min(1, Math.max(0, (e.length - 5) / 7));
-          const bubbleSize = Math.round(size * (0.82 + 0.18 * k));
+        {/* 22 Dec (beta feedback): fixed but varied sizes, set by position and not by the
+            length of the word, so a short word can sit in a big bubble and size doesn't nudge
+            the choice. Long words shrink a little to stay inside small bubbles. */}
+        {group.emotions.map((e, i) => {
+          const bubbleSize = Math.round(size * EMOTION_SIZES[i % EMOTION_SIZES.length]);
           return (
             <View key={e} style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
               <Bubble label={e} groupId={group.id} size={bubbleSize} fontSize={12} onPress={() => onPick(e)} />
@@ -3073,6 +3094,7 @@ function makeStyles() {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
     paddingHorizontal: 20, minHeight: 36,
   },
+  navIcon: { width: 34, height: 34, alignItems: 'center', justifyContent: 'center' },
   backText: { fontSize: 16, lineHeight: 22, fontWeight: '600', color: C.text },
   // Dark chart: "‹ Home" and "Menu" in a light blue pill, like the primary button
   backPill: {
