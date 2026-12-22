@@ -244,7 +244,7 @@ export const TECHNIQUES = {
   "strongPositive": {
     "under1": [
       {
-        "name": "Notice things you are grateful for right now",
+        "name": "Notice things you are grateful for",
         "by": "Martin Seligman",
         "steps": [
           "Name one thing you feel grateful for right now.",
@@ -273,7 +273,7 @@ export const TECHNIQUES = {
     ],
     "under5": [
       {
-        "name": "Notice things you are grateful for right now",
+        "name": "Notice things you are grateful for",
         "by": "Martin Seligman",
         "steps": [
           "Name one thing you feel grateful for right now.",
@@ -344,7 +344,7 @@ export const TECHNIQUES = {
         ]
       },
       {
-        "name": "Notice things you are grateful for right now",
+        "name": "Notice things you are grateful for",
         "by": "Martin Seligman",
         "steps": [
           "Name one thing you feel grateful for right now.",
@@ -461,7 +461,7 @@ export const TECHNIQUES = {
         ]
       },
       {
-        "name": "Notice things you can appreciate right now",
+        "name": "Notice things you can appreciate",
         "by": "Martin Seligman",
         "steps": [
           "Find one thing around you that you appreciate right now, however small.",
@@ -509,7 +509,7 @@ export const TECHNIQUES = {
         ]
       },
       {
-        "name": "Notice things you can appreciate right now",
+        "name": "Notice things you can appreciate",
         "by": "Martin Seligman",
         "steps": [
           "Find one thing around you that you appreciate right now, however small.",
