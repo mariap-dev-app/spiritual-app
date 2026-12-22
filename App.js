@@ -963,12 +963,12 @@ const BG_BLOBS = [
   { left: 250, top: 300, size: 36, img: 'lavender' },
   { left: 40, top: 560, size: 18, img: 'peach' },
   { left: 320, top: 640, size: 28, img: 'green' },
-  { left: -60, top: 380, size: 170, img: 'blue' },
+  { left: -60, top: 380, size: 170, img: 'green' }, // 22 Dec (Maria): was blue
   { left: 230, top: 20, size: 150, img: 'lavender' },
   { left: 180, top: 690, size: 210, img: 'pink' },
   // 1 Dec: two medium bubbles (60 and 72 px, still smaller than the emotion bubbles)
   { left: 290, top: 470, size: 72, img: 'peach' },
-  { left: 40, top: 230, size: 60, img: 'green' },
+  { left: 40, top: 230, size: 60, img: 'blue' }, // 22 Dec (Maria): was green
 ];
 const BG_BUBBLE_OPACITY = 0.35; // same drawing as the tappable bubbles, at 35 % (30 Nov)
 

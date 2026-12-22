@@ -1,5 +1,7 @@
 # Mousse (working name): prototype
 
+> **Bubble colours (22 Dec 2026)**: the second-biggest background bubble is now green (was blue) and the 60 px bubble is blue (was green). Maria's request.
+
 > **Static screens (22 Dec 2026)**: no screen stretches up and down when you drag it any more (the page bounce is off everywhere; long pages such as Settings or the Mood tracker still scroll). Bubbles keep floating on their own.
 
 > **Skip a practice in fewer steps (22 Dec 2026)**: on S6 (the short practice shown after "not now"), "Continue" is replaced by "Go back to Home" and "Set up a reminder for later" (opens the reminder date and time). The extra S9 question is skipped. Maria's Notion comment.
