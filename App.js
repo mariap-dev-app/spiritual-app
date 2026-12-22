@@ -990,7 +990,7 @@ function useReduceMotion() {
 // speed continues from where each blob is, so there is no jump.
 // Background bubbles (30 Nov, dark): each one wanders slowly across the whole screen, gliding to
 // a random point (14 to 22 s per move), then to another; the reflection moves too.
-function Blob({ left, top, size, img, still, splash }) {
+function Blob({ left, top, size, img, still, splash, front, onTap }) {
   const { width, height } = useWindowDimensions();
   const pos = useRef(new Animated.ValueXY({ x: 0, y: 0 })).current;
   useEffect(() => {
@@ -1021,26 +1021,52 @@ function Blob({ left, top, size, img, still, splash }) {
         width: size,
         height: size,
         // 6 Dec: 100 % on the loading screen, then back to the usual opacity with the cross-fade
-        opacity: splash ? splash.interpolate({ inputRange: [0, 1], outputRange: [B.bgOpacity ?? BG_BUBBLE_OPACITY, 1] }) : (B.bgOpacity ?? BG_BUBBLE_OPACITY),
+        // 22 Dec: on Home every bubble comes to the front (100 %) and can be tapped
+        opacity: splash
+          ? splash.interpolate({ inputRange: [0, 1], outputRange: [B.bgOpacity ?? BG_BUBBLE_OPACITY, 1] })
+          : front
+            ? front.interpolate({ inputRange: [0, 1], outputRange: [B.bgOpacity ?? BG_BUBBLE_OPACITY, 1] })
+            : (B.bgOpacity ?? BG_BUBBLE_OPACITY),
         transform: [{ translateX: pos.x }, { translateY: pos.y }],
       }}
+      pointerEvents={onTap ? 'auto' : 'none'}
     >
-      <SoapBubble size={size} tint={BUBBLE_TINT[img] || BUBBLE_TINT.blue} />
+      <Pressable disabled={!onTap} onPress={onTap} style={{ width: size, height: size, borderRadius: size / 2 }}>
+        <SoapBubble size={size} tint={BUBBLE_TINT[img] || BUBBLE_TINT.blue} />
+      </Pressable>
     </Animated.View>
   );
 }
 
-function Background({ splash }) {
-  const still = useReduceMotion();
+function Background() {
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
       {/* Near-black navy, diagonal (dark chart) */}
       <LinearGradient colors={G.background} locations={[0, 0.45, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
-      <View style={StyleSheet.absoluteFill}>
-        {BG_BLOBS.map((b, i) => (
-          <Blob key={i} {...b} still={still} splash={splash} />
-        ))}
-      </View>
+    </View>
+  );
+}
+
+// The floating bubbles, drawn once for the whole app. 22 Dec (beta feedback): on Home they
+// come in front of the screen at full strength, and tapping any of them opens the check-in.
+// On every other screen they stay in the background as before.
+function BackgroundBubbles({ splash, onHome, onTap }) {
+  const still = useReduceMotion();
+  const front = useRef(new Animated.Value(onHome ? 1 : 0)).current;
+  useEffect(() => {
+    if (still) {
+      front.setValue(onHome ? 1 : 0);
+      return undefined;
+    }
+    const a = Animated.timing(front, { toValue: onHome ? 1 : 0, duration: onHome ? MOTION.fadeIn : MOTION.fadeOut, easing: Easing.inOut(Easing.ease), useNativeDriver: true });
+    a.start();
+    return () => a.stop();
+  }, [onHome, still, front]);
+  return (
+    <View pointerEvents={onHome ? 'box-none' : 'none'} style={[StyleSheet.absoluteFill, { zIndex: onHome ? 2 : 0 }]}>
+      {BG_BLOBS.map((b, i) => (
+        <Blob key={i} {...b} still={still} splash={splash} front={splash ? null : front} onTap={onHome ? onTap : undefined} />
+      ))}
     </View>
   );
 }
@@ -1140,14 +1166,14 @@ function CrossFade({ active, children, style }) {
   );
 }
 
-// 22 Dec: Back and Home are simple line icons, with no bubble around them (beta feedback).
+// 22 Dec: Back (double arrow, Maria's comment) and Home are simple line icons, with no bubble around them (beta feedback).
 function NavIcon({ kind }) {
   const stroke = { stroke: C.text, strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', fill: 'none' };
   return (
     <View style={styles.navIcon}>
       <Svg width={26} height={26} viewBox="0 0 24 24">
         {kind === 'back' ? (
-          <Path d="M15 5 L8 12 L15 19" {...stroke} />
+          <Path d="M12 5 L5 12 L12 19 M19 5 L12 12 L19 19" {...stroke} />
         ) : (
           <Path d="M3.5 11 L12 4 L20.5 11 M6 9 V19.5 H10 V14.5 H14 V19.5 H18 V9" {...stroke} />
         )}
@@ -2914,9 +2940,23 @@ export default function App() {
     <View style={styles.root}>
       <StatusBar style={mode === 'light' ? 'dark' : 'light'} />
       {/* One background for every screen, so it never restarts when the screen changes */}
-      <Background splash={splashGone ? null : contentFade.interpolate({ inputRange: [0, 1], outputRange: [1, 0] })} />
+      <Background />
+      <BackgroundBubbles
+        splash={splashGone ? null : contentFade.interpolate({ inputRange: [0, 1], outputRange: [1, 0] })}
+        onHome={screen === 'home' && splashGone && !(settings.onboarded && !settings.homeHintSeen)}
+        onTap={(e) => {
+          // A bubble floating over the "Menu" link still opens the Menu
+          const { pageX, pageY } = e?.nativeEvent || {};
+          if (pageY < 110 && pageX < 150) {
+            setScreen('menu');
+            return;
+          }
+          setSession({ source: 'home' });
+          setScreen('checkin');
+        }}
+      />
       {loaded && splashTimeUp ? (
-        <Animated.View style={{ flex: 1, opacity: contentFade, transform: [{ translateY: contentRise }] }}>
+        <Animated.View style={{ flex: 1, zIndex: 1, opacity: contentFade, transform: [{ translateY: contentRise }] }}>
           <ScreenFade
             screenKey={
               screen === 'home' || screen === 'checkin'
@@ -2931,7 +2971,7 @@ export default function App() {
       {!splashGone ? (
         <Animated.View
           pointerEvents="none"
-          style={[StyleSheet.absoluteFill, styles.splash, { opacity: contentFade.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }) }]}
+          style={[StyleSheet.absoluteFill, styles.splash, { zIndex: 3, opacity: contentFade.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }) }]}
         >
           <Animated.Text style={[styles.splashTitle, { opacity: splashFade }]}>
             {APP_NAME}
