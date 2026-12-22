@@ -60,7 +60,7 @@ export const TEXTS = {
   checkinHow: `${APP_NAME} will send you one reminder in each period, at a surprise moment, so you check in with how you really feel. Every 3 hours is a good starting point.`, // 2 Dec (evening)
   frequencyContinue: 'Continue',
 
-  homeTap: 'Tap the bubble to check in',
+  homeTap: 'Tap any bubbles to check in', // 22 Dec (Maria), was "Tap the bubble to check in"
   // 7 Dec: spotlight on the main bubble, first Home after onboarding
   homeHintTitle: 'Your moment starts here',
   homeHintBody: 'Whenever you want to check in, tap the bubble. Try it now.',
@@ -96,7 +96,7 @@ export const TEXTS = {
   // S6: one intro line for all four groups, then the steps of one "under 1 min" practice
   quickIntro: "That's ok. You can practice later.\nHere is something you can do in the meantime.", // 2 Dec
   quickContinue: 'Continue', // no longer shown on S6 (22 Dec)
-  quickHome: 'Go back to Home', // S6 (Maria, 22 Dec)
+  quickHome: 'End this session', // S6, same as S17 (Maria, 22 Dec; was "Go back to Home")
   quickReminder: 'Set up a reminder for later', // S6, opens the reminder date and time (Maria, 22 Dec)
 
   thanksTitle: 'Thanks for checking in.', // S17 title (7 Dec, was "Thanks for recording!")
