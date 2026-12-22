@@ -1,5 +1,7 @@
 # Mousse (working name): prototype
 
+> **Emotion bubble placement (22 Dec 2026)**: the centre bubble on S4 is now average size (not the biggest), to avoid biased taps. Long words sit in big bubbles instead of shrinking: Discouraged takes Drained's old bubble (bottom right), Disappointed moves to the top right, Overwhelmed to the middle right. Maria's request.
+
 > **Bubble colours (22 Dec 2026)**: the second-biggest background bubble is now green (was blue) and the 60 px bubble is blue (was green). Maria's request.
 
 > **Static screens (22 Dec 2026)**: no screen stretches up and down when you drag it any more (the page bounce is off everywhere; long pages such as Settings or the Mood tracker still scroll). Bubbles keep floating on their own.

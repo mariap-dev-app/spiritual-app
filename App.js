@@ -872,8 +872,8 @@ function Bubble({ label, groupId, img, size = 130, fontSize = 16, onPress }) {
         {/* Text inside the bubble (30 Nov): 88 %, Medium, soft glow in the bubble's colour */}
         <Text
           numberOfLines={/\s/.test(label) ? 2 : 1} // 22 Dec: a single word never breaks in the middle ("Discourage-d")
-          adjustsFontSizeToFit // 22 Dec: long words shrink a little in small bubbles
-          minimumFontScale={0.7}
+          adjustsFontSizeToFit // safety only: long words are placed in big bubbles (22 Dec)
+          minimumFontScale={0.85}
           style={[
             styles.bubbleText,
             { fontSize, lineHeight: Math.round(fontSize * 1.3), opacity: 0.88, fontWeight: '500', textShadowColor: BUBBLE_TINT[groupId] || BUBBLE_TINT.blue, textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 6 },
@@ -1356,7 +1356,9 @@ function StateQuestion({ question, onPick }) {
 }
 
 // 22 Dec: bubble size on S4 by position in the 3 x 3 grid (share of the cell)
-const EMOTION_SIZES = [1, 0.82, 0.92, 0.86, 1, 0.84, 0.94, 0.88, 0.98];
+// 22 Dec (Maria): the centre bubble is average size (no longer the biggest), to avoid biased taps.
+// Big slots: corners and middle right. Grid: 0 1 2 / 3 4 5 / 6 7 8
+const EMOTION_SIZES = [1, 0.84, 0.96, 0.88, 0.9, 1, 0.94, 0.82, 0.98];
 
 // S4 and S16: optional emotion within the chosen group. Always 3 bubbles per row: the
 // bubble size follows the screen width (at most 100 px).
@@ -1371,7 +1373,7 @@ function SpecifyEmotion({ groupId, onPick }) {
       <View style={[styles.bubbleGrid, { gap, marginTop: 32, marginBottom: 0 }]}>
         {/* 22 Dec (beta feedback): fixed but varied sizes, set by position and not by the
             length of the word, so a short word can sit in a big bubble and size doesn't nudge
-            the choice. Long words shrink a little to stay inside small bubbles. */}
+            the choice. Long words are placed in big bubbles (word order in content.js); the centre is average size. */}
         {group.emotions.map((e, i) => {
           const bubbleSize = Math.round(size * EMOTION_SIZES[i % EMOTION_SIZES.length]);
           return (

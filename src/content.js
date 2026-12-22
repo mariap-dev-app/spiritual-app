@@ -216,8 +216,9 @@ export const GROUPS = [
     label: 'Low negative',
     colors: ['#684458', '#4C2F41'],
     emotions: [
-      'Sad', 'Tired', 'Bored', 'Lonely', 'Disappointed',
-      'Discouraged', 'Empty', 'Numb', 'Drained',
+      // 22 Dec (Maria): order set so long words sit in big bubbles (Discouraged in Drained's old bubble)
+      'Sad', 'Tired', 'Disappointed', 'Lonely', 'Bored',
+      'Drained', 'Empty', 'Numb', 'Discouraged',
     ],
     explanation:
       "Low emotions are part of life. You don't need to change them right away: acknowledging them is the first step.",
@@ -228,8 +229,9 @@ export const GROUPS = [
     label: 'Strong negative',
     colors: ['#864A66', '#5E3450'],
     emotions: [
-      'Angry', 'Anxious', 'Stressed', 'Frustrated', 'Overwhelmed',
-      'Afraid', 'Irritated', 'Restless', 'Jealous',
+      // 22 Dec: Overwhelmed moved out of the centre into a big bubble
+      'Angry', 'Anxious', 'Stressed', 'Frustrated', 'Afraid',
+      'Overwhelmed', 'Irritated', 'Restless', 'Jealous',
     ],
     explanation:
       'Strong emotions can feel like a lot at first. Accepting them and gently focusing on them in your body can bring more ease.', // 16 Dec
