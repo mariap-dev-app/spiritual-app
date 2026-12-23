@@ -2453,7 +2453,7 @@ export default function App() {
           />
           <Gap h={16} />
           <Text style={[styles.body, styles.m0, styles.center]}>
-            {settings.reminderMode === 'set' ? TEXTS.setTimesNote : TEXTS.checkinHow}
+            {settings.reminderMode === 'set' ? TEXTS.setTimesOnboarding : TEXTS.checkinHow}
           </Text>
           <Gap h={16} />
           {settings.reminderMode === 'set' ? (
