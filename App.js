@@ -3034,7 +3034,8 @@ export default function App() {
           {/* 8 Dec: studio name (Maria Pushkina is the seller on the App Store) */}
           <Text style={[styles.small, styles.center, { color: C.text, opacity: 0.6, marginTop: 28 }]}>{TEXTS.madeBy}</Text>
 
-          {CONFIG.showTestTools ? (
+          {/* 23 Dec (Maria): the reset shows in Expo Go (__DEV__) too, never in the TestFlight / App Store build */}
+          {CONFIG.showTestTools || __DEV__ ? (
             <>
               <Text style={[styles.subtitle, { marginTop: 32 }]}>For testing</Text>
               <Button label="Reset the app (deletes all data)" kind="link" onPress={resetApp} />
