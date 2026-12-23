@@ -1910,6 +1910,7 @@ export default function App() {
   const [splashGone, setSplashGone] = useState(false);
   const [reminderOpening, setReminderOpening] = useState(false); // 23 Dec: opened from a reminder
   const [benefitsDone, setBenefitsDone] = useState(false); // 23 Dec: benefit cards all shown
+  const benefitsCta = useRef(new Animated.Value(0)).current; // 23 Dec: Continue fades in after the last card
   const reduceMotion = useReduceMotion();
 
   const checkinsRef = useRef([]);
@@ -2396,20 +2397,32 @@ export default function App() {
       break;
 
     // 23 Dec (Maria): one screen after the welcome: a title and the three benefits in separate
-    // cards that fade in one after the other. Continue is faint until the last card is in.
+    // cards that fade in one after the other. Continue appears only after the last card.
     case 'benefits':
       body = (
         <Screen
           centered
           after={
-            <View style={{ opacity: benefitsDone ? 1 : 0.4 }} pointerEvents={benefitsDone ? 'auto' : 'none'}>
+            // 23 Dec (Maria): Continue appears only at the end, after the last card
+            <Animated.View style={{ opacity: benefitsCta }} pointerEvents={benefitsDone ? 'auto' : 'none'}>
               <Button label={TEXTS.welcomeButton} onPress={() => setScreen('look')} />
-            </View>
+            </Animated.View>
           }
         >
           <Title>{TEXTS.benefitsTitle}</Title>
           <Gap h={16} />
-          <BenefitCards reduceMotion={reduceMotion} onStart={() => setBenefitsDone(false)} onDone={() => setBenefitsDone(true)} />
+          <BenefitCards
+            reduceMotion={reduceMotion}
+            onStart={() => {
+              benefitsCta.setValue(0);
+              setBenefitsDone(false);
+            }}
+            onDone={() => {
+              setBenefitsDone(true);
+              if (reduceMotion) benefitsCta.setValue(1);
+              else Animated.timing(benefitsCta, { toValue: 1, duration: 900, delay: 300, easing: Easing.inOut(Easing.ease), useNativeDriver: true }).start();
+            }}
+          />
         </Screen>
       );
       break;
