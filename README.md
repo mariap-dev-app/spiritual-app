@@ -1,6 +1,6 @@
 # Mousse (working name): prototype
 
-> **Benefits screen (23 Dec 2026)**: one new onboarding screen right after the welcome. Title "How Mousse can help", then three cards that fade in one after the other: "Stay calmer and more grounded throughout the day.", "Find a practice that suits your mood and your time.", "Track your mood and preferred practices over time." Continue appears only after the last card. Then Light or dark as before. Maria's text, to answer beta feedback that people didn't understand why they check in several times a day.
+> **Benefits screen (23 Dec 2026)**: one new onboarding screen right after the welcome. Title "How Mousse can help", then three cards that fade in one after the other: "Get gentle reminders throughout the day to check in with how you feel.", "Find a practice that suits your mood and your time.", "Track your mood and preferred practices over the weeks." (standard font, like How it works) Continue appears only after the last card. Then Light or dark as before. Maria's text, to answer beta feedback that people didn't understand why they check in several times a day.
 
 > **Reminder times (23 Dec 2026)**: in the first-time setup and in Settings > Check-in reminders, people choose "At random times" (as before: one reminder per period, at a random moment) or "At set times" (up to 5 daily times, each with an on/off switch, "+ Add a time" and "Remove"; tap a time to change it). A set time is skipped if you checked in during the hour before it. "At random times" is the working name. Maria's choice, for version 1.1.0.
 

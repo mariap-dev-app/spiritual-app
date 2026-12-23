@@ -39,9 +39,9 @@ export const TEXTS = {
   // 23 Dec (Maria): one screen after the welcome, the three benefits in separate cards appearing one by one
   benefitsTitle: `How ${APP_NAME} can help`, // Maria: "Key benefits or something"
   benefits: [
-    'Stay calmer and more grounded throughout the day.',
+    'Get gentle reminders throughout the day to check in with how you feel.', // 23 Dec (Maria)
     'Find a practice that suits your mood and your time.',
-    'Track your mood and preferred practices over time.',
+    'Track your mood and preferred practices over the weeks.',
   ],
 
   permissionTitle: 'Allow notifications',
