@@ -60,9 +60,9 @@ export const TEXTS = {
   checkinHow: `${APP_NAME} will send you one reminder in each period, at a surprise moment, so you check in with how you really feel. Every 3 hours is a good starting point.`, // 2 Dec (evening)
   frequencyContinue: 'Continue',
   // 23 Dec (Maria): choose between random reminders and set times (up to 5 a day).
-  // "At random times" is the working name (Maria didn't want "Surprise me").
-  reminderModeRandom: 'At random times',
-  reminderModeSet: 'At set times',
+  // Maria chose "Random times" / "Set times" (23 Dec).
+  reminderModeRandom: 'Random times', // 23 Dec (Maria): short enough for the button
+  reminderModeSet: 'Set times',
   setTimesNote: 'Up to 5 reminders a day, at the times you choose. Each one repeats every day.', // Settings
   setTimesOnboarding: 'Choose a few moments in your day when you can check in.', // 23 Dec (Maria): onboarding line under "At set times"
   setTimesAdd: '+ Add a time',
