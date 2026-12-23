@@ -63,7 +63,7 @@ export const TEXTS = {
   // "At random times" is the working name (Maria didn't want "Surprise me").
   reminderModeRandom: 'At random times',
   reminderModeSet: 'At set times',
-  setTimesNote: 'Up to 5 reminders a day, at the times you choose. Each one repeats every day.',
+  setTimesNote: 'Choose several moments you know you can check-in. Up to 5 reminders a day, at the times you choose. Each one repeats every day.', // 23 Dec: first sentence is Maria's text
   setTimesAdd: '+ Add a time',
   setTimesRemove: 'Remove',
 
