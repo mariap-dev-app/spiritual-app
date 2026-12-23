@@ -2299,7 +2299,10 @@ export default function App() {
   // practice, or on the confirmation screen. Going back before a practice starts removes the
   // check-in record created for it, so nothing is saved twice.
   const BACK = {
-    look: 'welcome',
+    benefit1: 'welcome', // 23 Dec
+    benefit2: 'benefit1',
+    benefit3: 'benefit2',
+    look: 'benefit3',
     method: 'look',
     permission: 'method',
     frequency: 'permission',
@@ -2345,7 +2348,7 @@ export default function App() {
     // S0 Welcome and short presentation of the method
     case 'welcome':
       body = (
-        <Screen centered after={<Button label={TEXTS.welcomeButton} onPress={() => setScreen('look')} />}>
+        <Screen centered after={<Button label={TEXTS.welcomeButton} onPress={() => setScreen('benefit1')} />}>
           <Title>{TEXTS.welcomeTitle}</Title>
           <Gap h={16} />
           {/* Two short paragraphs, 12 px apart (27 Nov) */}
@@ -2358,6 +2361,23 @@ export default function App() {
         </Screen>
       );
       break;
+
+    // 23 Dec (Maria): three benefit screens after the welcome, one benefit each, fading in
+    // one after the other (each is its own screen, so the usual screen fade applies)
+    case 'benefit1':
+    case 'benefit2':
+    case 'benefit3': {
+      const n = Number(screen.slice(-1));
+      body = (
+        <Screen
+          centered
+          after={<Button label={TEXTS.welcomeButton} onPress={() => setScreen(n < 3 ? `benefit${n + 1}` : 'look')} />}
+        >
+          <Title>{TEXTS.benefits[n - 1]}</Title>
+        </Screen>
+      );
+      break;
+    }
 
     // S0c Choose your look (light-mode branch, 4 Dec): Light or Dark, applied at once as a preview
     case 'look':

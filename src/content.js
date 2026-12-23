@@ -36,6 +36,12 @@ export const TEXTS = {
     'Repeat the process with the next reminder or whenever you need support.',
   ],
   welcomeButton: 'Continue',
+  // 23 Dec (Maria): three benefit screens after the welcome, one benefit per screen
+  benefits: [
+    'Stay calmer and more grounded throughout the day',
+    'Find a practice that suits your mood and your time.',
+    'Track your mood and preferred practices over time',
+  ],
 
   permissionTitle: 'Allow notifications',
   permissionBody:
