@@ -438,7 +438,7 @@ export const TECHNIQUES = {
         "steps": [
           "Notice what you are feeling right now.",
           "Give yourself a few quiet moments, with nothing to do.",
-          "Stay here for 1 minute, without needing to feel differently."
+          "Stay here for a couple of moments, without needing to feel differently."
         ]
       },
       {
@@ -493,7 +493,7 @@ export const TECHNIQUES = {
         "steps": [
           "Notice what you are feeling right now.",
           "Give yourself a few quiet moments, with nothing to do.",
-          "Stay here for 5 minutes, without needing to feel differently."
+          "Stay here for several minutes, without needing to feel differently."
         ]
       },
       {
