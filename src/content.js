@@ -60,6 +60,7 @@ export const TEXTS = {
   checkinHow: `${APP_NAME} will send you one reminder in each period, at a surprise moment, so you check in with how you really feel. Every 3 hours is a good starting point.`, // 2 Dec (evening)
   frequencyContinue: 'Continue',
 
+  reminderOpening: 'Slow down. Take a few moments for yourself.', // 23 Dec (Maria): short screen after tapping a reminder, slowly appearing
   homeTap: 'Tap any bubbles to check in', // 22 Dec (Maria), was "Tap the bubble to check in"
   // 7 Dec: spotlight on the main bubble, first Home after onboarding
   homeHintTitle: 'Your moment starts here',

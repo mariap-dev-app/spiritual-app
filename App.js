@@ -1774,6 +1774,7 @@ export default function App() {
   const splashFade = useRef(new Animated.Value(0)).current; // app name on the loading screen
   const contentFade = useRef(new Animated.Value(0)).current; // first screen, revealed under it
   const [splashGone, setSplashGone] = useState(false);
+  const [reminderOpening, setReminderOpening] = useState(false); // 23 Dec: opened from a reminder
   const reduceMotion = useReduceMotion();
 
   const checkinsRef = useRef([]);
@@ -1829,15 +1830,19 @@ export default function App() {
   // ----- Load saved data, clean up and top up the random reminders -----
   useEffect(() => {
     (async () => {
-      // 15 Dec: opened by tapping a check-in or random reminder → no E1 loading screen,
-      // straight to S2 "Take a deep breath in". Normal openings keep E1.
+      // 23 Dec (Maria): opened by tapping a check-in or random reminder → a short screen
+      // (about 3 s) where "Slow down. Take a few moments for yourself." slowly appears,
+      // then S2 "Take a deep breath in". Normal openings keep E1 with the app name.
+      // (15 Dec to 22 Dec a reminder tap skipped this screen.)
       const launch = await Notifications.getLastNotificationResponseAsync().catch(() => null);
       const launchKind = launch?.notification?.request?.content?.data?.kind;
       const fromReminder = launchKind === 'checkin' || launchKind === 'random';
       if (fromReminder) {
         splashFade.stopAnimation();
         splashFade.setValue(0);
-        setSplashTimeUp(true);
+        setReminderOpening(true);
+        Animated.timing(splashFade, { toValue: 1, duration: 1800, delay: 200, easing: Easing.inOut(Easing.ease), useNativeDriver: true }).start();
+        setTimeout(() => setSplashTimeUp(true), 3000); // 0.2 s + 1.8 s fade + 1 s to read it
       }
       const s = { ...DEFAULT_SETTINGS, ...(await loadJSON(KEYS.settings, DEFAULT_SETTINGS)) };
       // 0.9.53: apply the saved Light/Dark choice before anything is drawn
@@ -1847,7 +1852,7 @@ export default function App() {
       if (!s.analyticsId) s.analyticsId = newId();
       playSound = s.sound;
       // 17 Dec: background bubbles from the loading screen on (quiet straight away when opened from a reminder)
-      if (fromReminder) { ambientQuiet = true; ambientKey = 'ambient'; } // no loading screen then: "parts" straight away
+      if (fromReminder) { ambientQuiet = true; ambientKey = 'ambient'; } // reminder opening: "parts" straight away (no loading sound)
       ambientAllowed = true;
       startAmbient();
       await cancelOldNotifications(s.reminder?.id);
@@ -2961,8 +2966,8 @@ export default function App() {
           pointerEvents="none"
           style={[StyleSheet.absoluteFill, styles.splash, { zIndex: 3, opacity: contentFade.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }) }]}
         >
-          <Animated.Text style={[styles.splashTitle, { opacity: splashFade }]}>
-            {APP_NAME}
+          <Animated.Text style={[reminderOpening ? styles.reminderOpeningText : styles.splashTitle, { opacity: splashFade }]}>
+            {reminderOpening ? TEXTS.reminderOpening : APP_NAME}
           </Animated.Text>
         </Animated.View>
       ) : null}
@@ -3231,6 +3236,7 @@ function makeStyles() {
   hintCard: { position: 'absolute', left: 32, right: 32, borderRadius: 20, paddingVertical: 20, paddingHorizontal: 20, alignItems: 'center' },
   hintTitle: { fontFamily: SERIF, fontSize: 22, lineHeight: 30, fontWeight: '400', color: C.title, textAlign: 'center' },
   splashTitle: { fontFamily: SERIF, fontSize: 44, lineHeight: 52, fontWeight: '400', color: C.text }, // light chart: navy
+  reminderOpeningText: { fontFamily: SERIF, fontSize: 28, lineHeight: 38, fontWeight: '400', color: C.text, textAlign: 'center', paddingHorizontal: 40 }, // 23 Dec
   inlineStepper: { flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: 8 },
   stepButtonSmall: {
     width: 32, height: 32, borderRadius: 16, backgroundColor: C.stepFill, borderWidth: 1, borderColor: C.stepBorder, alignItems: 'center', justifyContent: 'center',

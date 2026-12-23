@@ -1,5 +1,7 @@
 # Mousse (working name): prototype
 
+> **Reminder opening screen (23 Dec 2026)**: tapping a check-in or random reminder now shows a short screen (about 3 s) where "Slow down. Take a few moments for yourself." slowly appears, then the check-in opens. Normal openings still show the app name. From 15 to 22 Dec a reminder tap skipped this screen. Maria's choice.
+
 > **Practice names (22 Dec 2026)**: "Notice things you are grateful for" and "Notice things you can appreciate" (without "right now"), as in the Approved techniques database. Steps unchanged.
 
 > **Consistent buttons (22 Dec 2026)**: "Skip" for optional steps (S4, S15) and "Not now" for invitations (S0a, Home hint, S5), both as pink links; S5 "No, I'm good for now" became "Not now". S9a "Cancel reminder" became "Delete reminder". Settings "Set up a practice reminder". "practice" spelling everywhere. The unused S9 question (reminder for a full practice) was removed. S6 and S17 both say "End this session". Home link: "Tap any bubbles to check in". Maria's Notion comments.
