@@ -1582,7 +1582,8 @@ function BenefitCards({ reduceMotion, onStart, onDone }) {
           key={i}
           style={[styles.card, { opacity: fades[i], transform: [{ translateY: fades[i].interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) }] }]}
         >
-          <Text style={[styles.title, { marginTop: 0, fontSize: 20, lineHeight: 28 }]}>{b}</Text>
+          {/* 23 Dec (Maria): standard font, like How it works */}
+          <Text style={[styles.body, styles.m0, styles.center]}>{b}</Text>
         </Animated.View>
       ))}
     </>
