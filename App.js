@@ -1555,6 +1555,40 @@ function SetTimes({ times, onChange }) {
   );
 }
 
+// 23 Dec (Maria): the three benefit cards of onboarding, fading in one after the other.
+function BenefitCards({ reduceMotion, onStart, onDone }) {
+  const fades = useRef(TEXTS.benefits.map(() => new Animated.Value(0))).current;
+  useEffect(() => {
+    onStart();
+    if (reduceMotion) {
+      fades.forEach((f) => f.setValue(1));
+      onDone();
+      return undefined;
+    }
+    const anim = Animated.stagger(
+      1200,
+      fades.map((f) => Animated.timing(f, { toValue: 1, duration: 900, easing: Easing.inOut(Easing.ease), useNativeDriver: true }))
+    );
+    const timer = setTimeout(() => anim.start(() => onDone()), 400);
+    return () => {
+      clearTimeout(timer);
+      anim.stop();
+    };
+  }, []);
+  return (
+    <>
+      {TEXTS.benefits.map((b, i) => (
+        <Animated.View
+          key={i}
+          style={[styles.card, { opacity: fades[i], transform: [{ translateY: fades[i].interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) }] }]}
+        >
+          <Text style={[styles.title, { marginTop: 0, fontSize: 20, lineHeight: 28 }]}>{b}</Text>
+        </Animated.View>
+      ))}
+    </>
+  );
+}
+
 // One-line setting with a small − / + stepper (Settings: "Starting at", "Reminders stop at").
 function InlineStepper({ label, value, onMinus, onPlus, style }) {
   return (
@@ -1875,6 +1909,7 @@ export default function App() {
   const contentFade = useRef(new Animated.Value(0)).current; // first screen, revealed under it
   const [splashGone, setSplashGone] = useState(false);
   const [reminderOpening, setReminderOpening] = useState(false); // 23 Dec: opened from a reminder
+  const [benefitsDone, setBenefitsDone] = useState(false); // 23 Dec: benefit cards all shown
   const reduceMotion = useReduceMotion();
 
   const checkinsRef = useRef([]);
@@ -2299,10 +2334,8 @@ export default function App() {
   // practice, or on the confirmation screen. Going back before a practice starts removes the
   // check-in record created for it, so nothing is saved twice.
   const BACK = {
-    benefit1: 'welcome', // 23 Dec
-    benefit2: 'benefit1',
-    benefit3: 'benefit2',
-    look: 'benefit3',
+    benefits: 'welcome', // 23 Dec
+    look: 'benefits',
     method: 'look',
     permission: 'method',
     frequency: 'permission',
@@ -2348,7 +2381,7 @@ export default function App() {
     // S0 Welcome and short presentation of the method
     case 'welcome':
       body = (
-        <Screen centered after={<Button label={TEXTS.welcomeButton} onPress={() => setScreen('benefit1')} />}>
+        <Screen centered after={<Button label={TEXTS.welcomeButton} onPress={() => setScreen('benefits')} />}>
           <Title>{TEXTS.welcomeTitle}</Title>
           <Gap h={16} />
           {/* Two short paragraphs, 12 px apart (27 Nov) */}
@@ -2362,22 +2395,24 @@ export default function App() {
       );
       break;
 
-    // 23 Dec (Maria): three benefit screens after the welcome, one benefit each, fading in
-    // one after the other (each is its own screen, so the usual screen fade applies)
-    case 'benefit1':
-    case 'benefit2':
-    case 'benefit3': {
-      const n = Number(screen.slice(-1));
+    // 23 Dec (Maria): one screen after the welcome: a title and the three benefits in separate
+    // cards that fade in one after the other. Continue is faint until the last card is in.
+    case 'benefits':
       body = (
         <Screen
           centered
-          after={<Button label={TEXTS.welcomeButton} onPress={() => setScreen(n < 3 ? `benefit${n + 1}` : 'look')} />}
+          after={
+            <View style={{ opacity: benefitsDone ? 1 : 0.4 }} pointerEvents={benefitsDone ? 'auto' : 'none'}>
+              <Button label={TEXTS.welcomeButton} onPress={() => setScreen('look')} />
+            </View>
+          }
         >
-          <Title>{TEXTS.benefits[n - 1]}</Title>
+          <Title>{TEXTS.benefitsTitle}</Title>
+          <Gap h={16} />
+          <BenefitCards reduceMotion={reduceMotion} onStart={() => setBenefitsDone(false)} onDone={() => setBenefitsDone(true)} />
         </Screen>
       );
       break;
-    }
 
     // S0c Choose your look (light-mode branch, 4 Dec): Light or Dark, applied at once as a preview
     case 'look':
