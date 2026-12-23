@@ -1,5 +1,7 @@
 # Mousse (working name): prototype
 
+> **Reminder times (23 Dec 2026)**: in the first-time setup and in Settings > Check-in reminders, people choose "At random times" (as before: one reminder per period, at a random moment) or "At set times" (up to 5 daily times, each with an on/off switch, "+ Add a time" and "Remove"; tap a time to change it). A set time is skipped if you checked in during the hour before it. "At random times" is the working name. Maria's choice, for version 1.1.0.
+
 > **Reminder opening screen (23 Dec 2026)**: tapping a check-in or random reminder now shows a short screen (about 3 s) where "Slow down. Take a few moments for yourself." slowly appears, then the check-in opens. Normal openings still show the app name. From 15 to 22 Dec a reminder tap skipped this screen. Maria's choice.
 
 > **Practice names (22 Dec 2026)**: "Notice things you are grateful for" and "Notice things you can appreciate" (without "right now"), as in the Approved techniques database. Steps unchanged.

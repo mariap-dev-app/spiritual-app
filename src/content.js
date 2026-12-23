@@ -59,6 +59,13 @@ export const TEXTS = {
   // 2 Dec: one line, which now also holds the recommendation (the separate note is no longer shown)
   checkinHow: `${APP_NAME} will send you one reminder in each period, at a surprise moment, so you check in with how you really feel. Every 3 hours is a good starting point.`, // 2 Dec (evening)
   frequencyContinue: 'Continue',
+  // 23 Dec (Maria): choose between random reminders and set times (up to 5 a day).
+  // "At random times" is the working name (Maria didn't want "Surprise me").
+  reminderModeRandom: 'At random times',
+  reminderModeSet: 'At set times',
+  setTimesNote: 'Up to 5 reminders a day, at the times you choose. Each one repeats every day.',
+  setTimesAdd: '+ Add a time',
+  setTimesRemove: 'Remove',
 
   reminderOpening: 'Slow down. Take a few moments for yourself.', // 23 Dec (Maria): short screen after tapping a reminder, slowly appearing
   homeTap: 'Tap any bubbles to check in', // 22 Dec (Maria), was "Tap the bubble to check in"

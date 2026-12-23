@@ -329,6 +329,26 @@ const MIN_GAP_MS = 60 * 60 * 1000;
 // are, so opening the app no longer re-draws the current period's reminder. Before this fix,
 // each opening planned a new reminder in the current period, so with "every 3 hours" Maria got
 // three reminders between 9:00 and 12:00 (11 Dec).
+// 23 Dec (Maria): "At set times": every switched-on time, every day, for the next 7 days.
+// A time is skipped when the person checked in during the hour before it (same idea as random
+// reminders: a check-in you start yourself counts).
+const MAX_SET_TIMES = 5;
+function planSetTimes(setTimes, from, checkinTimes) {
+  const times = [];
+  const on = (setTimes || []).filter((t) => t.on);
+  for (let d = 0; d < MAX_DAYS_AHEAD; d += 1) {
+    for (const t of on) {
+      const at = new Date(from.getFullYear(), from.getMonth(), from.getDate() + d, t.h, t.m, 0, 0);
+      if (at.getTime() <= from.getTime() + 60 * 1000) continue;
+      if (checkinTimes.some((c) => c >= at.getTime() - MIN_GAP_MS && c < at.getTime())) continue;
+      times.push(at);
+    }
+  }
+  times.sort((a, b) => a - b);
+  // two set times at the same minute give one reminder
+  return times.filter((t, i) => i === 0 || t.getTime() !== times[i - 1].getTime()).slice(0, MAX_RANDOM);
+}
+
 function planRandomTimes({ frequencyHours, quietStart, quietEnd, reminder }, from = new Date(), busy = [], keep = []) {
   const times = [];
   if (!frequencyHours) return times; // "No reminders"
@@ -414,7 +434,10 @@ async function planRandomRemindersNow(settings, { keepPlan = true, checkins = []
         .map((n) => Notifications.cancelScheduledNotificationAsync(n.identifier))
     );
     if (!settings.notificationsOn || !(await hasPermission())) return [];
-    const times = planRandomTimes(settings, new Date(now), busy, keep);
+    const times =
+      settings.reminderMode === 'set'
+        ? planSetTimes(settings.setTimes, new Date(now), checkins.map((c) => new Date(c.createdAt).getTime()).filter((t) => t <= now && t > dayAgo))
+        : planRandomTimes(settings, new Date(now), busy, keep);
     for (const at of times) {
       await Notifications.scheduleNotificationAsync({
         content: {
@@ -479,6 +502,10 @@ const DEFAULT_SETTINGS = {
   notificationsOn: true,
   reminder: null, // one-off reminder (S9a): { id, at }
   frequencyHours: 3,
+  // 23 Dec (Maria): 'random' (one reminder per period, at a random moment) or 'set' (up to 5
+  // daily times the person chooses, each with its own on/off switch)
+  reminderMode: 'random',
+  setTimes: [{ id: 't1', h: 9, m: 0, on: true }],
   quietStart: 22,
   quietEnd: 9, // "Starting at" in Settings: first possible reminder of the day
   sound: true,
@@ -1455,6 +1482,79 @@ function HoursRange({ from, to, onFrom, onTo, style }) {
   );
 }
 
+// 23 Dec (Maria): "At set times": up to 5 daily times. Each row: the time (tap it to open an
+// hour + minute picker under it), an on/off switch and "Remove" (when there is more than one).
+const SET_HOURS = Array.from({ length: 24 }, (_, i) => i);
+const SET_MINUTES = Array.from({ length: 12 }, (_, i) => i * 5);
+const NEW_TIME_HOURS = [9, 13, 18, 21, 11, 15, 20];
+
+function SetTimes({ times, onChange }) {
+  const [open, setOpen] = useState(null); // id of the time being changed
+  const list = times && times.length ? times : DEFAULT_SETTINGS.setTimes;
+  const change = (id, patch) => onChange(list.map((t) => (t.id === id ? { ...t, ...patch } : t)));
+  const add = () => {
+    const used = list.map((t) => t.h);
+    const h = NEW_TIME_HOURS.find((x) => !used.includes(x)) ?? 12;
+    const id = `t${Date.now().toString(36)}`;
+    onChange([...list, { id, h, m: 0, on: true }]);
+    setOpen(id);
+  };
+  return (
+    <>
+      {list.map((t) => (
+        <View key={t.id}>
+          <View style={styles.cardRow}>
+            <Pressable
+              onPress={() => setOpen(open === t.id ? null : t.id)}
+              style={[styles.timePill, open === t.id && styles.choiceSelected]}
+              hitSlop={6}
+            >
+              <Text style={styles.stepValue}>{`${pad(t.h)}:${pad(t.m)}`}</Text>
+            </Pressable>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+              {list.length > 1 ? (
+                <Pressable
+                  onPress={() => {
+                    if (open === t.id) setOpen(null);
+                    onChange(list.filter((x) => x.id !== t.id));
+                  }}
+                  hitSlop={8}
+                >
+                  <Text style={[styles.small, { color: C.accent }]}>{TEXTS.setTimesRemove}</Text>
+                </Pressable>
+              ) : null}
+              <Switch trackColor={{ true: C.toggle, false: C.line }} value={Boolean(t.on)} onValueChange={(v) => change(t.id, { on: v })} />
+            </View>
+          </View>
+          {open === t.id ? (
+            <View style={[styles.wheel, { width: 160, alignSelf: 'center', flexDirection: 'row', marginTop: 8 }]}>
+              <View pointerEvents="none" style={styles.wheelBand} />
+              <WheelColumn
+                key={`${t.id}-h`}
+                items={SET_HOURS.map(pad)}
+                index={SET_HOURS.indexOf(t.h)}
+                onChange={(i) => change(t.id, { h: SET_HOURS[i] })}
+              />
+              <WheelColumn
+                key={`${t.id}-m`}
+                items={SET_MINUTES.map(pad)}
+                index={Math.max(0, SET_MINUTES.indexOf(t.m - (t.m % 5)))}
+                onChange={(i) => change(t.id, { m: SET_MINUTES[i] })}
+              />
+            </View>
+          ) : null}
+        </View>
+      ))}
+      {list.length < MAX_SET_TIMES ? (
+        <>
+          <Gap h={12} />
+          <Button label={TEXTS.setTimesAdd} kind="link" onPress={add} />
+        </>
+      ) : null}
+    </>
+  );
+}
+
 // One-line setting with a small − / + stepper (Settings: "Starting at", "Reminders stop at").
 function InlineStepper({ label, value, onMinus, onPlus, style }) {
   return (
@@ -1908,7 +2008,9 @@ export default function App() {
     const before = settingsRef.current;
     const next = updateSettings(patch);
     // 11 Dec: plan everything again only when the frequency, the hours or on/off change
-    const keepPlan = ['frequencyHours', 'quietStart', 'quietEnd', 'notificationsOn'].every((k) => next[k] === before[k]);
+    const keepPlan =
+      ['frequencyHours', 'quietStart', 'quietEnd', 'notificationsOn', 'reminderMode'].every((k) => next[k] === before[k]) &&
+      JSON.stringify(next.setTimes) === JSON.stringify(before.setTimes); // 23 Dec: set times
     const plan = await planRandomReminders(next, { keepPlan, checkins: checkinsRef.current });
     updateSettings({ randomPlan: plan });
   };
@@ -2229,6 +2331,8 @@ export default function App() {
     await updateAndReplan({ ...extra, onboarded: true });
     t('onboarding_done', {
       frequency_hours: settingsRef.current.frequencyHours,
+      reminder_mode: settingsRef.current.reminderMode,
+      set_times: (settingsRef.current.setTimes || []).filter((x) => x.on).length,
       notifications: settingsRef.current.notificationsOn,
     });
     setSession({});
@@ -2338,14 +2442,30 @@ export default function App() {
           {/* 2 Dec (evening): same fonts as S0a: title 22/30, line in body text */}
           <Title>{TEXTS.frequencyTitle}</Title>
           <Gap h={16} />
-          <Text style={[styles.body, styles.m0, styles.center]}>{TEXTS.checkinHow}</Text>
+          {/* 23 Dec (Maria): random times or set times */}
+          <Choice
+            options={[
+              { value: 'random', label: TEXTS.reminderModeRandom },
+              { value: 'set', label: TEXTS.reminderModeSet },
+            ]}
+            value={settings.reminderMode}
+            onChange={(v) => updateSettings({ reminderMode: v })}
+          />
           <Gap h={16} />
+          <Text style={[styles.body, styles.m0, styles.center]}>
+            {settings.reminderMode === 'set' ? TEXTS.setTimesNote : TEXTS.checkinHow}
+          </Text>
+          <Gap h={16} />
+          {settings.reminderMode === 'set' ? (
+            <SetTimes times={settings.setTimes} onChange={(v) => updateSettings({ setTimes: v })} />
+          ) : (
           <Choice
             options={TEXTS.frequencyOptions.map((o) => ({ value: o.hours, label: o.label }))}
             value={settings.frequencyHours}
             onChange={(hours) => updateSettings({ frequencyHours: hours })}
           />
-          {settings.frequencyHours ? (
+          )}
+          {settings.reminderMode !== 'set' && settings.frequencyHours ? (
             // "From ... to ..." as in Settings (28 Nov)
             <HoursRange
               from={settings.quietEnd}
@@ -2845,13 +2965,28 @@ export default function App() {
           {/* Card 2: daily (random) reminders, with when they start and stop */}
           <View style={styles.settingsCard}>
             <Text style={[styles.subtitle, styles.cardHeading]}>{TEXTS.settingsFrequency}</Text>
-            <Text style={[styles.small, { marginBottom: 12 }]}>{TEXTS.settingsFrequencyNote}</Text>
+            {/* 23 Dec (Maria): random times or set times */}
+            <Choice
+              options={[
+                { value: 'random', label: TEXTS.reminderModeRandom },
+                { value: 'set', label: TEXTS.reminderModeSet },
+              ]}
+              value={settings.reminderMode}
+              onChange={(v) => updateAndReplan({ reminderMode: v })}
+            />
+            <Text style={[styles.small, { marginTop: 12, marginBottom: 12 }]}>
+              {settings.reminderMode === 'set' ? TEXTS.setTimesNote : TEXTS.settingsFrequencyNote}
+            </Text>
+            {settings.reminderMode === 'set' ? (
+              <SetTimes times={settings.setTimes} onChange={(v) => updateAndReplan({ setTimes: v })} />
+            ) : (
             <Choice
               options={TEXTS.frequencyOptions.map((o) => ({ value: o.hours, label: o.label }))}
               value={settings.frequencyHours}
               onChange={(hours) => updateAndReplan({ frequencyHours: hours })}
             />
-            {settings.frequencyHours ? (
+            )}
+            {settings.reminderMode !== 'set' && settings.frequencyHours ? (
               <>
                 <HoursRange
                   from={settings.quietEnd}
