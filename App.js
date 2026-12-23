@@ -1607,6 +1607,36 @@ function InlineStepper({ label, value, onMinus, onPlus, style }) {
 }
 
 // A row of options where one is selected (frequency).
+// 23 Dec (Maria): random or set times as one two-part switch, so it reads as one choice
+function Segmented({ options, value, onChange }) {
+  return (
+    <View style={styles.seg}>
+      {options.map((o) => (
+        <Pressable key={String(o.value)} onPress={() => onChange(o.value)} style={[styles.segItem, value === o.value && styles.segOn]}>
+          <Text numberOfLines={1} style={[styles.choiceText, styles.center, value === o.value && styles.segTextOn]}>{o.label}</Text>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
+// 23 Dec (Maria): one line that says exactly which reminders the person will get
+function reminderSummary(settings) {
+  if (settings.reminderMode === 'set') {
+    const on = (settings.setTimes || []).filter((t) => t.on).map((t) => t.h * 60 + t.m);
+    const list = [...new Set(on)].sort((a, b) => a - b).map((x) => `${pad(Math.floor(x / 60))}:${pad(x % 60)}`);
+    if (!list.length) return TEXTS.reminderSummaryNone;
+    const joined = list.length === 1 ? list[0] : `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}`;
+    return TEXTS.reminderSummarySet(joined);
+  }
+  if (!settings.frequencyHours) return TEXTS.reminderSummaryNone;
+  return TEXTS.reminderSummaryRandom(
+    TEXTS.reminderSummaryEvery(settings.frequencyHours),
+    `${pad(settings.quietEnd)}:00`,
+    `${pad(settings.quietStart)}:00`
+  );
+}
+
 function Choice({ options, value, onChange, thirds }) {
   return (
     <View style={styles.choiceRow}>
@@ -2502,17 +2532,23 @@ export default function App() {
         <Screen
           centered
           after={
-            <Button
-              label={TEXTS.frequencyContinue}
-              onPress={() => finishOnboarding()}
-            />
+            <>
+              {/* 23 Dec (Maria): summary of what the person will get, above Continue */}
+              <View style={styles.reminderSummary}>
+                <Text style={[styles.body, styles.m0, styles.center, { fontSize: 15, lineHeight: 22 }]}>{reminderSummary(settings)}</Text>
+              </View>
+              <Button
+                label={TEXTS.frequencyContinue}
+                onPress={() => finishOnboarding()}
+              />
+            </>
           }
         >
           {/* 2 Dec (evening): same fonts as S0a: title 22/30, line in body text */}
           <Title>{TEXTS.frequencyTitle}</Title>
           <Gap h={16} />
           {/* 23 Dec (Maria): random times or set times */}
-          <Choice
+          <Segmented
             options={[
               { value: 'random', label: TEXTS.reminderModeRandom },
               { value: 'set', label: TEXTS.reminderModeSet },
@@ -2520,6 +2556,11 @@ export default function App() {
             value={settings.reminderMode}
             onChange={(v) => updateSettings({ reminderMode: v })}
           />
+          {/* 23 Dec (Maria): shows the default */}
+          <View style={{ flexDirection: 'row', marginTop: 6 }}>
+            <Text style={[styles.small, styles.center, { flex: 1, fontSize: 13 }]}>{TEXTS.reminderRecommended}</Text>
+            <View style={{ flex: 1 }} />
+          </View>
           <Gap h={16} />
           <Text style={[styles.body, styles.m0, styles.center]}>
             {settings.reminderMode === 'set' ? TEXTS.setTimesOnboarding : TEXTS.checkinHow}
@@ -3035,7 +3076,7 @@ export default function App() {
           <View style={styles.settingsCard}>
             <Text style={[styles.subtitle, styles.cardHeading]}>{TEXTS.settingsFrequency}</Text>
             {/* 23 Dec (Maria): random times or set times */}
-            <Choice
+            <Segmented
               options={[
                 { value: 'random', label: TEXTS.reminderModeRandom },
                 { value: 'set', label: TEXTS.reminderModeSet },
@@ -3231,6 +3272,7 @@ const DARK_C = {
   ctaEdge: 'rgba(234,246,253,0.25)', // primary button and back pill outline
   secondaryBorder: 'rgba(205,184,255,0.45)', // secondary button outline (lavender)
   selectedBorder: '#9FCBEB', // selected option pill outline
+  segThumb: 'rgba(201,235,255,0.25)', // 23 Dec: selected half of the two-part switch
 };
 
 const LIGHT_C = {
@@ -3262,6 +3304,7 @@ const LIGHT_C = {
   ctaEdge: 'rgba(62,88,115,0.15)',
   secondaryBorder: 'rgba(150,125,220,0.5)',
   selectedBorder: '#7DB6E6',
+  segThumb: '#FFFFFF', // 23 Dec: selected half of the two-part switch
 };
 
 const DARK_G = {
@@ -3464,7 +3507,13 @@ function makeStyles() {
   },
   choiceSelected: { backgroundColor: C.selected, borderColor: C.selectedBorder },
   choiceText: { color: C.text, fontSize: 16 },
-  choiceTextSelected: {}, // 28 Nov: no bold when selected (it made the labels wrap); the fill and outline show the choice
+  choiceTextSelected: {},
+  // 23 Dec (Maria): two-part switch for random or set times
+  seg: { flexDirection: 'row', backgroundColor: C.surfaceSoft, borderWidth: 1, borderColor: C.surfaceBorder, borderRadius: 24, padding: 4 },
+  segItem: { flex: 1, minHeight: 40, borderRadius: 20, justifyContent: 'center', paddingHorizontal: 6 },
+  segOn: { backgroundColor: C.segThumb, borderWidth: 1, borderColor: C.selectedBorder },
+  segTextOn: { fontWeight: '600' },
+  reminderSummary: { backgroundColor: C.selected, borderRadius: 16, paddingVertical: 12, paddingHorizontal: 16, marginBottom: 12 }, // 28 Nov: no bold when selected (it made the labels wrap); the fill and outline show the choice
 });
 }
 let styles = makeStyles();

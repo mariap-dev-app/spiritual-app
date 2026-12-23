@@ -50,7 +50,7 @@ export const TEXTS = {
   permissionAllow: 'Allow',
   permissionLater: 'Not now', // 2 Dec
 
-  frequencyTitle: 'How often you receive reminders', // 2 Dec (evening)
+  frequencyTitle: 'When would you like your reminders?', // 23 Dec (Maria): fits both random and set times (was 'How often you receive reminders')
   frequencyBody:
     "Each check-in reminder comes at a random time between the hours below. When you don't have time for a practice, you can also set a practice reminder later.",
   // S0b note under the options (1 Dec)
@@ -73,6 +73,12 @@ export const TEXTS = {
   setTimesNote: 'Up to 5 reminders a day, at the times you choose. Each one repeats every day.', // Settings
   setTimesOnboarding: 'Choose a few moments in your day when you can check in. Up to 5 reminders a day, at the times you choose. Each one repeats every day.', // 23 Dec (Maria): onboarding line under "At set times"
   setTimesAdd: '+ Add a time',
+  // 23 Dec (Maria): onboarding shows the default and a summary of what the person will get
+  reminderRecommended: 'Recommended',
+  reminderSummaryRandom: (every, from, to) => `You'll get a reminder at a random moment about ${every}, from ${from} to ${to}.`,
+  reminderSummaryEvery: (h) => (h === 1 ? 'every hour' : `every ${h} hours`),
+  reminderSummarySet: (times) => `You'll get a reminder every day at ${times}.`,
+  reminderSummaryNone: "You won't get any check-in reminders.",
   setTimesRemove: 'Remove',
 
   reminderOpening: 'Slow down. Take a few moments for yourself.', // 23 Dec (Maria): short screen after tapping a reminder, slowly appearing
