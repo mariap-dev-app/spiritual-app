@@ -71,7 +71,7 @@ export const TEXTS = {
   reminderModeRandom: 'Random times', // 23 Dec (Maria): short enough for the button
   reminderModeSet: 'Set times',
   setTimesNote: 'Up to 5 reminders a day, at the times you choose. Each one repeats every day.', // Settings
-  setTimesOnboarding: 'Choose a few moments in your day when you can check in.', // 23 Dec (Maria): onboarding line under "At set times"
+  setTimesOnboarding: 'Choose a few moments in your day when you can check in. Up to 5 reminders a day, at the times you choose. Each one repeats every day.', // 23 Dec (Maria): onboarding line under "At set times"
   setTimesAdd: '+ Add a time',
   setTimesRemove: 'Remove',
 
