@@ -2240,7 +2240,7 @@ export default function App() {
     setReminderOrigin(origin);
     setReminderBack(screen);
     setReminderChoice(null);
-    setReminderRepeat(Boolean(settings.reminder?.repeat));
+    setReminderRepeat(false); // 24 Dec (Maria): a new or changed practice reminder comes once
     setMessage('');
     setScreen('reminder');
   };
@@ -2978,18 +2978,7 @@ export default function App() {
               setMessage('');
             }}
           />
-          {/* 8 Dec: "Repeat every day" here as well as in Settings */}
-          <View style={[styles.cardRow, { alignSelf: 'stretch' }]}>
-            <Text style={[styles.body, styles.m0, styles.bold]}>{TEXTS.settingsRepeatDaily}</Text>
-            <Switch
-              trackColor={{ true: C.toggle, false: C.line }}
-              value={reminderRepeat}
-              onValueChange={(v) => {
-                setReminderRepeat(v);
-                setMessage('');
-              }}
-            />
-          </View>
+          {/* 24 Dec (Maria): no "Repeat every day" here any more; daily reminders are the Set times */}
           {message ? <Text style={styles.warning}>{message}</Text> : null}
           <Gap h={26} />
           <Button label={TEXTS.reminderSave} onPress={() => saveReminder()} />
@@ -3118,12 +3107,7 @@ export default function App() {
                   : formatReminder(settings.reminder.at)
                 : TEXTS.settingsOneOffNone}
             </Text>
-            {settings.reminder ? (
-              <View style={styles.cardRow}>
-                <Text style={[styles.body, styles.m0, styles.bold]}>{TEXTS.settingsRepeatDaily}</Text>
-                <Switch trackColor={{ true: C.toggle, false: C.line }} value={Boolean(settings.reminder.repeat)} onValueChange={togglePracticeRepeat} />
-              </View>
-            ) : null}
+            {/* 24 Dec (Maria): "Repeat every day" switch removed; the practice reminder comes once */}
             <Gap h={10} />
             <Button
               label={settings.reminder ? TEXTS.settingsOneOffChange : TEXTS.settingsOneOffSet}
