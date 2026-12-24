@@ -191,10 +191,10 @@ export const TEXTS = {
   settingsTo: 'to',
   settingsSound: 'Sound',
   settingsBeta: 'Beta', // no longer shown (24 Dec)
-  // 24 Dec 2026: Settings card that replaces the beta card (wording to be confirmed by Maria)
+  // 24 Dec 2026: Settings card that replaces the beta card
   settingsAbout: 'About',
   privacyButton: 'Privacy policy',
-  notMedicalAdvice: `${APP_NAME} supports everyday wellbeing. It is not medical advice and does not replace care from a health professional.`,
+  notMedicalAdvice: `${APP_NAME} offers mindfulness practices. It is not medical advice and does not replace professional care.`, // same wording as the App Backlog row and the App Store text
 
   feedbackButton: 'Take the beta survey (4 min)', // 8 Dec (was "Send feedback"): clearly the survey, not TestFlight's Send Feedback
   feedbackNotSet: 'The feedback form is not set up yet.',
