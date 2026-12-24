@@ -5,17 +5,19 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
+  AppState,
   Animated,
   Easing,
   Image,
   Linking,
-  Pressable,
+  Pressable as RNPressable,
   ScrollView,
   StyleSheet,
-  Switch,
+  Switch as RNSwitch,
   Text,
   TextInput,
   Vibration,
+  LogBox,
   View,
   useWindowDimensions,
 } from 'react-native';
@@ -23,6 +25,10 @@ import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Circle, Defs, Ellipse, G as SvgG, LinearGradient as SvgLinearGradient, Mask, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import * as Notifications from 'expo-notifications';
+import { createAudioPlayer, setAudioModeAsync } from 'expo-audio';
+import { Asset } from 'expo-asset';
+import Constants from 'expo-constants';
+import * as SplashScreen from 'expo-splash-screen';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   APP_NAME,
@@ -36,17 +42,238 @@ import {
 
 // ---------- Notifications setup ----------
 
+// 16 Dec (0.9.53): keep the phone's own launch screen up until the saved Light/Dark choice
+// is known, so the app never shows the light colours first and then switches to dark.
+SplashScreen.preventAutoHideAsync().catch(() => {});
+
 // Follows the "Sound" setting (updated by the app when settings change).
 let playSound = true;
 
+// ----- Sounds (1.1.0, 16 Dec 2026) -----
+// Sounds as of 17 Dec 2026 (Maria's go, 5:35 PM):
+// loading: Mixkit bubbles loop (1 min), on the loading screen. ambient: "Calm A" (same bubbles, slower
+// and deeper), in the background on every other screen.
+//   18 Dec (4): Calm A is replaced by "Calm A in parts" (short parts with a soft start, a slow 4 s
+//   fade-out, pauses between them) on every screen after the loading screen, home page included.
+// tick: soft electronic tick (low tone), once on each full second of the practice timer. Made by Claude.
+// chime: end of the practice timer (Pixabay "Clear Bell Chime", 1.6 s, made softer twice 17 Dec).
+// click: Pixabay "Bubble Pop 06" (very short, quiet), on every button and switch.
+// The expanding breathing bubble has no sound (removed 17 Dec).
+// All follow the "Sound" setting. Licences: assets/sounds/LICENCES.md.
+const SOUND_FILES = {
+  // 18 Dec: testing Pixabay "Bubble Pop 07" (Maria) instead of the bell, which felt too strong.
+  // Same peak level as the bell. Also the lock-screen notification sound (app.json).
+  chime: require('./assets/sounds/end-bubble-pop.wav'),
+  tick: require('./assets/sounds/timer-tick-low.wav'),
+  click: require('./assets/sounds/click-bubble-pop.wav'),
+  // 17 Dec (4): the loading screen keeps the original bubbles; every other screen uses "Calm A"
+  // (the same bubbles at 70 % speed, deeper, peaks evened out), chosen by Maria.
+  loading: require('./assets/sounds/loading-mixkit-bubbles-loop.m4a'),
+  parts: require('./assets/sounds/ambient-calm-parts.m4a'),
+};
+// Background volume. 17 Dec (5): Calm A plays at one soft level on every screen from the home page
+// on (Maria: "the same volume everywhere"); only the loading screen is louder.
+// 18 Dec: 40 % louder (Maria: "all other sounds are too quiet now").
+// 18 Dec (2): no background once the main bubble is tapped ("quiet" = 0: it fades out and stops);
+// it comes back on the home screen.
+// 18 Dec (3): after the main bubble, "parts" plays at the same volume as the home page.
+const AMBIENT_LEVELS = { loading: 0.7, parts: 0.19 };
+// Short sounds get 2 copies, so quick taps never wait for each other
+const SHORT_SOUNDS = ['click', 'tick'];
+const TIMER_CHIME_FILE = 'end-bubble-pop.wav'; // lock-screen notification (needs a build). 18 Dec: Bubble Pop 07 replaces the bell, same as in the app
+const soundPlayers = {};
+const soundWanted = {};
+// 17 Dec: set the audio mode once, before the first sound. Before, it was set at the same
+// moment as the first play, so the first sound could start before "play in silent mode"
+// was on and stay silent with the silent switch on.
+const audioReady = setAudioModeAsync({ playsInSilentMode: true, interruptionMode: 'mixWithOthers', shouldPlayInBackground: false })
+  .catch((e) => console.warn('[sound] audio mode', e));
+// 17 Dec (2): the sound file is copied onto the phone first, then played from there.
+// In Expo Go the files otherwise stream from the computer (slow or silent over --tunnel).
+const soundLoading = {};
+const shortPool = {};
+const shortNext = {};
+let ambientKey = 'loading'; // 'loading' (E1) then 'ambient'
+let ambientQuiet = false; // true once the main bubble is tapped: "parts" instead of Calm A
+let ambientAllowed = false; // true once the saved settings are read (so Sound off is respected)
+const BACKGROUND_KEYS = ['loading', 'parts'];
+// 18 Dec (4): the home screen uses "parts" too (Maria), so after the loading screen it is always "parts"
+const backgroundKey = () => (ambientKey === 'loading' ? 'loading' : 'parts');
+const ambientTarget = (key) => AMBIENT_LEVELS[key];
+function soundPlayer(key) {
+  if (!soundLoading[key]) {
+    soundLoading[key] = (async () => {
+      try {
+        const asset = Asset.fromModule(SOUND_FILES[key]);
+        await asset.downloadAsync();
+        const make = () => {
+          const p = createAudioPlayer({ uri: asset.localUri || asset.uri });
+          p.volume = 1;
+          // 17 Dec: rewind as soon as a short sound ends, so it is ready to play at once next time
+          if (SHORT_SOUNDS.includes(key)) {
+            p.addListener('playbackStatusUpdate', (st) => { if (st.didJustFinish) p.seekTo(0).catch(() => {}); });
+          }
+          return p;
+        };
+        const player = make();
+        if (BACKGROUND_KEYS.includes(key)) { player.loop = true; player.volume = 0; }
+        if (SHORT_SOUNDS.includes(key)) { shortPool[key] = [player, make()]; shortNext[key] = 0; }
+        soundPlayers[key] = player;
+        console.log('[sound] ready', key);
+        return player;
+      } catch (e) {
+        console.warn('[sound] cannot load', key, e);
+        soundLoading[key] = null; // try again next time
+        return null;
+      }
+    })();
+  }
+  return soundLoading[key];
+}
+async function startSound(key) {
+  if (!playSound) return;
+  soundWanted[key] = true;
+  await audioReady;
+  const player = await soundPlayer(key);
+  if (!player || !soundWanted[key] || !playSound) return; // stopped while loading
+  try {
+    if (player.currentTime > 0) await player.seekTo(0);
+    player.play();
+    console.log('[sound] play', key);
+  } catch (e) {
+    // a sound that cannot play must never block the app
+    console.warn('[sound] cannot play', key, e);
+  }
+}
+// Load the files at start, so the first sound is not late
+Object.keys(SOUND_FILES).forEach((key) => { soundPlayer(key); });
+function stopSound(key) {
+  soundWanted[key] = false;
+  const players = shortPool[key] || (soundPlayers[key] ? [soundPlayers[key]] : []);
+  players.forEach((player) => {
+    try {
+      player.pause();
+      player.seekTo(0).catch(() => {});
+    } catch (e) {
+      // ignore
+    }
+  });
+}
+// 17 Dec: soft bubble pop on every button and switch. Every Pressable and Switch in the app
+// goes through these two wrappers, so new buttons get the sound too.
+// 17 Dec (2): short sounds (click, tick) play at once, without the waits of startSound (they made them late).
+// 17 Dec (3): 2 copies used in turn; each is rewound when it ends, so play() starts at once.
+function playNow(key) {
+  if (!playSound) return;
+  const pool = shortPool[key];
+  if (!pool) { startSound(key); return; } // not loaded yet (first seconds after opening)
+  const player = pool[shortNext[key]];
+  shortNext[key] = (shortNext[key] + 1) % pool.length;
+  try {
+    if (player.playing) player.seekTo(0).catch(() => {}); // still playing from a very quick tap
+    player.play();
+  } catch (e) {
+    // ignore
+  }
+}
+// Background bubbles: start (if Sound is on) and glide between volumes
+const ambientFades = {};
+function fadeVolume(key, target, ms, then) {
+  const player = soundPlayers[key];
+  if (!player) return;
+  if (ambientFades[key]) clearInterval(ambientFades[key]);
+  const from = player.volume;
+  const steps = Math.max(1, Math.round(ms / 50));
+  let i = 0;
+  ambientFades[key] = setInterval(() => {
+    i += 1;
+    try { player.volume = from + ((target - from) * i) / steps; } catch (e) { /* ignore */ }
+    if (i >= steps) {
+      clearInterval(ambientFades[key]);
+      ambientFades[key] = null;
+      if (then) then();
+    }
+  }, 50);
+}
+// Fade one background out and stop it (unless it became the wanted one again meanwhile)
+function fadeOutBackground(key) {
+  const player = soundPlayers[key];
+  if (player && player.playing) fadeVolume(key, 0, 1000, () => { if (backgroundKey() !== key) stopSound(key); });
+}
+// 18 Dec (3): quiet = after the main bubble: Calm A fades out, "parts" fades in (and back on home)
+function setAmbientQuiet(quiet) {
+  const oldKey = backgroundKey();
+  ambientQuiet = quiet;
+  if (backgroundKey() === oldKey) return;
+  fadeOutBackground(oldKey);
+  startAmbient();
+}
+async function startAmbient() {
+  if (!playSound) return;
+  const key = backgroundKey();
+  if (!ambientAllowed) return; // settings not read yet
+  const player = await soundPlayer(key);
+  if (!player || !playSound || key !== backgroundKey()) return;
+  if (ambientFades[key]) fadeVolume(key, ambientTarget(key), 500); // was fading out: back up
+  if (player.playing) return;
+  try {
+    await audioReady;
+    player.volume = 0;
+    player.play();
+    soundWanted[key] = true;
+    fadeVolume(key, ambientTarget(key), 1500); // soft fade in
+  } catch (e) {
+    console.warn('[sound] cannot play background', e);
+  }
+}
+// After the loading screen: the original bubbles fade out while "parts" fades in
+function switchToCalmAmbient() {
+  if (ambientKey === 'ambient') return;
+  const old = soundPlayers.loading;
+  ambientKey = 'ambient';
+  if (old && old.playing) fadeVolume('loading', 0, 1500, () => stopSound('loading'));
+  startAmbient(); // "parts"
+}
+function Pressable({ onPress, ...props }) {
+  return (
+    <RNPressable
+      {...props}
+      onPress={onPress ? (e) => { playNow('click'); onPress(e); } : undefined}
+    />
+  );
+}
+function Switch({ onValueChange, ...props }) {
+  return (
+    <RNSwitch
+      {...props}
+      onValueChange={onValueChange ? (v) => { playNow('click'); onValueChange(v); } : undefined}
+    />
+  );
+}
+function stopAllSounds() {
+  Object.keys(soundPlayers).forEach(stopSound);
+}
+
+// Expo Go can't use the app's own notification sound (only a real build can), so it uses the
+// default sound there, and its warning about it is hidden (17 Dec).
+const IN_EXPO_GO = Constants.executionEnvironment === 'storeClient';
+if (IN_EXPO_GO) LogBox.ignoreLogs(['expo-notifications: Custom sound']);
+
+// This runs only when a notification arrives while the app is open.
+// 17 Dec: the timer-end notification is silent then, because the app plays the bell itself
+// (before, both played). With the phone locked, the notification still plays the bell.
+// 18 Dec: no banner either then, since the app already shows "How are you feeling after the practice?".
 Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowAlert: true,
-    shouldShowBanner: true,
-    shouldShowList: true,
-    shouldPlaySound: playSound,
-    shouldSetBadge: false,
-  }),
+  handleNotification: async (notification) => {
+    const timerEnd = notification?.request?.content?.data?.kind === 'timerEnd';
+    return {
+      shouldShowAlert: !timerEnd,
+      shouldShowBanner: !timerEnd,
+      shouldShowList: !timerEnd,
+      shouldPlaySound: playSound && !timerEnd,
+      shouldSetBadge: false,
+    };
+  },
 });
 
 const TRIGGER = Notifications.SchedulableTriggerInputTypes || {};
@@ -102,6 +329,26 @@ const MIN_GAP_MS = 60 * 60 * 1000;
 // are, so opening the app no longer re-draws the current period's reminder. Before this fix,
 // each opening planned a new reminder in the current period, so with "every 3 hours" Maria got
 // three reminders between 9:00 and 12:00 (11 Dec).
+// 23 Dec (Maria): "At set times": every switched-on time, every day, for the next 7 days.
+// A time is skipped when the person checked in during the hour before it (same idea as random
+// reminders: a check-in you start yourself counts).
+const MAX_SET_TIMES = 5;
+function planSetTimes(setTimes, from, checkinTimes) {
+  const times = [];
+  const on = (setTimes || []).filter((t) => t.on);
+  for (let d = 0; d < MAX_DAYS_AHEAD; d += 1) {
+    for (const t of on) {
+      const at = new Date(from.getFullYear(), from.getMonth(), from.getDate() + d, t.h, t.m, 0, 0);
+      if (at.getTime() <= from.getTime() + 60 * 1000) continue;
+      if (checkinTimes.some((c) => c >= at.getTime() - MIN_GAP_MS && c < at.getTime())) continue;
+      times.push(at);
+    }
+  }
+  times.sort((a, b) => a - b);
+  // two set times at the same minute give one reminder
+  return times.filter((t, i) => i === 0 || t.getTime() !== times[i - 1].getTime()).slice(0, MAX_RANDOM);
+}
+
 function planRandomTimes({ frequencyHours, quietStart, quietEnd, reminder }, from = new Date(), busy = [], keep = []) {
   const times = [];
   if (!frequencyHours) return times; // "No reminders"
@@ -187,7 +434,10 @@ async function planRandomRemindersNow(settings, { keepPlan = true, checkins = []
         .map((n) => Notifications.cancelScheduledNotificationAsync(n.identifier))
     );
     if (!settings.notificationsOn || !(await hasPermission())) return [];
-    const times = planRandomTimes(settings, new Date(now), busy, keep);
+    const times =
+      settings.reminderMode === 'set'
+        ? planSetTimes(settings.setTimes, new Date(now), checkins.map((c) => new Date(c.createdAt).getTime()).filter((t) => t <= now && t > dayAgo))
+        : planRandomTimes(settings, new Date(now), busy, keep);
     for (const at of times) {
       await Notifications.scheduleNotificationAsync({
         content: {
@@ -224,7 +474,7 @@ async function track(distinctId, event, properties = {}) {
         api_key: CONFIG.posthogKey,
         event,
         distinct_id: distinctId,
-        properties: { ...properties, app_version: '0.9.50-testflight' },
+        properties: { ...properties, app_version: '1.1.0-sounds' },
         timestamp: new Date().toISOString(),
       }),
     });
@@ -252,6 +502,10 @@ const DEFAULT_SETTINGS = {
   notificationsOn: true,
   reminder: null, // one-off reminder (S9a): { id, at }
   frequencyHours: 3,
+  // 23 Dec (Maria): 'random' (one reminder per period, at a random moment) or 'set' (up to 5
+  // daily times the person chooses, each with its own on/off switch)
+  reminderMode: 'random',
+  setTimes: [{ id: 't1', h: 9, m: 0, on: true }],
   quietStart: 22,
   quietEnd: 9, // "Starting at" in Settings: first possible reminder of the day
   sound: true,
@@ -303,7 +557,7 @@ function formatReminder(iso) {
 }
 
 function formatCountdown(seconds) {
-  const s = Math.max(0, Math.round(seconds));
+  const s = Math.max(0, Math.ceil(seconds - 0.001)); // 17 Dec: counts down on each full second (was rounded)
   return `${pad(Math.floor(s / 60))}:${pad(s % 60)}`;
 }
 
@@ -372,7 +626,8 @@ function Gap({ h }) {
 }
 
 // Numbered steps (S00, S6, S8): number in pink 14 Semi Bold, text 16, 12 px between steps.
-function Steps({ steps }) {
+// 16 Dec: `note` is an unnumbered line under the steps (for example the dizziness warning).
+function Steps({ steps, note }) {
   return (
     <View style={{ gap: 12 }}>
       {steps.map((step, i) => (
@@ -381,6 +636,7 @@ function Steps({ steps }) {
           <Text style={[styles.body, styles.m0, { flex: 1 }]}>{step}</Text>
         </View>
       ))}
+      {note ? <Text style={[styles.body, styles.m0]}>{note}</Text> : null}
     </View>
   );
 }
@@ -642,7 +898,9 @@ function Bubble({ label, groupId, img, size = 130, fontSize = 16, onPress }) {
       <View style={[styles.bubble, { paddingHorizontal: Math.round(size * (size <= 100 ? 0.06 : 0.14)) }]}>
         {/* Text inside the bubble (30 Nov): 88 %, Medium, soft glow in the bubble's colour */}
         <Text
-          numberOfLines={2}
+          numberOfLines={/\s/.test(label) ? 2 : 1} // 22 Dec: a single word never breaks in the middle ("Discourage-d")
+          adjustsFontSizeToFit // safety only: long words are placed in big bubbles (22 Dec)
+          minimumFontScale={0.85}
           style={[
             styles.bubbleText,
             { fontSize, lineHeight: Math.round(fontSize * 1.3), opacity: 0.88, fontWeight: '500', textShadowColor: BUBBLE_TINT[groupId] || BUBBLE_TINT.blue, textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 6 },
@@ -676,7 +934,9 @@ function BreathingBubble({ size = 220, restartKey, breathing = true }) {
   const scale = useRef(new Animated.Value(1)).current;
   const still = useReduceMotion();
   useEffect(() => {
-    if (still) return undefined;
+    if (still) {
+      return undefined;
+    }
     if (!breathing) {
       // Home (30 Nov): the bubble only floats; it does not breathe
       const rest = Animated.timing(scale, { toValue: 1, duration: 400, easing: Easing.out(Easing.ease), useNativeDriver: true });
@@ -694,7 +954,8 @@ function BreathingBubble({ size = 220, restartKey, breathing = true }) {
     let loop = null;
     // Back to the resting size gently (0.4 s), then breathe in at once
     const settle = Animated.timing(scale, { toValue: 1, duration: 400, easing: Easing.out(Easing.ease), useNativeDriver: true });
-    settle.start(() => {
+    settle.start(({ finished }) => {
+      if (!finished) return;
       loop = run();
       loop.start();
     });
@@ -729,12 +990,12 @@ const BG_BLOBS = [
   { left: 250, top: 300, size: 36, img: 'lavender' },
   { left: 40, top: 560, size: 18, img: 'peach' },
   { left: 320, top: 640, size: 28, img: 'green' },
-  { left: -60, top: 380, size: 170, img: 'blue' },
+  { left: -60, top: 380, size: 170, img: 'green' }, // 22 Dec (Maria): was blue
   { left: 230, top: 20, size: 150, img: 'lavender' },
   { left: 180, top: 690, size: 210, img: 'pink' },
   // 1 Dec: two medium bubbles (60 and 72 px, still smaller than the emotion bubbles)
   { left: 290, top: 470, size: 72, img: 'peach' },
-  { left: 40, top: 230, size: 60, img: 'green' },
+  { left: 40, top: 230, size: 60, img: 'blue' }, // 22 Dec (Maria): was green
 ];
 const BG_BUBBLE_OPACITY = 0.35; // same drawing as the tappable bubbles, at 35 % (30 Nov)
 
@@ -756,7 +1017,7 @@ function useReduceMotion() {
 // speed continues from where each blob is, so there is no jump.
 // Background bubbles (30 Nov, dark): each one wanders slowly across the whole screen, gliding to
 // a random point (14 to 22 s per move), then to another; the reflection moves too.
-function Blob({ left, top, size, img, still, splash }) {
+function Blob({ left, top, size, img, still, splash, front, onTap }) {
   const { width, height } = useWindowDimensions();
   const pos = useRef(new Animated.ValueXY({ x: 0, y: 0 })).current;
   useEffect(() => {
@@ -787,26 +1048,52 @@ function Blob({ left, top, size, img, still, splash }) {
         width: size,
         height: size,
         // 6 Dec: 100 % on the loading screen, then back to the usual opacity with the cross-fade
-        opacity: splash ? splash.interpolate({ inputRange: [0, 1], outputRange: [B.bgOpacity ?? BG_BUBBLE_OPACITY, 1] }) : (B.bgOpacity ?? BG_BUBBLE_OPACITY),
+        // 22 Dec: on Home every bubble comes to the front (100 %) and can be tapped
+        opacity: splash
+          ? splash.interpolate({ inputRange: [0, 1], outputRange: [B.bgOpacity ?? BG_BUBBLE_OPACITY, 1] })
+          : front
+            ? front.interpolate({ inputRange: [0, 1], outputRange: [B.bgOpacity ?? BG_BUBBLE_OPACITY, 1] })
+            : (B.bgOpacity ?? BG_BUBBLE_OPACITY),
         transform: [{ translateX: pos.x }, { translateY: pos.y }],
       }}
+      pointerEvents={onTap ? 'auto' : 'none'}
     >
-      <SoapBubble size={size} tint={BUBBLE_TINT[img] || BUBBLE_TINT.blue} />
+      <Pressable disabled={!onTap} onPress={onTap} style={{ width: size, height: size, borderRadius: size / 2 }}>
+        <SoapBubble size={size} tint={BUBBLE_TINT[img] || BUBBLE_TINT.blue} />
+      </Pressable>
     </Animated.View>
   );
 }
 
-function Background({ splash }) {
-  const still = useReduceMotion();
+function Background() {
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
       {/* Near-black navy, diagonal (dark chart) */}
       <LinearGradient colors={G.background} locations={[0, 0.45, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
-      <View style={StyleSheet.absoluteFill}>
-        {BG_BLOBS.map((b, i) => (
-          <Blob key={i} {...b} still={still} splash={splash} />
-        ))}
-      </View>
+    </View>
+  );
+}
+
+// The floating bubbles, drawn once for the whole app. 22 Dec (beta feedback): on Home they
+// come in front of the screen at full strength, and tapping any of them opens the check-in.
+// On every other screen they stay in the background as before.
+function BackgroundBubbles({ splash, onHome, onTap }) {
+  const still = useReduceMotion();
+  const front = useRef(new Animated.Value(onHome ? 1 : 0)).current;
+  useEffect(() => {
+    if (still) {
+      front.setValue(onHome ? 1 : 0);
+      return undefined;
+    }
+    const a = Animated.timing(front, { toValue: onHome ? 1 : 0, duration: onHome ? MOTION.fadeIn : MOTION.fadeOut, easing: Easing.inOut(Easing.ease), useNativeDriver: true });
+    a.start();
+    return () => a.stop();
+  }, [onHome, still, front]);
+  return (
+    <View pointerEvents={onHome ? 'box-none' : 'none'} style={[StyleSheet.absoluteFill, { zIndex: onHome ? 2 : 0 }]}>
+      {BG_BLOBS.map((b, i) => (
+        <Blob key={i} {...b} still={still} splash={splash} front={splash ? null : front} onTap={onHome ? onTap : undefined} />
+      ))}
     </View>
   );
 }
@@ -835,12 +1122,12 @@ function Screen({ children, onBack, left, right, centered = false, after, scroll
         {left ||
           (onPrev ? (
             // "‹ Back" on the left, one step back
-            <Pressable onPress={onPrev} hitSlop={8}>
-              <LinearGradient colors={G.pill} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={styles.backPill}><Text style={styles.backText}>‹ Back</Text></LinearGradient>
+            <Pressable onPress={onPrev} hitSlop={12} accessibilityRole="button" accessibilityLabel="Back">
+              <NavIcon kind="back" />
             </Pressable>
           ) : onBack ? (
-            <Pressable onPress={onBack} hitSlop={8}>
-              <LinearGradient colors={G.pillHome} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={styles.backPill}><Text style={styles.backText}>‹ Home</Text></LinearGradient>
+            <Pressable onPress={onBack} hitSlop={12} accessibilityRole="button" accessibilityLabel="Home">
+              <NavIcon kind="home" />
             </Pressable>
           ) : (
             <View />
@@ -848,15 +1135,16 @@ function Screen({ children, onBack, left, right, centered = false, after, scroll
         {right ||
           (onPrev && onBack ? (
             // "Home" on the right when Back is shown
-            <Pressable onPress={onBack} hitSlop={8}>
-              <LinearGradient colors={G.pillHome} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={styles.backPill}><Text style={styles.backText}>Home</Text></LinearGradient>
+            <Pressable onPress={onBack} hitSlop={12} accessibilityRole="button" accessibilityLabel="Home">
+              <NavIcon kind="home" />
             </Pressable>
           ) : null)}
       </View>
       <Body
         style={{ flex: 1 }}
         contentContainerStyle={scroll ? bodyStyle : undefined}
-        {...(scroll ? { keyboardShouldPersistTaps: 'handled', automaticallyAdjustKeyboardInsets: true } : {})}
+        // 22 Dec (Maria): bounces off, so no screen stretches when dragged; long pages still scroll
+        {...(scroll ? { keyboardShouldPersistTaps: 'handled', automaticallyAdjustKeyboardInsets: true, bounces: false } : {})}
       >
         {scroll ? content : <View style={bodyStyle}>{content}</View>}
       </Body>
@@ -906,6 +1194,22 @@ function CrossFade({ active, children, style }) {
   );
 }
 
+// 22 Dec: Back (double arrow, Maria's comment) and Home are simple line icons, with no bubble around them (beta feedback).
+function NavIcon({ kind }) {
+  const stroke = { stroke: C.text, strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', fill: 'none' };
+  return (
+    <View style={styles.navIcon}>
+      <Svg width={26} height={26} viewBox="0 0 24 24">
+        {kind === 'back' ? (
+          <Path d="M12 5 L5 12 L12 19 M19 5 L12 12 L19 19" {...stroke} />
+        ) : (
+          <Path d="M3.5 11 L12 4 L20.5 11 M6 9 V19.5 H10 V14.5 H14 V19.5 H18 V9" {...stroke} />
+        )}
+      </Svg>
+    </View>
+  );
+}
+
 // Top-left link on Home and the check-in: "Menu" cross-fades into "‹ Home".
 function StageTopLink({ phase, onMenu, onHome }) {
   return (
@@ -916,8 +1220,8 @@ function StageTopLink({ phase, onMenu, onHome }) {
         </Pressable>
       </CrossFade>
       <CrossFade active={phase === 'checkin'} style={StyleSheet.absoluteFill}>
-        <Pressable onPress={onHome} hitSlop={8}>
-          <LinearGradient colors={G.pillHome} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={styles.backPill}><Text style={styles.backText}>‹ Home</Text></LinearGradient>
+        <Pressable onPress={onHome} hitSlop={12} accessibilityRole="button" accessibilityLabel="Home">
+          <NavIcon kind="home" />
         </Pressable>
       </CrossFade>
     </View>
@@ -1078,6 +1382,11 @@ function StateQuestion({ question, onPick }) {
   );
 }
 
+// 22 Dec: bubble size on S4 by position in the 3 x 3 grid (share of the cell)
+// 22 Dec (Maria): the centre bubble is average size (no longer the biggest), to avoid biased taps.
+// Big slots: corners and middle right. Grid: 0 1 2 / 3 4 5 / 6 7 8
+const EMOTION_SIZES = [1, 0.84, 0.96, 0.88, 0.9, 1, 0.94, 0.82, 0.98];
+
 // S4 and S16: optional emotion within the chosen group. Always 3 bubbles per row: the
 // bubble size follows the screen width (at most 100 px).
 function SpecifyEmotion({ groupId, onPick }) {
@@ -1089,11 +1398,11 @@ function SpecifyEmotion({ groupId, onPick }) {
     <>
       <Title>{TEXTS.specifyQuestion}</Title>
       <View style={[styles.bubbleGrid, { gap, marginTop: 32, marginBottom: 0 }]}>
-        {/* Different sizes (30 Nov, dark): 82 % to 100 % of the cell, longer words in bigger bubbles,
-            so every label stays inside its bubble; each bubble is centred in its cell */}
-        {group.emotions.map((e) => {
-          const k = Math.min(1, Math.max(0, (e.length - 5) / 7));
-          const bubbleSize = Math.round(size * (0.82 + 0.18 * k));
+        {/* 22 Dec (beta feedback): fixed but varied sizes, set by position and not by the
+            length of the word, so a short word can sit in a big bubble and size doesn't nudge
+            the choice. Long words are placed in big bubbles (word order in content.js); the centre is average size. */}
+        {group.emotions.map((e, i) => {
+          const bubbleSize = Math.round(size * EMOTION_SIZES[i % EMOTION_SIZES.length]);
           return (
             <View key={e} style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
               <Bubble label={e} groupId={group.id} size={bubbleSize} fontSize={12} onPress={() => onPick(e)} />
@@ -1173,6 +1482,114 @@ function HoursRange({ from, to, onFrom, onTo, style }) {
   );
 }
 
+// 23 Dec (Maria): "At set times": up to 5 daily times. Each row: the time (tap it to open an
+// hour + minute picker under it), an on/off switch and "Remove" (when there is more than one).
+const SET_HOURS = Array.from({ length: 24 }, (_, i) => i);
+const SET_MINUTES = Array.from({ length: 12 }, (_, i) => i * 5);
+const NEW_TIME_HOURS = [9, 13, 18, 21, 11, 15, 20];
+
+function SetTimes({ times, onChange }) {
+  const [open, setOpen] = useState(null); // id of the time being changed
+  const list = times && times.length ? times : DEFAULT_SETTINGS.setTimes;
+  const change = (id, patch) => onChange(list.map((t) => (t.id === id ? { ...t, ...patch } : t)));
+  const add = () => {
+    const used = list.map((t) => t.h);
+    const h = NEW_TIME_HOURS.find((x) => !used.includes(x)) ?? 12;
+    const id = `t${Date.now().toString(36)}`;
+    onChange([...list, { id, h, m: 0, on: true }]);
+    setOpen(id);
+  };
+  return (
+    <>
+      {list.map((t) => (
+        <View key={t.id}>
+          <View style={styles.cardRow}>
+            <Pressable
+              onPress={() => setOpen(open === t.id ? null : t.id)}
+              style={[styles.timePill, open === t.id && styles.choiceSelected]}
+              hitSlop={6}
+            >
+              <Text style={styles.stepValue}>{`${pad(t.h)}:${pad(t.m)}`}</Text>
+            </Pressable>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+              {list.length > 1 ? (
+                <Pressable
+                  onPress={() => {
+                    if (open === t.id) setOpen(null);
+                    onChange(list.filter((x) => x.id !== t.id));
+                  }}
+                  hitSlop={8}
+                >
+                  <Text style={[styles.small, { color: C.accent }]}>{TEXTS.setTimesRemove}</Text>
+                </Pressable>
+              ) : null}
+              <Switch trackColor={{ true: C.toggle, false: C.line }} value={Boolean(t.on)} onValueChange={(v) => change(t.id, { on: v })} />
+            </View>
+          </View>
+          {open === t.id ? (
+            <View style={[styles.wheel, { width: 160, alignSelf: 'center', flexDirection: 'row', marginTop: 8 }]}>
+              <View pointerEvents="none" style={styles.wheelBand} />
+              <WheelColumn
+                key={`${t.id}-h`}
+                items={SET_HOURS.map(pad)}
+                index={SET_HOURS.indexOf(t.h)}
+                onChange={(i) => change(t.id, { h: SET_HOURS[i] })}
+              />
+              <WheelColumn
+                key={`${t.id}-m`}
+                items={SET_MINUTES.map(pad)}
+                index={Math.max(0, SET_MINUTES.indexOf(t.m - (t.m % 5)))}
+                onChange={(i) => change(t.id, { m: SET_MINUTES[i] })}
+              />
+            </View>
+          ) : null}
+        </View>
+      ))}
+      {list.length < MAX_SET_TIMES ? (
+        <>
+          <Gap h={12} />
+          <Button label={TEXTS.setTimesAdd} kind="link" onPress={add} />
+        </>
+      ) : null}
+    </>
+  );
+}
+
+// 23 Dec (Maria): the three benefit cards of onboarding, fading in one after the other.
+function BenefitCards({ reduceMotion, onStart, onDone }) {
+  const fades = useRef(TEXTS.benefits.map(() => new Animated.Value(0))).current;
+  useEffect(() => {
+    onStart();
+    if (reduceMotion) {
+      fades.forEach((f) => f.setValue(1));
+      onDone();
+      return undefined;
+    }
+    const anim = Animated.stagger(
+      1200,
+      fades.map((f) => Animated.timing(f, { toValue: 1, duration: 900, easing: Easing.inOut(Easing.ease), useNativeDriver: true }))
+    );
+    const timer = setTimeout(() => anim.start(() => onDone()), 400);
+    return () => {
+      clearTimeout(timer);
+      anim.stop();
+    };
+  }, []);
+  return (
+    <>
+      {TEXTS.benefits.map((b, i) => (
+        <Animated.View
+          key={i}
+          style={[styles.card, { opacity: fades[i], transform: [{ translateY: fades[i].interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) }] }]}
+        >
+          {/* 23 Dec (Maria): standard font, like How it works */}
+          <Text style={[styles.body, styles.m0, styles.center]}>{b}</Text>
+        </Animated.View>
+      ))}
+    </>
+  );
+}
+
 // One-line setting with a small − / + stepper (Settings: "Starting at", "Reminders stop at").
 function InlineStepper({ label, value, onMinus, onPlus, style }) {
   return (
@@ -1190,6 +1607,36 @@ function InlineStepper({ label, value, onMinus, onPlus, style }) {
 }
 
 // A row of options where one is selected (frequency).
+// 23 Dec (Maria): random or set times as one two-part switch, so it reads as one choice
+function Segmented({ options, value, onChange }) {
+  return (
+    <View style={styles.seg}>
+      {options.map((o) => (
+        <Pressable key={String(o.value)} onPress={() => onChange(o.value)} style={[styles.segItem, value === o.value && styles.segOn]}>
+          <Text numberOfLines={1} style={[styles.choiceText, styles.center, value === o.value && styles.segTextOn]}>{o.label}</Text>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
+// 23 Dec (Maria): one line that says exactly which reminders the person will get
+function reminderSummary(settings) {
+  if (settings.reminderMode === 'set') {
+    const on = (settings.setTimes || []).filter((t) => t.on).map((t) => t.h * 60 + t.m);
+    const list = [...new Set(on)].sort((a, b) => a - b).map((x) => `${pad(Math.floor(x / 60))}:${pad(x % 60)}`);
+    if (!list.length) return TEXTS.reminderSummaryNone;
+    const joined = list.length === 1 ? list[0] : `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}`;
+    return TEXTS.reminderSummarySet(joined);
+  }
+  if (!settings.frequencyHours) return TEXTS.reminderSummaryNone;
+  return TEXTS.reminderSummaryRandom(
+    TEXTS.reminderSummaryEvery(settings.frequencyHours),
+    `${pad(settings.quietEnd)}:00`,
+    `${pad(settings.quietStart)}:00`
+  );
+}
+
 function Choice({ options, value, onChange, thirds }) {
   return (
     <View style={styles.choiceRow}>
@@ -1341,11 +1788,18 @@ function MoodTracker({ checkins }) {
           <Text style={styles.monthNav}>›</Text>
         </Pressable>
       </View>
+      {/* 21 Dec: one row per week, 7 equal columns. The old single wrapping row could push
+          Sunday onto a new line on some iPhone widths, moving every date one column. */}
       <View style={styles.calendar}>
-        {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => (
-          <Text key={`h${i}`} style={styles.calendarHead}>{d}</Text>
-        ))}
-        {cells.map((date, i) => {
+        <View style={styles.calendarWeek}>
+          {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => (
+            <Text key={`h${i}`} style={styles.calendarHead}>{d}</Text>
+          ))}
+        </View>
+        {Array.from({ length: Math.ceil(cells.length / 7) }, (_, w) => (
+        <View key={`w${w}`} style={styles.calendarWeek}>
+        {Array.from({ length: 7 }, (_, j) => cells[w * 7 + j] || null).map((date, j) => {
+          const i = w * 7 + j;
           if (!date) return <View key={`e${i}`} style={styles.calendarCell} />;
           const k = dayKey(date);
           const count = (byDay[k] || []).length;
@@ -1375,6 +1829,8 @@ function MoodTracker({ checkins }) {
             </Pressable>
           );
         })}
+        </View>
+        ))}
       </View>
       <Gap h={16} />
       <View style={styles.legendRow}>
@@ -1458,6 +1914,7 @@ function ScreenFade({ screenKey, children }) {
 
 export default function App() {
   const [loaded, setLoaded] = useState(false);
+  const [themeReady, setThemeReady] = useState(false); // 0.9.53: saved Light/Dark choice known
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);
   const [hintRect, setHintRect] = useState(null); // 7 Dec: main bubble position for the spotlight
   // Light or dark mode (light-mode branch): chosen in Settings, Light by default.
@@ -1482,6 +1939,9 @@ export default function App() {
   const splashFade = useRef(new Animated.Value(0)).current; // app name on the loading screen
   const contentFade = useRef(new Animated.Value(0)).current; // first screen, revealed under it
   const [splashGone, setSplashGone] = useState(false);
+  const [reminderOpening, setReminderOpening] = useState(false); // 23 Dec: opened from a reminder
+  const [benefitsDone, setBenefitsDone] = useState(false); // 23 Dec: benefit cards all shown
+  const benefitsCta = useRef(new Animated.Value(0)).current; // 23 Dec: Continue fades in after the last card
   const reduceMotion = useReduceMotion();
 
   const checkinsRef = useRef([]);
@@ -1516,6 +1976,17 @@ export default function App() {
     ]).start(() => setSplashGone(true));
   }, [loaded, splashTimeUp, splashGone, reduceMotion, splashFade, contentFade]);
 
+  // 0.9.53: hide the phone's launch screen once the right colours are in place
+  // (and after 3 s at the latest, so the app can never stay hidden)
+  useEffect(() => {
+    if (themeReady) {
+      const id = setTimeout(() => SplashScreen.hideAsync().catch(() => {}), 50);
+      return () => clearTimeout(id);
+    }
+    const id = setTimeout(() => setThemeReady(true), 3000);
+    return () => clearTimeout(id);
+  }, [themeReady]);
+
   // S9b "You are set up!" (27 Nov): stays about 3 s, then goes on to where the reminder was opened from
   useEffect(() => {
     if (screen !== 'reminderSet') return undefined;
@@ -1526,20 +1997,31 @@ export default function App() {
   // ----- Load saved data, clean up and top up the random reminders -----
   useEffect(() => {
     (async () => {
-      // 15 Dec: opened by tapping a check-in or random reminder → no E1 loading screen,
-      // straight to S2 "Take a deep breath in". Normal openings keep E1.
+      // 23 Dec (Maria): opened by tapping a check-in or random reminder → a short screen
+      // (about 3 s) where "Slow down. Take a few moments for yourself." slowly appears,
+      // then S2 "Take a deep breath in". Normal openings keep E1 with the app name.
+      // (15 Dec to 22 Dec a reminder tap skipped this screen.)
       const launch = await Notifications.getLastNotificationResponseAsync().catch(() => null);
       const launchKind = launch?.notification?.request?.content?.data?.kind;
       const fromReminder = launchKind === 'checkin' || launchKind === 'random';
       if (fromReminder) {
         splashFade.stopAnimation();
         splashFade.setValue(0);
-        setSplashTimeUp(true);
+        setReminderOpening(true);
+        Animated.timing(splashFade, { toValue: 1, duration: 1800, delay: 200, easing: Easing.inOut(Easing.ease), useNativeDriver: true }).start();
+        setTimeout(() => setSplashTimeUp(true), 3000); // 0.2 s + 1.8 s fade + 1 s to read it
       }
       const s = { ...DEFAULT_SETTINGS, ...(await loadJSON(KEYS.settings, DEFAULT_SETTINGS)) };
+      // 0.9.53: apply the saved Light/Dark choice before anything is drawn
+      setSettings((prev) => ({ ...prev, appearance: s.appearance }));
+      setThemeReady(true);
       if (s.reminder && !s.reminder.repeat && new Date(s.reminder.at).getTime() < Date.now()) s.reminder = null;
       if (!s.analyticsId) s.analyticsId = newId();
       playSound = s.sound;
+      // 17 Dec: background bubbles from the loading screen on (quiet straight away when opened from a reminder)
+      if (fromReminder) { ambientQuiet = true; ambientKey = 'ambient'; } // reminder opening: "parts" straight away (no loading sound)
+      ambientAllowed = true;
+      startAmbient();
       await cancelOldNotifications(s.reminder?.id);
       const c = await loadJSON(KEYS.checkins, []);
       if (s.onboarded) s.randomPlan = await planRandomReminders(s, { checkins: c });
@@ -1556,10 +2038,33 @@ export default function App() {
     })();
   }, []);
 
+  // 17 Dec (4): when the loading screen has gone, the background changes to Calm A
+  useEffect(() => {
+    if (splashGone) switchToCalmAmbient();
+  }, [splashGone]);
+
+  // 18 Dec (3): once the main bubble is tapped (check-in and after) the background changes to
+  // "parts"; Calm A again on the home screen
+  useEffect(() => {
+    if (screen === 'home') setAmbientQuiet(false);
+    else if (screen === 'checkin') setAmbientQuiet(true);
+  }, [screen]);
+
+  // Back from another app or the lock screen: the background bubbles start again
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') startAmbient();
+    });
+    return () => sub.remove();
+  }, []);
+
   const updateSettings = (patch) => {
     const next = { ...settingsRef.current, ...patch };
     settingsRef.current = next;
+    const wasOn = playSound;
     playSound = next.sound;
+    if (!next.sound) stopAllSounds();
+    if (next.sound && !wasOn) startAmbient(); // Sound switched back on
     setSettings(next);
     saveJSON(KEYS.settings, next);
     return next;
@@ -1570,7 +2075,9 @@ export default function App() {
     const before = settingsRef.current;
     const next = updateSettings(patch);
     // 11 Dec: plan everything again only when the frequency, the hours or on/off change
-    const keepPlan = ['frequencyHours', 'quietStart', 'quietEnd', 'notificationsOn'].every((k) => next[k] === before[k]);
+    const keepPlan =
+      ['frequencyHours', 'quietStart', 'quietEnd', 'notificationsOn', 'reminderMode'].every((k) => next[k] === before[k]) &&
+      JSON.stringify(next.setTimes) === JSON.stringify(before.setTimes); // 23 Dec: set times
     const plan = await planRandomReminders(next, { keepPlan, checkins: checkinsRef.current });
     updateSettings({ randomPlan: plan });
   };
@@ -1633,9 +2140,29 @@ export default function App() {
   const running = screen === 'technique' && session.timerEndAt;
   useEffect(() => {
     if (!running) return undefined;
-    const interval = setInterval(() => setNow(Date.now()), 500);
-    return () => clearInterval(interval);
-  }, [running]);
+    // 17 Dec (3): wake up exactly on each full second before the end, so every number (and tick)
+    // lasts 1 second. Before, the time was checked every 200 to 500 ms, which felt irregular.
+    let id = null;
+    const step = () => {
+      const t0 = Date.now();
+      setNow(t0);
+      const left = session.timerEndAt - t0;
+      id = setTimeout(step, left > 0 ? (left % 1000 || 1000) + 5 : 1000);
+    };
+    step();
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [running, session.timerEndAt]);
+
+  // One soft tick each time the seconds change on screen (same rounding as the countdown)
+  const lastTickSecond = useRef(null);
+  useEffect(() => {
+    if (!running) { lastTickSecond.current = null; return; }
+    const shown = Math.max(0, Math.ceil((session.timerEndAt - now) / 1000 - 0.001));
+    if (lastTickSecond.current !== null && shown !== lastTickSecond.current && shown > 0) playNow('tick');
+    lastTickSecond.current = shown;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [now, running]);
 
   useEffect(() => {
     if (running && now >= session.timerEndAt) {
@@ -1656,7 +2183,7 @@ export default function App() {
           content: {
             title: TEXTS.timerNotificationTitle,
             body: TEXTS.timerNotificationBody,
-            sound: settings.sound,
+            sound: settings.sound ? (IN_EXPO_GO ? true : TIMER_CHIME_FILE) : false, // 1.1.0: clear bell (default sound in Expo Go)
             data: { kind: 'timerEnd', recordId: session.recordId },
           },
           trigger: { type: INTERVAL_TRIGGER, seconds: Math.max(1, minutes * 60), repeats: false },
@@ -1672,7 +2199,11 @@ export default function App() {
 
   // ⚙️ Timer ends: soft vibration if the app is open → S15
   const finishTimer = (recordId, minutes, appOpen) => {
-    if (appOpen) Vibration.vibrate(400); // no Vibration setting since 28 Nov: notifications follow the iPhone settings
+    stopSound('tick');
+    if (appOpen) {
+      Vibration.vibrate(400); // no Vibration setting since 28 Nov: notifications follow the iPhone settings
+      startSound('chime'); // 1.1.0
+    }
     t('practice_done', { minutes, path: 'yes' });
     updateRecord(recordId, { completed: true, timeSpentSec: minutes * 60 });
     const record = checkinsRef.current.find((c) => c.id === recordId) || {};
@@ -1691,6 +2222,7 @@ export default function App() {
     if (session.timerNotificationId) {
       await Notifications.cancelScheduledNotificationAsync(session.timerNotificationId).catch(() => {});
     }
+    stopSound('tick');
     const spent = session.timerStartAt ? (Date.now() - session.timerStartAt) / 1000 : 0;
     t('practice_stopped', { minutes_spent: Math.round(spent / 60) });
     updateRecord(session.recordId, { completed: false, timeSpentSec: Math.round(spent) });
@@ -1834,14 +2366,14 @@ export default function App() {
   // practice, or on the confirmation screen. Going back before a practice starts removes the
   // check-in record created for it, so nothing is saved twice.
   const BACK = {
-    look: 'welcome',
+    benefits: 'welcome', // 23 Dec
+    look: 'benefits',
     method: 'look',
     permission: 'method',
     frequency: 'permission',
     specify: 'checkin',
     explain: 'specify',
     quick: 'explain',
-    reminderAsk: 'quick',
     time: 'explain',
     options: 'time',
     technique: 'options',
@@ -1867,6 +2399,8 @@ export default function App() {
     await updateAndReplan({ ...extra, onboarded: true });
     t('onboarding_done', {
       frequency_hours: settingsRef.current.frequencyHours,
+      reminder_mode: settingsRef.current.reminderMode,
+      set_times: (settingsRef.current.setTimes || []).filter((x) => x.on).length,
       notifications: settingsRef.current.notificationsOn,
     });
     setSession({});
@@ -1879,7 +2413,7 @@ export default function App() {
     // S0 Welcome and short presentation of the method
     case 'welcome':
       body = (
-        <Screen centered after={<Button label={TEXTS.welcomeButton} onPress={() => setScreen('look')} />}>
+        <Screen centered after={<Button label={TEXTS.welcomeButton} onPress={() => setScreen('benefits')} />}>
           <Title>{TEXTS.welcomeTitle}</Title>
           <Gap h={16} />
           {/* Two short paragraphs, 12 px apart (27 Nov) */}
@@ -1889,6 +2423,37 @@ export default function App() {
               <Text style={[styles.body, styles.m0, styles.center]}>{para}</Text>
             </React.Fragment>
           ))}
+        </Screen>
+      );
+      break;
+
+    // 23 Dec (Maria): one screen after the welcome: a title and the three benefits in separate
+    // cards that fade in one after the other. Continue appears only after the last card.
+    case 'benefits':
+      body = (
+        <Screen
+          centered
+          after={
+            // 23 Dec (Maria): Continue appears only at the end, after the last card
+            <Animated.View style={{ opacity: benefitsCta }} pointerEvents={benefitsDone ? 'auto' : 'none'}>
+              <Button label={TEXTS.welcomeButton} onPress={() => setScreen('look')} />
+            </Animated.View>
+          }
+        >
+          <Title>{TEXTS.benefitsTitle}</Title>
+          <Gap h={16} />
+          <BenefitCards
+            reduceMotion={reduceMotion}
+            onStart={() => {
+              benefitsCta.setValue(0);
+              setBenefitsDone(false);
+            }}
+            onDone={() => {
+              setBenefitsDone(true);
+              if (reduceMotion) benefitsCta.setValue(1);
+              else Animated.timing(benefitsCta, { toValue: 1, duration: 900, delay: 300, easing: Easing.inOut(Easing.ease), useNativeDriver: true }).start();
+            }}
+          />
         </Screen>
       );
       break;
@@ -1948,7 +2513,7 @@ export default function App() {
               />
               <Button
                 label={TEXTS.permissionLater}
-                kind="secondary"
+                kind="link" // 22 Dec: "Not now" as a pink link (CTA consistency)
                 onPress={() => finishOnboarding({ notificationsOn: false })}
               />
             </>
@@ -1967,23 +2532,50 @@ export default function App() {
         <Screen
           centered
           after={
-            <Button
-              label={TEXTS.frequencyContinue}
-              onPress={() => finishOnboarding()}
-            />
+            <>
+              {/* 23 Dec (Maria): summary of what the person will get, above Continue */}
+              <View style={styles.reminderSummary}>
+                <Text style={[styles.body, styles.m0, styles.center, { fontSize: 15, lineHeight: 22 }]}>{reminderSummary(settings)}</Text>
+              </View>
+              <Button
+                label={TEXTS.frequencyContinue}
+                onPress={() => finishOnboarding()}
+              />
+            </>
           }
         >
           {/* 2 Dec (evening): same fonts as S0a: title 22/30, line in body text */}
           <Title>{TEXTS.frequencyTitle}</Title>
           <Gap h={16} />
-          <Text style={[styles.body, styles.m0, styles.center]}>{TEXTS.checkinHow}</Text>
+          {/* 23 Dec (Maria): random times or set times */}
+          <Segmented
+            options={[
+              { value: 'random', label: TEXTS.reminderModeRandom },
+              { value: 'set', label: TEXTS.reminderModeSet },
+            ]}
+            value={settings.reminderMode}
+            onChange={(v) => updateSettings({ reminderMode: v })}
+          />
+          {/* 23 Dec (Maria): shows the default */}
+          <View style={{ flexDirection: 'row', marginTop: 6 }}>
+            <Text style={[styles.small, styles.center, { flex: 1, fontSize: 13 }]}>{TEXTS.reminderRecommended}</Text>
+            <View style={{ flex: 1 }} />
+          </View>
           <Gap h={16} />
+          <Text style={[styles.body, styles.m0, styles.center]}>
+            {settings.reminderMode === 'set' ? TEXTS.setTimesOnboarding : TEXTS.checkinHow}
+          </Text>
+          <Gap h={16} />
+          {settings.reminderMode === 'set' ? (
+            <SetTimes times={settings.setTimes} onChange={(v) => updateSettings({ setTimes: v })} />
+          ) : (
           <Choice
             options={TEXTS.frequencyOptions.map((o) => ({ value: o.hours, label: o.label }))}
             value={settings.frequencyHours}
             onChange={(hours) => updateSettings({ frequencyHours: hours })}
           />
-          {settings.frequencyHours ? (
+          )}
+          {settings.reminderMode !== 'set' && settings.frequencyHours ? (
             // "From ... to ..." as in Settings (28 Nov)
             <HoursRange
               from={settings.quietEnd}
@@ -2122,7 +2714,8 @@ export default function App() {
           after={
             <>
               <Button label={TEXTS.answerYes} onPress={() => setScreen('time')} />
-              <Button label={TEXTS.answerNope} kind="secondary" onPress={chooseQuick} />
+              {/* 22 Dec: "Not now" as a pink link (CTA consistency) */}
+              <Button label={TEXTS.answerNope} kind="link" onPress={chooseQuick} />
             </>
           }
         >
@@ -2151,40 +2744,24 @@ export default function App() {
           centered
           after={
             <FadeIn visible>
-              <Button label={TEXTS.quickContinue} onPress={() => setScreen('reminderAsk')} />
+              {/* 22 Dec (Maria): two choices instead of "Continue", so skipping takes fewer steps */}
+              <Button label={TEXTS.quickHome} onPress={goHome} />
+              <Button label={TEXTS.quickReminder} kind="secondary" onPress={() => openReminder('home', 's9')} />
             </FadeIn>
           }
         >
           {/* Intro in pink, so the practice name is the only title (27 Nov) */}
           {/* 2 Dec (evening): intro in the text colour, like the other explanations (was accent blue) */}
           <Text style={[styles.body, styles.m0, styles.center]}>{TEXTS.quickIntro}</Text>
-          <Gap h={16} />
-          <Title style={[styles.m0, { color: C.accent }]}>{session.technique.name}</Title>
+          {/* 24 Dec (Maria): no practice name here, too much text on this screen */}
           <Gap h={16} />
           <View style={[styles.card, styles.m0]}>
-            <Steps steps={session.technique.steps} />
+            <Steps steps={session.technique.steps} note={session.technique.note} />
           </View>
         </Screen>
       );
       break;
 
-    // S9 Do you want to set up a reminder for the next session?
-    case 'reminderAsk':
-      body = (
-        <Screen
-          onBack={goHome}
-          centered
-          after={
-            <>
-              <Button label={TEXTS.reminderAskYes} onPress={() => openReminder('home', 's9')} />
-              <Button label={TEXTS.reminderAskNo} kind="secondary" onPress={goHome} />
-            </>
-          }
-        >
-          <Title small>{TEXTS.reminderAsk}</Title>
-        </Screen>
-      );
-      break;
 
     // S7 How much time do you have?
     case 'time':
@@ -2286,7 +2863,7 @@ export default function App() {
           <Title style={{ color: C.accent }}>{session.technique.name}</Title>
           <Gap h={16} />
           <View style={[styles.card, styles.m0]}>
-            <Steps steps={session.technique.steps} />
+            <Steps steps={session.technique.steps} note={session.technique.note} />
           </View>
         </Screen>
       );
@@ -2497,13 +3074,28 @@ export default function App() {
           {/* Card 2: daily (random) reminders, with when they start and stop */}
           <View style={styles.settingsCard}>
             <Text style={[styles.subtitle, styles.cardHeading]}>{TEXTS.settingsFrequency}</Text>
-            <Text style={[styles.small, { marginBottom: 12 }]}>{TEXTS.settingsFrequencyNote}</Text>
+            {/* 23 Dec (Maria): random times or set times */}
+            <Segmented
+              options={[
+                { value: 'random', label: TEXTS.reminderModeRandom },
+                { value: 'set', label: TEXTS.reminderModeSet },
+              ]}
+              value={settings.reminderMode}
+              onChange={(v) => updateAndReplan({ reminderMode: v })}
+            />
+            <Text style={[styles.small, { marginTop: 12, marginBottom: 12 }]}>
+              {settings.reminderMode === 'set' ? TEXTS.setTimesNote : TEXTS.settingsFrequencyNote}
+            </Text>
+            {settings.reminderMode === 'set' ? (
+              <SetTimes times={settings.setTimes} onChange={(v) => updateAndReplan({ setTimes: v })} />
+            ) : (
             <Choice
               options={TEXTS.frequencyOptions.map((o) => ({ value: o.hours, label: o.label }))}
               value={settings.frequencyHours}
               onChange={(hours) => updateAndReplan({ frequencyHours: hours })}
             />
-            {settings.frequencyHours ? (
+            )}
+            {settings.reminderMode !== 'set' && settings.frequencyHours ? (
               <>
                 <HoursRange
                   from={settings.quietEnd}
@@ -2551,7 +3143,8 @@ export default function App() {
           {/* 8 Dec: studio name (Maria Pushkina is the seller on the App Store) */}
           <Text style={[styles.small, styles.center, { color: C.text, opacity: 0.6, marginTop: 28 }]}>{TEXTS.madeBy}</Text>
 
-          {CONFIG.showTestTools ? (
+          {/* 23 Dec (Maria): the reset shows in Expo Go (__DEV__) too, never in the TestFlight / App Store build */}
+          {CONFIG.showTestTools || __DEV__ ? (
             <>
               <Text style={[styles.subtitle, { marginTop: 32 }]}>For testing</Text>
               <Button label="Reset the app (deletes all data)" kind="link" onPress={resetApp} />
@@ -2579,13 +3172,29 @@ export default function App() {
   }
 
   const contentRise = contentFade.interpolate({ inputRange: [0, 1], outputRange: [MOTION.rise, 0] });
+  // 0.9.53: nothing is drawn under the launch screen until the Light/Dark choice is known
+  if (!themeReady) return <View style={{ flex: 1 }} />;
   return (
     <View style={styles.root}>
       <StatusBar style={mode === 'light' ? 'dark' : 'light'} />
       {/* One background for every screen, so it never restarts when the screen changes */}
-      <Background splash={splashGone ? null : contentFade.interpolate({ inputRange: [0, 1], outputRange: [1, 0] })} />
+      <Background />
+      <BackgroundBubbles
+        splash={splashGone ? null : contentFade.interpolate({ inputRange: [0, 1], outputRange: [1, 0] })}
+        onHome={screen === 'home' && splashGone && !(settings.onboarded && !settings.homeHintSeen)}
+        onTap={(e) => {
+          // A bubble floating over the "Menu" link still opens the Menu
+          const { pageX, pageY } = e?.nativeEvent || {};
+          if (pageY < 110 && pageX < 150) {
+            setScreen('menu');
+            return;
+          }
+          setSession({ source: 'home' });
+          setScreen('checkin');
+        }}
+      />
       {loaded && splashTimeUp ? (
-        <Animated.View style={{ flex: 1, opacity: contentFade, transform: [{ translateY: contentRise }] }}>
+        <Animated.View style={{ flex: 1, zIndex: 1, opacity: contentFade, transform: [{ translateY: contentRise }] }}>
           <ScreenFade
             screenKey={
               screen === 'home' || screen === 'checkin'
@@ -2600,10 +3209,10 @@ export default function App() {
       {!splashGone ? (
         <Animated.View
           pointerEvents="none"
-          style={[StyleSheet.absoluteFill, styles.splash, { opacity: contentFade.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }) }]}
+          style={[StyleSheet.absoluteFill, styles.splash, { zIndex: 3, opacity: contentFade.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }) }]}
         >
-          <Animated.Text style={[styles.splashTitle, { opacity: splashFade }]}>
-            {APP_NAME}
+          <Animated.Text style={[reminderOpening ? styles.reminderOpeningText : styles.splashTitle, { opacity: splashFade }]}>
+            {reminderOpening ? TEXTS.reminderOpening : APP_NAME}
           </Animated.Text>
         </Animated.View>
       ) : null}
@@ -2662,6 +3271,7 @@ const DARK_C = {
   ctaEdge: 'rgba(234,246,253,0.25)', // primary button and back pill outline
   secondaryBorder: 'rgba(205,184,255,0.45)', // secondary button outline (lavender)
   selectedBorder: '#9FCBEB', // selected option pill outline
+  segThumb: 'rgba(201,235,255,0.25)', // 23 Dec: selected half of the two-part switch
 };
 
 const LIGHT_C = {
@@ -2673,7 +3283,7 @@ const LIGHT_C = {
   onCta: '#2E4560',
   cta: 'rgba(205,184,255,0.45)',
   ctaBorder: 'rgba(62,88,115,0.2)',
-  surface: 'rgba(255,255,255,0.6)', // cards: white glass
+  surface: 'rgba(255,255,255,0.8)', // cards: white glass (16 Dec: 0.6 → 0.8 so the bubbles no longer show through the text)
   surfaceBorder: 'rgba(62,88,115,0.12)',
   surfaceStrong: 'rgba(78,134,181,0.12)',
   stepFill: 'rgba(255,255,255,0.65)',
@@ -2693,6 +3303,7 @@ const LIGHT_C = {
   ctaEdge: 'rgba(62,88,115,0.15)',
   secondaryBorder: 'rgba(150,125,220,0.5)',
   selectedBorder: '#7DB6E6',
+  segThumb: '#FFFFFF', // 23 Dec: selected half of the two-part switch
 };
 
 const DARK_G = {
@@ -2763,6 +3374,7 @@ function makeStyles() {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
     paddingHorizontal: 20, minHeight: 36,
   },
+  navIcon: { width: 34, height: 34, alignItems: 'center', justifyContent: 'center' },
   backText: { fontSize: 16, lineHeight: 22, fontWeight: '600', color: C.text },
   // Dark chart: "‹ Home" and "Menu" in a light blue pill, like the primary button
   backPill: {
@@ -2830,9 +3442,10 @@ function makeStyles() {
   settingRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginVertical: 12 },
   monthRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   monthNav: { fontSize: 28, color: C.accent, paddingHorizontal: 12 },
-  calendar: { flexDirection: 'row', flexWrap: 'wrap' },
-  calendarHead: { width: `${100 / 7}%`, textAlign: 'center', fontSize: 13, fontWeight: '600', color: C.accent, marginBottom: 6 },
-  calendarCell: { width: `${100 / 7}%`, aspectRatio: 1, alignItems: 'center', justifyContent: 'center' },
+  calendar: {},
+  calendarWeek: { flexDirection: 'row' },
+  calendarHead: { flex: 1, textAlign: 'center', fontSize: 13, fontWeight: '600', color: C.accent, marginBottom: 6 },
+  calendarCell: { flex: 1, aspectRatio: 1, alignItems: 'center', justifyContent: 'center' },
   calendarDot: { width: 40, height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   wheel: {
     flexDirection: 'row', backgroundColor: C.picker, borderRadius: 16, overflow: 'hidden',
@@ -2870,6 +3483,7 @@ function makeStyles() {
   hintCard: { position: 'absolute', left: 32, right: 32, borderRadius: 20, paddingVertical: 20, paddingHorizontal: 20, alignItems: 'center' },
   hintTitle: { fontFamily: SERIF, fontSize: 22, lineHeight: 30, fontWeight: '400', color: C.title, textAlign: 'center' },
   splashTitle: { fontFamily: SERIF, fontSize: 44, lineHeight: 52, fontWeight: '400', color: C.text }, // light chart: navy
+  reminderOpeningText: { fontFamily: SERIF, fontSize: 28, lineHeight: 38, fontWeight: '400', color: C.text, textAlign: 'center', paddingHorizontal: 40 }, // 23 Dec
   inlineStepper: { flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: 8 },
   stepButtonSmall: {
     width: 32, height: 32, borderRadius: 16, backgroundColor: C.stepFill, borderWidth: 1, borderColor: C.stepBorder, alignItems: 'center', justifyContent: 'center',
@@ -2892,7 +3506,13 @@ function makeStyles() {
   },
   choiceSelected: { backgroundColor: C.selected, borderColor: C.selectedBorder },
   choiceText: { color: C.text, fontSize: 16 },
-  choiceTextSelected: {}, // 28 Nov: no bold when selected (it made the labels wrap); the fill and outline show the choice
+  choiceTextSelected: {},
+  // 23 Dec (Maria): two-part switch for random or set times
+  seg: { flexDirection: 'row', backgroundColor: C.surfaceSoft, borderWidth: 1, borderColor: C.surfaceBorder, borderRadius: 24, padding: 4 },
+  segItem: { flex: 1, minHeight: 40, borderRadius: 20, justifyContent: 'center', paddingHorizontal: 6 },
+  segOn: { backgroundColor: C.segThumb, borderWidth: 1, borderColor: C.selectedBorder },
+  segTextOn: { fontWeight: '600' },
+  reminderSummary: { backgroundColor: C.selected, borderRadius: 16, paddingVertical: 12, paddingHorizontal: 16, marginBottom: 12 }, // 28 Nov: no bold when selected (it made the labels wrap); the fill and outline show the choice
 });
 }
 let styles = makeStyles();

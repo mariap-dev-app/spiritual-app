@@ -1,5 +1,39 @@
 # Mousse (working name): prototype
 
+> **Benefits screen (23 Dec 2026)**: one new onboarding screen right after the welcome. Title "How Mousse can help", then three cards that fade in one after the other: "Get better at staying mindful throughout the day, with gentle reminders.", "Discover practices that suit any mood and the time you have.", "Learn how you usually feel and see how it changes over the weeks, with the mood tracker." (standard font, like How it works) Continue appears only after the last card. Then Light or dark as before. Maria's text, to answer beta feedback that people didn't understand why they check in several times a day.
+
+> **Reminder times (23 Dec 2026)**: in the first-time setup and in Settings > Check-in reminders, people choose "Random times" (as before: one reminder per period, at a random moment) or "Set times" (up to 5 daily times, each with an on/off switch, "+ Add a time" and "Remove"; tap a time to change it). A set time is skipped if you checked in during the hour before it. Buttons: "Random times" / "Set times", shown as one two-part switch. Onboarding title "When would you like your reminders?", "Recommended" under Random times, and a box above Continue that says exactly which reminders you'll get (updated 23 Dec). Maria's choice, for version 1.1.0.
+
+> **Reminder opening screen (23 Dec 2026)**: tapping a check-in or random reminder now shows a short screen (about 3 s) where "Slow down. Take a few moments for yourself." slowly appears, then the check-in opens. Normal openings still show the app name. From 15 to 22 Dec a reminder tap skipped this screen. Maria's choice.
+
+> **Practice names (22 Dec 2026)**: "Notice things you are grateful for" and "Notice things you can appreciate" (without "right now"), as in the Approved techniques database. Steps unchanged.
+
+> **Consistent buttons (22 Dec 2026)**: "Skip" for optional steps (S4, S15) and "Not now" for invitations (S0a, Home hint, S5), both as pink links; S5 "No, I'm good for now" became "Not now". S9a "Cancel reminder" became "Delete reminder". Settings "Set up a practice reminder". "practice" spelling everywhere. The unused S9 question (reminder for a full practice) was removed. S6 and S17 both say "End this session". Home link: "Tap any bubbles to check in". Maria's Notion comments.
+
+> **Emotion bubble placement (22 Dec 2026)**: the centre bubble on S4 is now average size (not the biggest), to avoid biased taps. Long words sit in big bubbles instead of shrinking: Discouraged takes Drained's old bubble (bottom right), Disappointed moves to the top right, Overwhelmed to the middle right. Maria's request.
+
+> **Bubble colours (22 Dec 2026)**: the second-biggest background bubble is now green (was blue) and the 60 px bubble is blue (was green). Maria's request.
+
+> **Static screens (22 Dec 2026)**: no screen stretches up and down when you drag it any more (the page bounce is off everywhere; long pages such as Settings or the Mood tracker still scroll). Bubbles keep floating on their own.
+
+> **Skip a practice in fewer steps (22 Dec 2026)**: on S6 (the short practice shown after "not now"), "Continue" is replaced by "Go back to Home" and "Set up a reminder for later" (opens the reminder date and time). The extra S9 question is skipped. Maria's Notion comment.
+
+> **Home bubbles and Back icon (22 Dec 2026)**: on Home every floating bubble comes to the front at full strength and tapping any of them opens the check-in (a bubble over "Menu" still opens the Menu); other screens unchanged. Back is now a double arrow (<<). Maria's Notion comments.
+
+> **Icons and emotion sizes (22 Dec 2026)**: Back and Home are now simple line icons (arrow, house) with no bubble around them. On S4 the emotion bubbles have fixed but varied sizes set by position, not by word length; long words shrink slightly to fit and a single word never breaks onto two lines. Beta feedback.
+
+> **Calendar fix (21 Dec 2026)**: Mood tracker calendar built as one row per week, so Sunday can no longer drop onto a new line (same fix as 0.9.54).
+
+> **1.1.0 fix (17 Dec 2026)**: Maria heard no sound in Expo Go. The "play with the silent switch on" setting is now applied when the app starts, before any sound, instead of at the same moment as the first sound (so the first sound could stay silent). Sound problems now show as "[sound] ..." warnings in the Terminal where Expo runs.
+
+> **1.1.0 (16 Dec 2026, to check in Expo Go)**: sounds. Singing bowl chime at the end of the practice timer; Mixkit bubbles loop while the timer runs; Mixkit bubbles swelling in step with the main bubble on the check-in (S2). All follow the "Sound" setting, play with the silent switch on and mix with other music. The timer-end notification uses the chime once the app is a real build (Expo Go plays the default sound). Adds expo-audio, so it needs a new build (version 1.1.0): never publish it as an over-the-air update to the current 1.0.0 build. Based on 0.9.53.
+
+> **0.9.53-testflight (16 Dec 2026)**: opening the app (from a reminder or not) no longer shows the light colours for a moment before switching to dark. The phone's launch screen now stays until the saved Light/Dark choice is loaded (3 s at most). Over-the-air update.
+
+> **0.9.52-testflight (16 Dec 2026, to check in Expo Go)**: technique steps reworked by Maria (Notion database "Approved techniques", 15 Dec). Each emotion group and each duration (under 1 min, 2 to 5 min, 6 to 15 min) now has its own steps, and the techniques offered per group and duration follow that database. New practice for low negative: "Notice things you can appreciate right now". An unnumbered line can follow the steps (`note`): the dizziness warning on the calming breath. Strong positive, around 15 min: "Send loving kindness to yourself and others" added next to the gratitude list (Maria, 16 Dec), so that screen offers two practices again. Includes 0.9.51 (whiter light-mode cards, icons E6b and E7b). Also new S5 explanations for strong positive, low positive and strong negative (Maria, 16 Dec; 5.4 "Emotion groups" table). Questions of the two negative groups swapped (Maria, 16 Dec).
+
+> **0.9.51-testflight (16 Dec 2026)**: light mode cards (Mood tracker, Settings, practice steps) are more opaque, white at 80 % instead of 60 %, so the deeper background bubbles no longer show through the text (Maria: "yes, a bit"). Dark mode unchanged. Over-the-air update. Also new app icons for the next build (Maria, 16 Dec): E6b light (assets/icon.png: E6 with the soap film on the green bubble lowered from 70 % to 20 %, so it reads mint-green) and E7b dark (assets/icon-dark.png: peach bubble at the top, rims in each bubble's colour, tint 12 to 60 %). Icons only change with a new build.
+
 > **0.9.50-testflight (15 Dec 2026)**: tapping a check-in reminder or a random reminder while the app is closed now skips the E1 loading screen and opens straight on S2 ("Take a deep breath in. How are you feeling?"). Normal openings keep the loading screen. Reminder rules are unchanged. Over-the-air update.
 
 > **0.9.49-testflight (12 Dec 2026)**: bug fix, check-in reminders (second part). (1) A reminder already sent was forgotten at the next planning, so opening the app a second time in the same period without checking in planned another reminder in that period. Sent reminders now stay in the plan for 24 hours. (2) Two plannings running at once (quick taps on the Settings steppers, or a check-in while the app was still planning at launch) could each schedule a full set, so reminders came two or three times. Plannings now run one after the other. (3) A check-in made from a check-in reminder no longer uses up the next period: a reminder at 14:57 answered at 15:03 used to leave 15:00-18:00 with no reminder. Only check-ins made on your own skip a period. (4) A reminder less than 10 minutes away is kept instead of being moved. Over-the-air update.

@@ -36,6 +36,13 @@ export const TEXTS = {
     'Repeat the process with the next reminder or whenever you need support.',
   ],
   welcomeButton: 'Continue',
+  // 23 Dec (Maria): one screen after the welcome, the three benefits in separate cards appearing one by one
+  benefitsTitle: `How ${APP_NAME} can help`, // Maria: "Key benefits or something"
+  benefits: [ // 23 Dec (Maria), final wording
+    'Get better at staying mindful throughout the day, with gentle reminders.',
+    'Discover practices that suit any mood and the time you have.',
+    'Learn how you usually feel and see how it changes over the weeks, with the mood tracker.',
+  ],
 
   permissionTitle: 'Allow notifications',
   permissionBody:
@@ -43,7 +50,7 @@ export const TEXTS = {
   permissionAllow: 'Allow',
   permissionLater: 'Not now', // 2 Dec
 
-  frequencyTitle: 'How often you receive reminders', // 2 Dec (evening)
+  frequencyTitle: 'When would you like your reminders?', // 23 Dec (Maria): fits both random and set times (was 'How often you receive reminders')
   frequencyBody:
     "Each check-in reminder comes at a random time between the hours below. When you don't have time for a practice, you can also set a practice reminder later.",
   // S0b note under the options (1 Dec)
@@ -59,11 +66,26 @@ export const TEXTS = {
   // 2 Dec: one line, which now also holds the recommendation (the separate note is no longer shown)
   checkinHow: `${APP_NAME} will send you one reminder in each period, at a surprise moment, so you check in with how you really feel. Every 3 hours is a good starting point.`, // 2 Dec (evening)
   frequencyContinue: 'Continue',
+  // 23 Dec (Maria): choose between random reminders and set times (up to 5 a day).
+  // Maria chose "Random times" / "Set times" (23 Dec).
+  reminderModeRandom: 'Random times', // 23 Dec (Maria): short enough for the button
+  reminderModeSet: 'Set times',
+  setTimesNote: 'Up to 5 reminders a day, at the times you choose. Each one repeats every day.', // Settings
+  setTimesOnboarding: 'Choose a few moments in your day when you can check in. Up to 5 reminders a day, at the times you choose. Each one repeats every day.', // 23 Dec (Maria): onboarding line under "At set times"
+  setTimesAdd: '+ Add a time',
+  // 23 Dec (Maria): onboarding shows the default and a summary of what the person will get
+  reminderRecommended: 'Recommended',
+  reminderSummaryRandom: (every, from, to) => `You'll get a reminder at a random moment about ${every}, from ${from} to ${to}.`,
+  reminderSummaryEvery: (h) => (h === 1 ? 'every hour' : `every ${h} hours`),
+  reminderSummarySet: (times) => `You'll get a reminder every day at ${times}.`,
+  reminderSummaryNone: "You won't get any check-in reminders.",
+  setTimesRemove: 'Remove',
 
-  homeTap: 'Tap the bubble to check in',
+  reminderOpening: 'Slow down. Take a few moments for yourself.', // 23 Dec (Maria): short screen after tapping a reminder, slowly appearing
+  homeTap: 'Tap any bubbles to check in', // 22 Dec (Maria), was "Tap the bubble to check in"
   // 7 Dec: spotlight on the main bubble, first Home after onboarding
   homeHintTitle: 'Your moment starts here',
-  homeHintBody: 'Whenever you want to check in, tap the bubble. Try it now.',
+  homeHintBody: 'Whenever you want to check in, tap any bubble. Try it now.', // 22 Dec (Maria), was "tap the bubble"
   homeHintClose: 'Not now',
   menuLink: 'Menu',
   menuTitle: 'Menu',
@@ -90,16 +112,15 @@ export const TEXTS = {
   specifyQuestion: 'Would you like to be more specific?', // 2 Dec
   specifySkip: 'Skip',
 
-  answerNope: "No, I'm good for now", // 2 Dec
+  answerNope: 'Not now', // 22 Dec (Maria, CTA consistency; was "No, I'm good for now")
   answerYes: 'Yes, please', // 2 Dec
 
   // S6: one intro line for all four groups, then the steps of one "under 1 min" practice
   quickIntro: "That's ok. You can practice later.\nHere is something you can do in the meantime.", // 2 Dec
-  quickContinue: 'Continue',
+  quickContinue: 'Continue', // no longer shown on S6 (22 Dec)
+  quickHome: 'End this session', // S6, same as S17 (Maria, 22 Dec; was "Go back to Home")
+  quickReminder: 'Set up a reminder for later', // S6, opens the reminder date and time (Maria, 22 Dec)
 
-  reminderAsk: 'Would you like a reminder to do a full practice later?', // 2 Dec (evening)
-  reminderAskYes: 'Yes, please', // 2 Dec
-  reminderAskNo: 'No, thanks', // 2 Dec
   thanksTitle: 'Thanks for checking in.', // S17 title (7 Dec, was "Thanks for recording!")
   thanksBody: "It's consistency that matters. Come back whenever you need a moment.", // 2 Dec (evening)
   anotherSessionAsk: 'Do you want a reminder for your next session?',
@@ -122,7 +143,7 @@ export const TEXTS = {
   reminderSave: 'Save reminder',
   reminderSetTitle: 'All good.', // S9b, shown about 3 s after saving a reminder
   reminderCancel: 'Cancel',
-  reminderCancelExisting: 'Cancel reminder', // S9a when changing an existing reminder: removes it
+  reminderCancelExisting: 'Delete reminder', // S9a when changing an existing reminder: removes it (22 Dec, was "Cancel reminder")
   reminderPast: 'Choose a date and time in the future.',
   // S9a quick choices (1 Dec)
   reminderIn30: 'In 30 min',
@@ -147,7 +168,7 @@ export const TEXTS = {
   settingsOpenPhoneSettings: 'Open iPhone Settings',
   settingsFrequency: 'Check-in reminders',
   settingsFrequencyNote: 'One reminder in each period, at a surprise moment.',
-  settingsOneOffNote: "One reminder you set yourself, when you can't practise right away.",
+  settingsOneOffNote: "One reminder you set yourself, when you can't practice right away.", // 22 Dec: US spelling as in the rest of the app
   settingsRepeatDaily: 'Repeat every day', // practice reminder (1 Dec)
   settingsAppearance: 'Appearance', // light-mode branch (1 Dec)
   lookTitle: 'Light or dark?', // S0c onboarding (7 Dec, was "Choose your look")
@@ -160,7 +181,7 @@ export const TEXTS = {
   settingsStartingAt: 'Starting at',
   settingsOneOff: 'Practice reminder',
   settingsOneOffNone: 'No practice reminder set.',
-  settingsOneOffSet: 'Set a practice reminder',
+  settingsOneOffSet: 'Set up a practice reminder', // 22 Dec (was "Set a practice reminder")
   settingsOneOffChange: 'Change practice reminder',
   settingsQuiet: 'Quiet hours',
   settingsStopAt: 'Reminders stop at',
@@ -194,7 +215,7 @@ export const GROUPS = [
       'Proud', 'Confident', 'Energised', 'Eager',
     ],
     explanation:
-      'Strong positive emotions carry a lot of energy. This is a good moment to let the feeling settle in your body.', // 7 Dec
+      'Strong positive emotions carry a lot of energy. This is a good moment to let the feeling settle in your body, so it stays with you longer.', // 16 Dec
     question: 'Would you like to make the most of it?', // 2 Dec
   },
   {
@@ -206,7 +227,7 @@ export const GROUPS = [
       'Serene', 'At ease', 'Secure', 'Fulfilled',
     ],
     explanation:
-      'You feel calm and steady. A short practice can help you come back to this state later.', // 7 Dec
+      'You feel calm and steady. A short practice can help you come back to this state more easily later.', // 16 Dec
     question: 'Would you like to take a moment to anchor this feeling?', // 2 Dec
   },
   {
@@ -214,164 +235,476 @@ export const GROUPS = [
     label: 'Low negative',
     colors: ['#684458', '#4C2F41'],
     emotions: [
-      'Sad', 'Tired', 'Bored', 'Lonely', 'Disappointed',
-      'Discouraged', 'Empty', 'Numb', 'Drained',
+      // 22 Dec (Maria): order set so long words sit in big bubbles (Discouraged in Drained's old bubble)
+      'Sad', 'Tired', 'Disappointed', 'Lonely', 'Bored',
+      'Drained', 'Empty', 'Numb', 'Discouraged',
     ],
     explanation:
       "Low emotions are part of life. You don't need to change them right away: acknowledging them is the first step.",
-    question: 'Would you like to soften this feeling a little?', // 7 Dec
+    question: 'Would you like a little support right now?', // 16 Dec
   },
   {
     id: 'strongNegative',
     label: 'Strong negative',
     colors: ['#864A66', '#5E3450'],
     emotions: [
-      'Angry', 'Anxious', 'Stressed', 'Frustrated', 'Overwhelmed',
-      'Afraid', 'Irritated', 'Restless', 'Jealous',
+      // 22 Dec: Overwhelmed moved out of the centre into a big bubble
+      'Angry', 'Anxious', 'Stressed', 'Frustrated', 'Afraid',
+      'Overwhelmed', 'Irritated', 'Restless', 'Jealous',
     ],
     explanation:
-      'Strong emotions often come first. Accepting and softly feeling them in your body can bring more ease.', // 7 Dec
-    question: 'Would you like to settle it a little?', // 2 Dec
+      'Strong emotions can feel like a lot at first. Accepting them and gently focusing on them in your body can bring more ease.', // 16 Dec
+    question: 'Would you like to soften this feeling a little?', // 16 Dec
   },
 ];
 
-// Approved techniques: names, single author and steps from table 3 of the Notion content page
-// (final, 22 Nov 2026; steps and two names updated from Maria's "Changes" column, 2 Dec 2026). Steps marked "to check" in Notion: doNothing (Midal), relax (Singer),
-// slowDown (source for Nestor not found; author kept as Thich Nhat Hanh).
-// under1 = under 1 min (quick practice, S6)
-// under5 = 2 to 5 min ("Under 5 min" on S7)
-// under15 = 6 to 15 min ("Around 15 min" on S7)
-const T = {
-  anchor: {
-    name: 'Notice where your happiness lives in the body',
-    by: 'Rick Hanson',
-    steps: [
-      'Think of a good moment that is happening now.',
-      'Stay with the feeling, and notice where it sits in your body.',
-      'Let the feeling settle, and allow it to become part of you.',
-    ],
-  },
-  list5: {
-    name: 'Notice 5 things you are grateful for right now',
-    by: 'Martin Seligman',
-    steps: [
-      'Name one thing you feel grateful for right now.',
-      'Notice why it matters to you.',
-      'Continue until you have five things.',
-    ],
-  },
-  gratitudeList: {
-    name: 'Write a gratitude list',
-    by: 'Martin Seligman',
-    steps: [
-      'Write down three good things you enjoyed today or yesterday.',
-      'Next to each one, write how it made you feel.',
-      'When you are finished, read your list slowly.',
-    ],
-  },
-  lovingKindness: {
-    name: 'Send loving kindness to yourself and others',
-    by: 'Sharon Salzberg',
-    steps: [
-      'Repeat silently: "May I be safe, happy and at ease."', // 7 Dec, as in Changes
-      'Think of someone you care about, and wish them the same.',
-      'Extend the same wish to someone you feel neutral about.',
-    ],
-  },
-  accept: {
-    name: 'Accept your negative emotions as part of life', // 9 Dec (was "as a part of life")
-    by: 'Kristin Neff',
-    steps: [
-      'Acknowledge the difficulty: "This is a difficult moment."',
-      'Remind yourself: "Struggle is part of life."',
-      'Repeat during the day whenever you need it.', // 2 Dec (evening)
-    ],
-  },
-  doNothing: {
-    name: 'Allow yourself to do nothing',
-    by: 'Fabrice Midal',
-    steps: [
-      'Notice what you are feeling right now.',
-      'Give yourself a few quiet moments, with nothing to do.',
-      'Stay here for one minute, without needing to feel differently.',
-    ],
-  },
-  observe: {
-    name: 'Observe the difficult feelings in your body',
-    by: 'Pema Chödrön',
-    steps: [
-      'Pause, and notice where the emotion sits in your body.',
-      'Breathe in and out while you stay with it, without trying to change it.',
-      'Let the feeling pass in its own time, without adding a story about it.',
-    ],
-  },
-  reframe: {
-    name: 'Reframe your negative thoughts',
-    by: 'Byron Katie',
-    steps: [
-      'Write down the stressful thought in one short sentence.',
-      'Ask yourself the four questions: Is it true? Can you know for certain that it is true? How do you react when you believe it? How would you feel without it?',
-      'Turn the thought around to its opposite, and find a real example that it is also true.',
-    ],
-  },
-  bodyScan: {
-    name: 'Notice your body, one part at a time', // 2 Dec (was "Do your body scan")
-    by: 'Jon Kabat-Zinn',
-    steps: [
-      'Sit or lie down. Close your eyes if that feels comfortable, and bring your attention to your body.',
-      'Move your attention slowly, one area at a time, from your feet upwards.',
-      'Notice your whole body, then open your eyes slowly.',
-    ],
-  },
-  cyclicSighing: {
-    name: 'Practice calming breath', // 2 Dec (was "Practise cyclic sighing")
-    by: 'Andrew Huberman',
-    steps: [
-      'Breathe in through your nose.',
-      'Take a second breath in, deeper, to fill your lungs fully.',
-      'Breathe out slowly through your mouth, letting all the air out. Continue for about 5 minutes. Stop and return to normal breathing if you feel dizzy.',
-    ],
-  },
-  relax: {
-    name: 'Relax your shoulders and chest area',
-    by: 'Michael Singer',
-    steps: [
-      'Allow your shoulders to drop.', // 7 Dec, as in Changes
-      'Open your chest, and let your breath move through it.',
-      'Release any tension, letting it pass through you and out.',
-    ],
-  },
-  slowDown: {
-    name: 'Slow down your breath and movements',
-    by: 'Thich Nhat Hanh',
-    steps: [
-      'Stand or sit, and take a moment to breathe.',
-      'Slow your movements down, and notice what you do with each one.',
-    ],
-  },
-};
-
+// Approved techniques (16 Dec 2026): from the Notion database "Approved techniques" (5.2),
+// reworked by Maria on 15 Dec. Each group and duration has its own steps.
+// under1 = under 1 min (quick practice, S6); under5 = 2 to 5 min ("Under 5 min" on S7);
+// under15 = 6 to 15 min ("Around 15 min" on S7). `note` = an unnumbered line shown under the steps.
 export const TECHNIQUES = {
-  strongPositive: {
-    under1: [T.anchor, T.list5],
-    under5: [T.anchor, T.gratitudeList, T.lovingKindness],
-    under15: [T.gratitudeList, T.lovingKindness],
+  "strongPositive": {
+    "under1": [
+      {
+        "name": "Notice things you are grateful for",
+        "by": "Martin Seligman",
+        "steps": [
+          "Name one thing you feel grateful for right now.",
+          "Reflect on why it matters to you.",
+          "If you have time, think of another thing to be grateful for."
+        ]
+      },
+      {
+        "name": "Send loving kindness to yourself and others",
+        "by": "Sharon Salzberg",
+        "steps": [
+          "Think of someone you care about.",
+          "Wish them love and happiness.",
+          "Repeat with as many people as you feel inspired to."
+        ]
+      },
+      {
+        "name": "Notice where your happiness lives in the body",
+        "by": "Rick Hanson",
+        "steps": [
+          "Focus on this moment that you are enjoying.",
+          "Notice where the positive feeling sits in your body.",
+          "Let the feeling spread through your body and settle in."
+        ]
+      }
+    ],
+    "under5": [
+      {
+        "name": "Notice things you are grateful for",
+        "by": "Martin Seligman",
+        "steps": [
+          "Name one thing you feel grateful for right now.",
+          "Reflect on why it matters to you.",
+          "Think of 4 more things that bring you joy."
+        ]
+      },
+      {
+        "name": "Send loving kindness to yourself and others",
+        "by": "Sharon Salzberg",
+        "steps": [
+          "Silently repeat several times: \"May my happiness and ease multiply.\"",
+          "Think of someone you care about, and wish them the same.",
+          "Extend the same wish to another person who comes to mind."
+        ]
+      },
+      {
+        "name": "Write a gratitude list",
+        "by": "Martin Seligman",
+        "steps": [
+          "Write down 3 things you love about your life and why they matter to you.",
+          "Write down another thing you intend to have and why.",
+          "When you are finished, read your list slowly, feeling grateful for what you have and for what you're moving towards."
+        ]
+      },
+      {
+        "name": "Notice where your happiness lives in the body",
+        "by": "Rick Hanson",
+        "steps": [
+          "Focus on this moment that you are enjoying.",
+          "Notice where the positive feeling sits in your body.",
+          "Let the feeling spread through your body and settle in."
+        ]
+      }
+    ],
+    "under15": [
+      {
+        "name": "Send loving kindness to yourself and others",
+        "by": "Sharon Salzberg",
+        "steps": [
+          "Silently repeat several times: \"May my happiness and ease multiply.\"",
+          "Think of someone you care about, and wish them the same.",
+          "Extend the same wish to another person who comes to mind.",
+          "Repeat with as many people as you like.",
+          "Stay with this deep sense of love inside you for several minutes."
+        ]
+      },
+      {
+        "name": "Write a gratitude list",
+        "by": "Martin Seligman",
+        "steps": [
+          "Write down 5 things you love about your life and why they matter to you.",
+          "Write down 2 other things you intend to have and why.",
+          "When you are finished, read your list slowly, feeling grateful for what you have and for what you're moving towards."
+        ]
+      }
+    ]
   },
-  lowPositive: {
-    under1: [T.anchor, T.list5],
-    under5: [T.anchor, T.gratitudeList, T.lovingKindness],
-    under15: [T.gratitudeList, T.lovingKindness],
+  "lowPositive": {
+    "under1": [
+      {
+        "name": "Send loving kindness to yourself and others",
+        "by": "Sharon Salzberg",
+        "steps": [
+          "Think of someone you care about.",
+          "Wish them love and happiness.",
+          "Repeat with as many people as you feel inspired to."
+        ]
+      },
+      {
+        "name": "Notice things you are grateful for",
+        "by": "Martin Seligman",
+        "steps": [
+          "Name one thing you feel grateful for right now.",
+          "Notice why it matters to you.",
+          "Continue until you have 5 things."
+        ]
+      },
+      {
+        "name": "Notice where your happiness lives in the body",
+        "by": "Rick Hanson",
+        "steps": [
+          "Focus on this moment and how comfortable you feel.",
+          "Notice where the positive feeling sits in your body.",
+          "Let the feeling spread through your body and settle in."
+        ]
+      }
+    ],
+    "under5": [
+      {
+        "name": "Write a gratitude list",
+        "by": "Martin Seligman",
+        "steps": [
+          "Write down 3 things you enjoyed today or yesterday.",
+          "Write down another thing you intend to have or experience and why.",
+          "When you are finished, read your list slowly, feeling grateful for what you have and for what you're moving towards."
+        ]
+      },
+      {
+        "name": "Send loving kindness to yourself and others",
+        "by": "Sharon Salzberg",
+        "steps": [
+          "Silently repeat several times: \"May my happiness and ease multiply.\"",
+          "Think of someone you care about, and wish them the same.",
+          "Extend the same wish to another person who comes to mind."
+        ]
+      },
+      {
+        "name": "Notice where your happiness lives in the body",
+        "by": "Rick Hanson",
+        "steps": [
+          "Focus on this moment and how comfortable you feel.",
+          "Notice where the positive feeling sits in your body.",
+          "Let the feeling spread through your body and settle in."
+        ]
+      }
+    ],
+    "under15": [
+      {
+        "name": "Write a gratitude list",
+        "by": "Martin Seligman",
+        "steps": [
+          "Write down 5 things you enjoyed today or yesterday.",
+          "Write down 2 other things you intend to have or experience and why.",
+          "When you are finished, read your list slowly, feeling grateful for what you have and for what you're moving towards."
+        ]
+      },
+      {
+        "name": "Send loving kindness to yourself and others",
+        "by": "Sharon Salzberg",
+        "steps": [
+          "Silently repeat several times: \"May my happiness and ease multiply.\"",
+          "Think of someone you care about, and wish them the same.",
+          "Extend the same wish to another person who comes to mind.",
+          "Repeat with as many people as you like.",
+          "Stay with this deep sense of love inside you for several minutes."
+        ]
+      }
+    ]
   },
-  lowNegative: {
-    under1: [T.accept, T.doNothing, T.list5],
-    under5: [T.observe, T.reframe, T.accept, T.lovingKindness],
-    under15: [T.observe, T.reframe, T.bodyScan, T.lovingKindness],
+  "lowNegative": {
+    "under1": [
+      {
+        "name": "Allow yourself to do nothing",
+        "by": "Fabrice Midal",
+        "steps": [
+          "Notice what you are feeling right now.",
+          "Give yourself a few quiet moments, with nothing to do.",
+          "Stay here for a couple of moments, without needing to feel differently."
+        ]
+      },
+      {
+        "name": "Send loving kindness to yourself and others",
+        "by": "Sharon Salzberg",
+        "steps": [
+          "Repeat silently: \"May I be safe, happy and at ease.\"",
+          "Stay with this feeling of love and support for yourself as you continue your day."
+        ]
+      },
+      {
+        "name": "Accept your negative emotions as part of life",
+        "by": "Kristin Neff",
+        "steps": [
+          "Acknowledge and name the negative feeling in this moment.",
+          "Remind yourself that difficult feelings are part of life.",
+          "Repeat during the day whenever you need it."
+        ]
+      },
+      {
+        "name": "Reframe your negative thoughts",
+        "by": "Byron Katie",
+        "steps": [
+          "Name one negative thought that disturbs you in the moment.",
+          "Challenge it and ask yourself if you know for sure that it is true.",
+          "Think of one piece of evidence, no matter how small, that a better outcome or conclusion is possible."
+        ]
+      },
+      {
+        "name": "Notice your body, one part at a time",
+        "by": "Jon Kabat-Zinn",
+        "steps": [
+          "Actively move your fingers and wrists.",
+          "Focus on your hands for several moments and notice the warmth or tingling in them.",
+          "Stay with this feeling as you continue your day."
+        ]
+      },
+      {
+        "name": "Notice things you can appreciate",
+        "by": "Martin Seligman",
+        "steps": [
+          "Find one thing around you that you appreciate right now, however small.",
+          "Notice why it matters to you.",
+          "If you have time, find another thing to be grateful for."
+        ]
+      }
+    ],
+    "under5": [
+      {
+        "name": "Allow yourself to do nothing",
+        "by": "Fabrice Midal",
+        "steps": [
+          "Notice what you are feeling right now.",
+          "Give yourself a few quiet moments, with nothing to do.",
+          "Stay here for several minutes, without needing to feel differently."
+        ]
+      },
+      {
+        "name": "Send loving kindness to yourself and others",
+        "by": "Sharon Salzberg",
+        "steps": [
+          "Silently repeat several times: \"May I be safe, happy and at ease.\"",
+          "Think of someone you care about, and wish them the same.",
+          "Extend the same wish to another person who comes to mind."
+        ]
+      },
+      {
+        "name": "Reframe your negative thoughts",
+        "by": "Byron Katie",
+        "steps": [
+          "Name and write down one negative thought that disturbs you in the moment.",
+          "Ask yourself 3 questions: Can I know for certain that it is true? How do I react when I believe it? How would I feel if the opposite were true?",
+          "Write down at least one piece of evidence that the opposite might also be true."
+        ]
+      },
+      {
+        "name": "Notice your body, one part at a time",
+        "by": "Jon Kabat-Zinn",
+        "steps": [
+          "Sit or lie down.",
+          "Close your eyes if that feels comfortable, and bring your attention to your body.",
+          "Find one area that feels tense or painful.",
+          "Focus on it for a while without any judgement and relax it as much as possible."
+        ]
+      },
+      {
+        "name": "Notice things you can appreciate",
+        "by": "Martin Seligman",
+        "steps": [
+          "Find one thing around you that you appreciate right now, however small.",
+          "Notice why it matters to you.",
+          "Think of 4 more things you appreciate."
+        ]
+      },
+      {
+        "name": "Observe the difficult feelings in your body",
+        "by": "Pema Chödrön",
+        "steps": [
+          "Pause, and notice where the negative emotion sits in your body.",
+          "Breathe in and out while you stay with the physical sensation, without trying to change it.",
+          "Let the feeling pass in its own time, without adding a story about it."
+        ]
+      }
+    ],
+    "under15": [
+      {
+        "name": "Send loving kindness to yourself and others",
+        "by": "Sharon Salzberg",
+        "steps": [
+          "Silently repeat several times: \"May I be safe, happy and at ease.\"",
+          "Think of someone you care about, and wish them the same.",
+          "Extend the same wish to another person who comes to mind."
+        ]
+      },
+      {
+        "name": "Reframe your negative thoughts",
+        "by": "Byron Katie",
+        "steps": [
+          "Name and write down one negative thought that disturbs you in the moment.",
+          "Ask yourself 3 questions: Can I know for certain that it is true? How do I react when I believe it? How would I feel if the opposite were true?",
+          "Write down at least one piece of evidence that the opposite might also be true.",
+          "Repeat with 2 more thoughts."
+        ]
+      },
+      {
+        "name": "Notice your body, one part at a time",
+        "by": "Jon Kabat-Zinn",
+        "steps": [
+          "Sit or lie down.",
+          "Close your eyes if that feels comfortable, and bring your attention to your body.",
+          "Move your attention slowly, one area at a time, from your feet upwards.",
+          "If an area feels tense or painful, stay with it a bit longer without any judgement and relax it as much as possible.",
+          "Scan your whole body, then open your eyes slowly."
+        ]
+      },
+      {
+        "name": "Observe the difficult feelings in your body",
+        "by": "Pema Chödrön",
+        "steps": [
+          "Pause, and notice where the emotion sits in your body.",
+          "Breathe in and out while you stay with the physical sensation, without trying to change it.",
+          "Let the feeling pass in its own time, without adding a story about it."
+        ]
+      }
+    ]
   },
-  strongNegative: {
-    under1: [T.cyclicSighing, T.relax, T.slowDown],
-    under5: [T.cyclicSighing, T.slowDown, T.observe],
-    under15: [T.observe, T.bodyScan],
-  },
+  "strongNegative": {
+    "under1": [
+      {
+        "name": "Practice calming breath",
+        "by": "Andrew Huberman",
+        "steps": [
+          "Breathe in through your nose.",
+          "Take a second breath in, deeper, to fill your lungs fully.",
+          "Breathe out slowly through your mouth, letting all the air out.",
+          "Repeat 5 times."
+        ],
+        "note": "Stop and return to normal breathing if you feel dizzy."
+      },
+      {
+        "name": "Notice your body, one part at a time",
+        "by": "Jon Kabat-Zinn",
+        "steps": [
+          "Actively move your fingers and wrists.",
+          "Focus on your hands for several moments and notice the warmth or tingling in them.",
+          "Stay with this feeling as you continue your day."
+        ]
+      },
+      {
+        "name": "Slow down your breath and movements",
+        "by": "Thich Nhat Hanh",
+        "steps": [
+          "Stand or sit, and take a moment to breathe.",
+          "Intentionally slow down your movements and your breath.",
+          "Continue your day at a slower pace."
+        ]
+      },
+      {
+        "name": "Relax your shoulders and chest area",
+        "by": "Michael Singer",
+        "steps": [
+          "Allow your shoulders to drop.",
+          "Open your chest and let your breath move through it.",
+          "Release any tension in your shoulders, chest, and back."
+        ]
+      }
+    ],
+    "under5": [
+      {
+        "name": "Practice calming breath",
+        "by": "Andrew Huberman",
+        "steps": [
+          "Breathe in through your nose.",
+          "Take a second breath in, deeper, to fill your lungs fully.",
+          "Breathe out slowly through your mouth, letting all the air out.",
+          "Continue for about 5 minutes."
+        ],
+        "note": "Stop and return to normal breathing if you feel dizzy."
+      },
+      {
+        "name": "Notice your body, one part at a time",
+        "by": "Jon Kabat-Zinn",
+        "steps": [
+          "Sit or lie down.",
+          "Close your eyes if that feels comfortable, and bring your attention to your body.",
+          "Find one area that feels tense or painful.",
+          "Focus on it for a while without any judgement and relax it as much as possible."
+        ]
+      },
+      {
+        "name": "Slow down your breath and movements",
+        "by": "Thich Nhat Hanh",
+        "steps": [
+          "Stand or sit, and take a moment to breathe.",
+          "Intentionally slow down your movements and your breath.",
+          "For the next several minutes, do what you need to do while focusing on being slow."
+        ]
+      },
+      {
+        "name": "Relax your shoulders and chest area",
+        "by": "Michael Singer",
+        "steps": [
+          "Allow your shoulders to drop.",
+          "Open your chest and let your breath move through it.",
+          "Take several minutes to gradually release any tension in your shoulders, chest, and back."
+        ]
+      },
+      {
+        "name": "Observe the difficult feelings in your body",
+        "by": "Pema Chödrön",
+        "steps": [
+          "Pause, and notice where the negative emotion sits in your body.",
+          "Breathe in and out while you stay with the physical sensation, without trying to change it.",
+          "Let the feeling pass in its own time, without adding a story about it."
+        ]
+      }
+    ],
+    "under15": [
+      {
+        "name": "Notice your body, one part at a time",
+        "by": "Jon Kabat-Zinn",
+        "steps": [
+          "Sit or lie down.",
+          "Close your eyes if that feels comfortable, and bring your attention to your body.",
+          "Move your attention slowly, one area at a time, from your feet upwards.",
+          "If an area feels tense or painful, stay with it a bit longer without any judgement and relax it as much as possible.",
+          "Scan your whole body, then open your eyes slowly."
+        ]
+      },
+      {
+        "name": "Observe the difficult feelings in your body",
+        "by": "Pema Chödrön",
+        "steps": [
+          "Pause, and notice where the emotion sits in your body.",
+          "Breathe in and out while you stay with the physical sensation, without trying to change it.",
+          "Let the feeling pass in its own time, without adding a story about it."
+        ]
+      }
+    ]
+  }
 };
 
 // Default timer length (minutes) for each choice on S7.
