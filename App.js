@@ -2753,8 +2753,7 @@ export default function App() {
           {/* Intro in pink, so the practice name is the only title (27 Nov) */}
           {/* 2 Dec (evening): intro in the text colour, like the other explanations (was accent blue) */}
           <Text style={[styles.body, styles.m0, styles.center]}>{TEXTS.quickIntro}</Text>
-          <Gap h={16} />
-          <Title style={[styles.m0, { color: C.accent }]}>{session.technique.name}</Title>
+          {/* 24 Dec (Maria): no practice name here, too much text on this screen */}
           <Gap h={16} />
           <View style={[styles.card, styles.m0]}>
             <Steps steps={session.technique.steps} note={session.technique.note} />
