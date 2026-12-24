@@ -3116,12 +3116,11 @@ export default function App() {
             />
           </View>
 
-          {/* Card 4: beta feedback */}
+          {/* Card 4 (24 Dec): About, replaces the beta survey card before the App Store release */}
           <View style={styles.settingsCard}>
-            <Text style={[styles.subtitle, styles.cardHeading]}>{TEXTS.settingsBeta}</Text>
-            <Gap h={2} />
-            <Button label={TEXTS.feedbackButton} onPress={openFeedback} />
-            {message ? <Text style={styles.warning}>{message}</Text> : null}
+            <Text style={[styles.subtitle, styles.cardHeading]}>{TEXTS.settingsAbout}</Text>
+            <Text style={[styles.small, { marginBottom: 12 }]}>{TEXTS.notMedicalAdvice}</Text>
+            <Button label={TEXTS.privacyButton} kind="secondary" onPress={() => Linking.openURL(CONFIG.privacyUrl).catch(() => {})} />
           </View>
 
           {/* 8 Dec: studio name (Maria Pushkina is the seller on the App Store) */}

@@ -12,7 +12,9 @@ export const CONFIG = {
   posthogHost: 'https://eu.i.posthog.com',
   // Link to the beta feedback form (for example a Tally or Google Form). Empty = button shows a message.
   // Tally form "Mousse beta: your feedback", set on 5 Dec 2026 (replaces the Notion form of 27 Nov).
-  feedbackUrl: 'https://tally.so/r/jeQ1A4',
+  feedbackUrl: 'https://tally.so/r/jeQ1A4', // no longer shown in the app (24 Dec, survey card removed)
+  // Privacy policy (public Notion page), linked from Settings > About (24 Dec 2026)
+  privacyUrl: 'https://flint-art-165.notion.site/Mousse-Privacy-policy-42fec6d3977a81f1bfc0e05675c6272a',
   // Test tools: "Test: remind me in 10 seconds" (S9a) and "Reset the app" (S12).
   // false for the beta build (decided 22 Nov 2026); set to true while testing.
   showTestTools: false, // false in the TestFlight build (5 Dec 2026); true only for local testing
@@ -95,7 +97,7 @@ export const TEXTS = {
   menuResources: 'Resources', // 7 Dec, coming after the beta
   madeBy: 'Made by MousseApp', // 8 Dec, bottom of Settings
   menuSettings: 'Settings',
-  menuSoon: 'Coming after the beta',
+  menuSoon: 'Coming soon', // 24 Dec: no more "beta" in the app (was 'Coming after the beta')
 
   checkInQuestion: 'Take a deep breath in.\nHow are you feeling?',
   afterQuestion: 'How are you feeling after the practice?',
@@ -188,7 +190,11 @@ export const TEXTS = {
   settingsFrom: 'From', // Settings, daily reminders: "From 09:00 to 22:00"
   settingsTo: 'to',
   settingsSound: 'Sound',
-  settingsBeta: 'Beta',
+  settingsBeta: 'Beta', // no longer shown (24 Dec)
+  // 24 Dec 2026: Settings card that replaces the beta card (wording to be confirmed by Maria)
+  settingsAbout: 'About',
+  privacyButton: 'Privacy policy',
+  notMedicalAdvice: `${APP_NAME} supports everyday wellbeing. It is not medical advice and does not replace care from a health professional.`,
 
   feedbackButton: 'Take the beta survey (4 min)', // 8 Dec (was "Send feedback"): clearly the survey, not TestFlight's Send Feedback
   feedbackNotSet: 'The feedback form is not set up yet.',
