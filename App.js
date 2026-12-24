@@ -2649,7 +2649,7 @@ export default function App() {
               { label: TEXTS.menuVisionBoard, soon: true },
               { label: TEXTS.menuResources, soon: true }, // 7 Dec
               { label: TEXTS.menuSettings, onPress: () => { setMessage(''); setNotifMessage(''); setScreen('settings'); } },
-            ].map((item) => (
+            ].filter((item) => !item.soon).map((item) => ( // 24 Dec (Maria): unfinished items hidden until they exist
               <Pressable
                 key={item.label}
                 disabled={item.soon}

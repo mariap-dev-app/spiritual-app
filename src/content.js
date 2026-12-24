@@ -107,7 +107,7 @@ export const TEXTS = {
   afterSame: 'The same',
   afterWorse: 'A little less settled', // 2 Dec
   // S15 note (2 Dec): saved with the check-in; shown in the mood tracker until the journal exists
-  afterNotePlaceholder: 'You can write here a note about things you noticed or realised. It will appear in your Journal.', // 7 Dec
+  afterNotePlaceholder: 'You can write here a note about things you noticed or realised.', // 24 Dec: Journal mention removed until the Journal exists
   afterContinue: 'Save', // 7 Dec (was Continue)
   afterNoteLabel: 'Note',
 
