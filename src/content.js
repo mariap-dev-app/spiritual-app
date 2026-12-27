@@ -885,10 +885,11 @@ export const TECHNIQUES = {
         "name": "Tense and release your muscles",
         "by": "Edmund Jacobson",
         "steps": [
-          "Sit or lie down comfortably. Skip any area that hurts.",
+          "Sit or lie down comfortably.",
           "Make tight fists for 5 seconds, then let go and notice the difference for about 10 seconds. Repeat once.",
           "Lift your shoulders to your ears for 5 seconds, then drop them and notice the difference for about 10 seconds. Repeat once.",
-          "Scrunch your face for 5 seconds, then relax it and notice the difference for about 10 seconds. Repeat once."
+          "Scrunch your face for 5 seconds, then relax it and notice the difference for about 10 seconds. Repeat once.",
+          "Skip any area that hurts."
         ]
       }
     ],
@@ -929,10 +930,11 @@ export const TECHNIQUES = {
         "by": "Edmund Jacobson",
         "steps": [
           "Sit or lie down comfortably.",
-          "Start with your feet: tense the muscles for about 5 seconds. Skip any area that hurts.",
+          "Start with your feet: tense the muscles for about 5 seconds.",
           "Release them all at once, and notice the difference for about 10 seconds.",
           "Move up through your body in the same way: legs, belly, hands, arms, shoulders, then face.",
-          "Finish by noticing how relaxed your whole body feels."
+          "Finish by noticing how relaxed your whole body feels.",
+          "Skip any area that hurts."
         ]
       },
       {
