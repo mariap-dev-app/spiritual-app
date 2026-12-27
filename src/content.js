@@ -955,6 +955,34 @@ export const TECHNIQUES = {
 // 27 Dec 2026 (Maria): techniques renamed in Notion ("Used techniques with steps").
 // Check-ins saved before then keep the old name on the phone, so the mood tracker
 // shows the new name instead.
+// 27 Dec 2026 (Maria): the two practices proposed together must come from two different categories.
+// Categories from the Category column of the Notion table "Techniques by author" (matched by author and technique).
+// "Focus on a calming word" may still change category: edit it here.
+export const TECHNIQUE_CATEGORIES = {
+  'Accept your difficult emotions': 'Acceptance/ feeling the feelings',
+  'Allow yourself to do nothing': 'Acceptance/ feeling the feelings',
+  'Ask yourself if you can let go': 'Acceptance/ feeling the feelings',
+  'Name what you feel': 'Acceptance/ feeling the feelings',
+  'Observe difficult feelings in your body': 'Acceptance/ feeling the feelings',
+  'Slow down your breath and movements': 'Acceptance/ feeling the feelings',
+  'Bring attention to your body': 'Body scan/ Body relaxation',
+  'Feel happiness in your body': 'Body scan/ Body relaxation',
+  'Relax your shoulders and chest': 'Body scan/ Body relaxation',
+  'Talk your body into calm': 'Body scan/ Body relaxation',
+  'Tense and release your muscles': 'Body scan/ Body relaxation',
+  'Focus on a calming word': 'Breathing',
+  'Practice calming breath': 'Breathing',
+  'Imagine your future self': 'Gratitude',
+  'Notice what you are grateful for': 'Gratitude',
+  'Notice what you can appreciate': 'Gratitude',
+  'Write a gratitude list': 'Gratitude',
+  'Pause and widen your attention': 'Guided meditation',
+  'Write about your future self': 'Journaling',
+  'Write freely about your feelings': 'Journaling',
+  'Question your negative thoughts': 'Positive reframe',
+  'Send kindness to yourself and others': 'Sending love',
+};
+
 export const RENAMED_TECHNIQUES = {
   'Notice things you are grateful for': 'Notice what you are grateful for',
   'Notice things you can appreciate': 'Notice what you can appreciate',

@@ -37,6 +37,7 @@ import {
   DEFAULT_MINUTES,
   GROUPS,
   RENAMED_TECHNIQUES,
+  TECHNIQUE_CATEGORIES,
   TECHNIQUES,
   TEXTS,
 } from './src/content';
@@ -543,6 +544,15 @@ function pickRandom(list, count) {
     [copy[i], copy[j]] = [copy[j], copy[i]];
   }
   return copy.slice(0, count);
+}
+
+// 27 Dec 2026 (Maria): pick two random practices from two different categories when possible.
+function pickTwoCategories(list) {
+  const [first, ...rest] = pickRandom(list, list.length);
+  if (!first) return [];
+  const cat = (t) => TECHNIQUE_CATEGORIES[t.name] || t.name;
+  const second = rest.find((t) => cat(t) !== cat(first)) || rest[0];
+  return second ? [first, second] : [first];
 }
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -2779,7 +2789,7 @@ export default function App() {
               label={choice.label}
               onPress={() => {
                 // ⚙️ Select two technique options (random) from the table
-                const options = pickRandom(TECHNIQUES[session.group][choice.key], 2);
+                const options = pickTwoCategories(TECHNIQUES[session.group][choice.key]);
                 setSession((s) => ({ ...s, timeChoice: choice.key, options }));
                 setScreen('options');
               }}
