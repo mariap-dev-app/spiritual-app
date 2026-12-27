@@ -264,6 +264,7 @@ export const GROUPS = [
   },
 ];
 
+// 27 Dec 2026: 11 new techniques added from the Notion tab "Go techniques: draft steps".
 // Approved techniques (16 Dec 2026): from the Notion database "Approved techniques" (5.2),
 // reworked by Maria on 15 Dec. Each group and duration has its own steps.
 // under1 = under 1 min (quick practice, S6); under5 = 2 to 5 min ("Under 5 min" on S7);
@@ -335,6 +336,26 @@ export const TECHNIQUES = {
           "Notice where the positive feeling sits in your body.",
           "Let the feeling spread through your body and settle in."
         ]
+      },
+      {
+        "name": "Write about your future self",
+        "by": "Nicole LePera",
+        "steps": [
+          "Choose one small habit or quality your future self has.",
+          "Write: \"Today I am practising...\" and complete the sentence.",
+          "Write how this change allows you to feel now, for example: \"This change allows me to feel calm.\"",
+          "Write one thing you are grateful for today."
+        ]
+      },
+      {
+        "name": "Imagine your future self",
+        "by": "Joe Dispenza",
+        "steps": [
+          "Sit, close your eyes and take a few slow breaths.",
+          "Picture the person you want to become, living the life you want.",
+          "Feel gratitude and joy now, as if it had already happened.",
+          "Stay with this for a few minutes, then open your eyes."
+        ]
       }
     ],
     "under15": [
@@ -356,6 +377,30 @@ export const TECHNIQUES = {
           "Write down 5 things you love about your life and why they matter to you.",
           "Write down 2 other things you intend to have and why.",
           "When you are finished, read your list slowly, feeling grateful for what you have and for what you're moving towards."
+        ]
+      },
+      {
+        "name": "Write about your future self",
+        "by": "Nicole LePera",
+        "steps": [
+          "Choose one habit or quality your future self has.",
+          "Write: \"Today I am practising...\" and complete the sentence.",
+          "Write when in your day you will practise it.",
+          "Write how this change allows you to feel now, for example: \"This change allows me to feel calm.\"",
+          "Write: \"I am grateful for the chance to create a new experience for myself.\"",
+          "Come back tomorrow for a new entry: change happens one day at a time."
+        ]
+      },
+      {
+        "name": "Imagine your future self",
+        "by": "Joe Dispenza",
+        "steps": [
+          "Sit comfortably, close your eyes and slow down your breath.",
+          "Let go of your usual thoughts, worries and plans for a moment.",
+          "Picture the person you intend to become: how you think, act and feel.",
+          "Feel gratitude and joy now, as if this future had already happened.",
+          "Stay with this gratitude and joy for several minutes, and let your body take it in.",
+          "Before you open your eyes, think of one way to live as this person today."
         ]
       }
     ]
@@ -388,6 +433,15 @@ export const TECHNIQUES = {
           "Notice where the positive feeling sits in your body.",
           "Let the feeling spread through your body and settle in."
         ]
+      },
+      {
+        "name": "Turn your attention inward",
+        "by": "Sam Harris",
+        "steps": [
+          "Rest your attention on what you see or hear right now.",
+          "Turn your attention around and look for the one who is seeing or hearing.",
+          "Notice what you find."
+        ]
       }
     ],
     "under5": [
@@ -417,6 +471,27 @@ export const TECHNIQUES = {
           "Notice where the positive feeling sits in your body.",
           "Let the feeling spread through your body and settle in."
         ]
+      },
+      {
+        "name": "Write about your future self",
+        "by": "Nicole LePera",
+        "steps": [
+          "Choose one small habit or quality your future self has.",
+          "Write: \"Today I am practising...\" and complete the sentence.",
+          "Write how this change allows you to feel now, for example: \"This change allows me to feel calm.\"",
+          "Write one thing you are grateful for today."
+        ]
+      },
+      {
+        "name": "Turn your attention inward",
+        "by": "Sam Harris",
+        "steps": [
+          "Sit comfortably and rest your attention on what you see or hear.",
+          "Let sights and sounds come and go, without naming them.",
+          "Then turn your attention around and look for the one who is aware.",
+          "Notice what you find, or don't find, and rest there.",
+          "When thoughts pull you away, gently look again."
+        ]
       }
     ],
     "under15": [
@@ -438,6 +513,17 @@ export const TECHNIQUES = {
           "Extend the same wish to another person who comes to mind.",
           "Repeat with as many people as you like.",
           "Stay with this deep sense of love inside you for several minutes."
+        ]
+      },
+      {
+        "name": "Write about your future self",
+        "by": "Nicole LePera",
+        "steps": [
+          "Choose one habit or quality your future self has.",
+          "Write: \"Today I am practising...\" and complete the sentence.",
+          "Write when in your day you will practise it.",
+          "Write how this change allows you to feel now, for example: \"This change allows me to feel calm.\"",
+          "Write: \"I am grateful for the chance to create a new experience for myself.\""
         ]
       }
     ]
@@ -496,6 +582,24 @@ export const TECHNIQUES = {
           "Notice why it matters to you.",
           "If you have time, find another thing to be grateful for."
         ]
+      },
+      {
+        "name": "Name what you feel",
+        "by": "Dan Siegel",
+        "steps": [
+          "Pause and notice what is going on inside you.",
+          "Name the emotion in one or two words: \"this is sadness\", \"this is disappointment\".",
+          "Take a breath and notice if the intensity has shifted."
+        ]
+      },
+      {
+        "name": "Focus on a calming word",
+        "by": "Herbert Benson",
+        "steps": [
+          "Choose a word or short phrase that describes what you need right now, such as \"peace\" or \"calm\".",
+          "Focus on this word and feeling for several moments.",
+          "Come back to this word whenever you need as you go about your day."
+        ]
       }
     ],
     "under5": [
@@ -553,6 +657,27 @@ export const TECHNIQUES = {
           "Breathe in and out while you stay with the physical sensation, without trying to change it.",
           "Let the feeling pass in its own time, without adding a story about it."
         ]
+      },
+      {
+        "name": "Focus on a calming word",
+        "by": "Herbert Benson",
+        "steps": [
+          "Choose a word or short phrase that describes what you need right now, such as \"peace\" or \"calm\".",
+          "Focus on this word and feeling for several moments.",
+          "Welcome other words associated with this word if they come to your mind.",
+          "Come back to this word whenever you need as you go about your day."
+        ]
+      },
+      {
+        "name": "Pause and widen your attention",
+        "by": "Mark Williams; Zindel Segal; John Teasdale",
+        "steps": [
+          "Sit upright and close your eyes if that feels comfortable.",
+          "For about a minute, notice what is here: your thoughts, feelings and body sensations, without changing them.",
+          "For the next minute, gather your attention on your breath, following each inhale and exhale.",
+          "For the last minute, widen your attention to your whole body, including your posture and face.",
+          "Open your eyes and carry this wider awareness into the next moment."
+        ]
       }
     ],
     "under15": [
@@ -593,6 +718,28 @@ export const TECHNIQUES = {
           "Pause, and notice where the emotion sits in your body.",
           "Breathe in and out while you stay with the physical sensation, without trying to change it.",
           "Let the feeling pass in its own time, without adding a story about it."
+        ]
+      },
+      {
+        "name": "Talk your body into calm",
+        "by": "Johannes Heinrich Schultz",
+        "steps": [
+          "Sit or lie down, and close your eyes.",
+          "Silently repeat \"My arms are heavy\" several times, while noticing your arms.",
+          "Repeat \"My arms are warm\", and notice any warmth.",
+          "Repeat \"My heartbeat is calm and regular\".",
+          "Repeat \"My breathing is calm\", and let it settle on its own.",
+          "To finish, bend and stretch your arms, take a deep breath and open your eyes."
+        ]
+      },
+      {
+        "name": "Write freely about your feelings",
+        "by": "James Pennebaker",
+        "steps": [
+          "Find a quiet place and sit with a piece of paper and a pen.",
+          "Write about your deepest thoughts and feelings about something difficult on your mind.",
+          "Keep going without stopping, and don't worry about spelling, grammar or style.",
+          "Stop when you feel ready. The text is only for you: keep it or throw it away."
         ]
       }
     ]
@@ -635,6 +782,43 @@ export const TECHNIQUES = {
           "Allow your shoulders to drop.",
           "Open your chest and let your breath move through it.",
           "Release any tension in your shoulders, chest, and back."
+        ]
+      },
+      {
+        "name": "Ask yourself if you can let go",
+        "by": "Hale Dwoskin",
+        "steps": [
+          "Notice what you are feeling right now, and welcome it as best you can.",
+          "Ask yourself: \"Could I let this go?\"",
+          "Then ask: \"Would I?\" and \"When?\" Any honest answer is fine, even \"no\".",
+          "Check how you feel, and repeat the questions if the emotion is still strong."
+        ]
+      },
+      {
+        "name": "Ride out a strong urge",
+        "by": "G. Alan Marlatt; Sarah Bowen",
+        "steps": [
+          "When a strong urge comes, pause before acting on it.",
+          "Notice where you feel it in your body, and what it is like: tightness, heat, pressure.",
+          "Breathe and watch it like a wave, letting it rise and fall without acting on it."
+        ]
+      },
+      {
+        "name": "Name what you feel",
+        "by": "Dan Siegel",
+        "steps": [
+          "Pause and notice what is going on inside you.",
+          "Name the emotion in one or two words: \"this is anger\", \"this is fear\".",
+          "Take a breath and notice if the intensity has shifted."
+        ]
+      },
+      {
+        "name": "Focus on a calming word",
+        "by": "Herbert Benson",
+        "steps": [
+          "Choose a word or short phrase that describes what you need right now, such as \"peace\" or \"calm\".",
+          "Focus on this word and feeling for several moments.",
+          "Come back to this word whenever you need as you go about your day."
         ]
       }
     ],
@@ -686,6 +870,38 @@ export const TECHNIQUES = {
           "Breathe in and out while you stay with the physical sensation, without trying to change it.",
           "Let the feeling pass in its own time, without adding a story about it."
         ]
+      },
+      {
+        "name": "Ride out a strong urge",
+        "by": "G. Alan Marlatt; Sarah Bowen",
+        "steps": [
+          "When a strong urge comes, pause and sit down if you can.",
+          "Notice where you feel it in your body, and what it is like: tightness, heat, pressure.",
+          "Breathe into that area and watch the urge rise, peak and fall, like a wave.",
+          "Ride the wave until it passes, without acting on it or pushing it away.",
+          "Notice how you feel once it has gone."
+        ]
+      },
+      {
+        "name": "Focus on a calming word",
+        "by": "Herbert Benson",
+        "steps": [
+          "Choose a word or short phrase that describes what you need right now, such as \"peace\" or \"calm\".",
+          "Focus on this word and feeling for several moments.",
+          "Welcome other words associated with this word if they come to your mind.",
+          "Come back to this word whenever you need as you go about your day."
+        ]
+      },
+      {
+        "name": "Pause and widen your attention",
+        "by": "Mark Williams; Zindel Segal; John Teasdale",
+        "steps": [
+          "Sit upright and close your eyes if that feels comfortable.",
+          "For about a minute, notice what is here: your thoughts, feelings and body sensations, without changing them.",
+          "For the next minute, gather your attention on your breath, following each inhale and exhale.",
+          "For the last minute, widen your attention to your whole body, including your posture and face.",
+          "Open your eyes and carry this wider awareness into the next moment."
+        ]
       }
     ],
     "under15": [
@@ -707,6 +923,39 @@ export const TECHNIQUES = {
           "Pause, and notice where the emotion sits in your body.",
           "Breathe in and out while you stay with the physical sensation, without trying to change it.",
           "Let the feeling pass in its own time, without adding a story about it."
+        ]
+      },
+      {
+        "name": "Talk your body into calm",
+        "by": "Johannes Heinrich Schultz",
+        "steps": [
+          "Sit or lie down, and close your eyes.",
+          "Silently repeat \"My arms are heavy\" several times, while noticing your arms.",
+          "Repeat \"My arms are warm\", and notice any warmth.",
+          "Repeat \"My heartbeat is calm and regular\".",
+          "Repeat \"My breathing is calm\", and let it settle on its own.",
+          "To finish, bend and stretch your arms, take a deep breath and open your eyes."
+        ]
+      },
+      {
+        "name": "Tense and release your muscles",
+        "by": "Edmund Jacobson",
+        "steps": [
+          "Sit or lie down comfortably.",
+          "Start with your feet: tense the muscles for about 5 seconds.",
+          "Release them all at once, and notice the difference for about 10 seconds.",
+          "Move up through your body in the same way: legs, belly, hands, arms, shoulders, then face.",
+          "Finish by noticing how relaxed your whole body feels."
+        ]
+      },
+      {
+        "name": "Write freely about your feelings",
+        "by": "James Pennebaker",
+        "steps": [
+          "Find a quiet place and sit with a piece of paper and a pen.",
+          "Write about your deepest thoughts and feelings about something difficult on your mind.",
+          "Keep going without stopping, and don't worry about spelling, grammar or style.",
+          "Stop when you feel ready. The text is only for you: keep it or throw it away."
         ]
       }
     ]
