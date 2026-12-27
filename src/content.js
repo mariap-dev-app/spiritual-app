@@ -233,7 +233,7 @@ export const GROUPS = [
       'Serene', 'At ease', 'Secure', 'Fulfilled',
     ],
     explanation:
-      'You feel calm and steady. A short practice can help you come back to this state more easily later.', // 16 Dec
+      'You feel calm and steady. The more often you pause to notice this state, the easier it can become to return to it after a difficult moment.', // 27 Dec (Maria)
     question: 'Would you like to take a moment to anchor this feeling?', // 2 Dec
   },
   {
