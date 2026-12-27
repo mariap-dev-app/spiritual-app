@@ -808,7 +808,8 @@ export const TECHNIQUES = {
           "Make tight fists for 5 seconds, then let go.",
           "Lift your shoulders to your ears for 5 seconds, then drop them.",
           "Scrunch your face for 5 seconds, then relax it and notice the difference."
-        ]
+        ],
+        "note": "Skip any area that hurts."
       }
     ],
     "under5": [
@@ -888,9 +889,9 @@ export const TECHNIQUES = {
           "Sit or lie down comfortably.",
           "Make tight fists for 5 seconds, then let go and notice the difference for about 10 seconds. Repeat once.",
           "Lift your shoulders to your ears for 5 seconds, then drop them and notice the difference for about 10 seconds. Repeat once.",
-          "Scrunch your face for 5 seconds, then relax it and notice the difference for about 10 seconds. Repeat once.",
-          "Skip any area that hurts."
-        ]
+          "Scrunch your face for 5 seconds, then relax it and notice the difference for about 10 seconds. Repeat once."
+        ],
+        "note": "Skip any area that hurts."
       }
     ],
     "under15": [
@@ -933,9 +934,9 @@ export const TECHNIQUES = {
           "Start with your feet: tense the muscles for about 5 seconds.",
           "Release them all at once, and notice the difference for about 10 seconds.",
           "Move up through your body in the same way: legs, belly, hands, arms, shoulders, then face.",
-          "Finish by noticing how relaxed your whole body feels.",
-          "Skip any area that hurts."
-        ]
+          "Finish by noticing how relaxed your whole body feels."
+        ],
+        "note": "Skip any area that hurts."
       },
       {
         "name": "Write freely about your feelings",
