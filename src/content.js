@@ -957,7 +957,7 @@ export const TECHNIQUES = {
 // shows the new name instead.
 // 27 Dec 2026 (Maria): the two practices proposed together must come from two different categories.
 // Categories from the Category column of the Notion table "Techniques by author" (matched by author and technique).
-// "Focus on a calming word" may still change category: edit it here.
+// Edit a category here if it changes in Notion.
 export const TECHNIQUE_CATEGORIES = {
   'Accept your difficult emotions': 'Acceptance/ feeling the feelings',
   'Allow yourself to do nothing': 'Acceptance/ feeling the feelings',
@@ -970,7 +970,7 @@ export const TECHNIQUE_CATEGORIES = {
   'Relax your shoulders and chest': 'Body scan/ Body relaxation',
   'Talk your body into calm': 'Body scan/ Body relaxation',
   'Tense and release your muscles': 'Body scan/ Body relaxation',
-  'Focus on a calming word': 'Breathing',
+  'Focus on a calming word': 'No-thought/ stillness', // 27 Dec (Maria)
   'Practice calming breath': 'Breathing',
   'Imagine your future self': 'Gratitude',
   'Notice what you are grateful for': 'Gratitude',
