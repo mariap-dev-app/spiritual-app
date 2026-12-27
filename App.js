@@ -3074,6 +3074,10 @@ export default function App() {
           {/* Card 2: daily (random) reminders, with when they start and stop */}
           <View style={styles.settingsCard}>
             <Text style={[styles.subtitle, styles.cardHeading]}>{TEXTS.settingsFrequency}</Text>
+            {/* 27 Dec (Maria): say in words which reminders are set, as in onboarding */}
+            <View style={styles.reminderSummary}>
+              <Text style={[styles.body, styles.m0, { fontSize: 15, lineHeight: 22 }]}>{reminderSummary(settings)}</Text>
+            </View>
             {/* 23 Dec (Maria): random times or set times */}
             <Segmented
               options={[
@@ -3504,7 +3508,7 @@ function makeStyles() {
   // 23 Dec (Maria): two-part switch for random or set times
   seg: { flexDirection: 'row', backgroundColor: C.surfaceSoft, borderWidth: 1, borderColor: C.surfaceBorder, borderRadius: 24, padding: 4 },
   segItem: { flex: 1, minHeight: 40, borderRadius: 20, justifyContent: 'center', paddingHorizontal: 6 },
-  segOn: { backgroundColor: C.segThumb, borderWidth: 1, borderColor: C.selectedBorder },
+  segOn: { backgroundColor: C.selected, borderWidth: 1.5, borderColor: C.selectedBorder }, // 27 Dec (Maria): light blue like the selected pills (white was invisible on white)
   segTextOn: { fontWeight: '600' },
   reminderSummary: { backgroundColor: C.selected, borderRadius: 16, paddingVertical: 12, paddingHorizontal: 16, marginBottom: 12 }, // 28 Nov: no bold when selected (it made the labels wrap); the fill and outline show the choice
 });
