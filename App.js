@@ -36,6 +36,7 @@ import {
   CONSISTENT_DAY_CHECKINS,
   DEFAULT_MINUTES,
   GROUPS,
+  RENAMED_TECHNIQUES,
   TECHNIQUES,
   TEXTS,
 } from './src/content';
@@ -1863,7 +1864,7 @@ function MoodTracker({ checkins }) {
                         {formatTime(new Date(c.createdAt))} · {groupById(c.group)?.label}
                         {c.emotion ? ` (${c.emotion})` : ''}
                       </Text>
-                      <Text style={styles.small}>Practice: {c.technique}</Text>
+                      <Text style={styles.small}>Practice: {RENAMED_TECHNIQUES[c.technique] || c.technique}</Text>
                       {c.path === 'B' ? (
                         <Text style={styles.small}>
                           {c.completed === true

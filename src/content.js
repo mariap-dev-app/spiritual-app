@@ -272,7 +272,7 @@ export const TECHNIQUES = {
   "strongPositive": {
     "under1": [
       {
-        "name": "Notice things you are grateful for",
+        "name": "Notice what you are grateful for",
         "by": "Martin Seligman",
         "steps": [
           "Name one thing you feel grateful for right now.",
@@ -281,7 +281,7 @@ export const TECHNIQUES = {
         ]
       },
       {
-        "name": "Send loving kindness to yourself and others",
+        "name": "Send kindness to yourself and others",
         "by": "Sharon Salzberg",
         "steps": [
           "Think of someone you care about.",
@@ -290,7 +290,7 @@ export const TECHNIQUES = {
         ]
       },
       {
-        "name": "Notice where your happiness lives in the body",
+        "name": "Feel happiness in your body",
         "by": "Rick Hanson",
         "steps": [
           "Focus on this moment that you are enjoying.",
@@ -301,7 +301,7 @@ export const TECHNIQUES = {
     ],
     "under5": [
       {
-        "name": "Notice things you are grateful for",
+        "name": "Notice what you are grateful for",
         "by": "Martin Seligman",
         "steps": [
           "Name one thing you feel grateful for right now.",
@@ -310,7 +310,7 @@ export const TECHNIQUES = {
         ]
       },
       {
-        "name": "Send loving kindness to yourself and others",
+        "name": "Send kindness to yourself and others",
         "by": "Sharon Salzberg",
         "steps": [
           "Silently repeat several times: \"May my happiness and ease multiply.\"",
@@ -328,7 +328,7 @@ export const TECHNIQUES = {
         ]
       },
       {
-        "name": "Notice where your happiness lives in the body",
+        "name": "Feel happiness in your body",
         "by": "Rick Hanson",
         "steps": [
           "Focus on this moment that you are enjoying.",
@@ -339,7 +339,7 @@ export const TECHNIQUES = {
     ],
     "under15": [
       {
-        "name": "Send loving kindness to yourself and others",
+        "name": "Send kindness to yourself and others",
         "by": "Sharon Salzberg",
         "steps": [
           "Silently repeat several times: \"May my happiness and ease multiply.\"",
@@ -363,7 +363,7 @@ export const TECHNIQUES = {
   "lowPositive": {
     "under1": [
       {
-        "name": "Send loving kindness to yourself and others",
+        "name": "Send kindness to yourself and others",
         "by": "Sharon Salzberg",
         "steps": [
           "Think of someone you care about.",
@@ -372,7 +372,7 @@ export const TECHNIQUES = {
         ]
       },
       {
-        "name": "Notice things you are grateful for",
+        "name": "Notice what you are grateful for",
         "by": "Martin Seligman",
         "steps": [
           "Name one thing you feel grateful for right now.",
@@ -381,7 +381,7 @@ export const TECHNIQUES = {
         ]
       },
       {
-        "name": "Notice where your happiness lives in the body",
+        "name": "Feel happiness in your body",
         "by": "Rick Hanson",
         "steps": [
           "Focus on this moment and how comfortable you feel.",
@@ -401,7 +401,7 @@ export const TECHNIQUES = {
         ]
       },
       {
-        "name": "Send loving kindness to yourself and others",
+        "name": "Send kindness to yourself and others",
         "by": "Sharon Salzberg",
         "steps": [
           "Silently repeat several times: \"May my happiness and ease multiply.\"",
@@ -410,7 +410,7 @@ export const TECHNIQUES = {
         ]
       },
       {
-        "name": "Notice where your happiness lives in the body",
+        "name": "Feel happiness in your body",
         "by": "Rick Hanson",
         "steps": [
           "Focus on this moment and how comfortable you feel.",
@@ -430,7 +430,7 @@ export const TECHNIQUES = {
         ]
       },
       {
-        "name": "Send loving kindness to yourself and others",
+        "name": "Send kindness to yourself and others",
         "by": "Sharon Salzberg",
         "steps": [
           "Silently repeat several times: \"May my happiness and ease multiply.\"",
@@ -454,7 +454,7 @@ export const TECHNIQUES = {
         ]
       },
       {
-        "name": "Send loving kindness to yourself and others",
+        "name": "Send kindness to yourself and others",
         "by": "Sharon Salzberg",
         "steps": [
           "Repeat silently: \"May I be safe, happy and at ease.\"",
@@ -462,7 +462,7 @@ export const TECHNIQUES = {
         ]
       },
       {
-        "name": "Accept your negative emotions as part of life",
+        "name": "Accept your difficult emotions",
         "by": "Kristin Neff",
         "steps": [
           "Acknowledge and name the negative feeling in this moment.",
@@ -471,7 +471,7 @@ export const TECHNIQUES = {
         ]
       },
       {
-        "name": "Reframe your negative thoughts",
+        "name": "Question your negative thoughts",
         "by": "Byron Katie",
         "steps": [
           "Name one negative thought that disturbs you in the moment.",
@@ -480,7 +480,7 @@ export const TECHNIQUES = {
         ]
       },
       {
-        "name": "Notice your body, one part at a time",
+        "name": "Bring attention to your body",
         "by": "Jon Kabat-Zinn",
         "steps": [
           "Actively move your fingers and wrists.",
@@ -489,7 +489,7 @@ export const TECHNIQUES = {
         ]
       },
       {
-        "name": "Notice things you can appreciate",
+        "name": "Notice what you can appreciate",
         "by": "Martin Seligman",
         "steps": [
           "Find one thing around you that you appreciate right now, however small.",
@@ -509,7 +509,7 @@ export const TECHNIQUES = {
         ]
       },
       {
-        "name": "Send loving kindness to yourself and others",
+        "name": "Send kindness to yourself and others",
         "by": "Sharon Salzberg",
         "steps": [
           "Silently repeat several times: \"May I be safe, happy and at ease.\"",
@@ -518,7 +518,7 @@ export const TECHNIQUES = {
         ]
       },
       {
-        "name": "Reframe your negative thoughts",
+        "name": "Question your negative thoughts",
         "by": "Byron Katie",
         "steps": [
           "Name and write down one negative thought that disturbs you in the moment.",
@@ -527,7 +527,7 @@ export const TECHNIQUES = {
         ]
       },
       {
-        "name": "Notice your body, one part at a time",
+        "name": "Bring attention to your body",
         "by": "Jon Kabat-Zinn",
         "steps": [
           "Sit or lie down.",
@@ -537,7 +537,7 @@ export const TECHNIQUES = {
         ]
       },
       {
-        "name": "Notice things you can appreciate",
+        "name": "Notice what you can appreciate",
         "by": "Martin Seligman",
         "steps": [
           "Find one thing around you that you appreciate right now, however small.",
@@ -546,7 +546,7 @@ export const TECHNIQUES = {
         ]
       },
       {
-        "name": "Observe the difficult feelings in your body",
+        "name": "Observe difficult feelings in your body",
         "by": "Pema Chödrön",
         "steps": [
           "Pause, and notice where the negative emotion sits in your body.",
@@ -557,7 +557,7 @@ export const TECHNIQUES = {
     ],
     "under15": [
       {
-        "name": "Send loving kindness to yourself and others",
+        "name": "Send kindness to yourself and others",
         "by": "Sharon Salzberg",
         "steps": [
           "Silently repeat several times: \"May I be safe, happy and at ease.\"",
@@ -566,7 +566,7 @@ export const TECHNIQUES = {
         ]
       },
       {
-        "name": "Reframe your negative thoughts",
+        "name": "Question your negative thoughts",
         "by": "Byron Katie",
         "steps": [
           "Name and write down one negative thought that disturbs you in the moment.",
@@ -576,7 +576,7 @@ export const TECHNIQUES = {
         ]
       },
       {
-        "name": "Notice your body, one part at a time",
+        "name": "Bring attention to your body",
         "by": "Jon Kabat-Zinn",
         "steps": [
           "Sit or lie down.",
@@ -587,7 +587,7 @@ export const TECHNIQUES = {
         ]
       },
       {
-        "name": "Observe the difficult feelings in your body",
+        "name": "Observe difficult feelings in your body",
         "by": "Pema Chödrön",
         "steps": [
           "Pause, and notice where the emotion sits in your body.",
@@ -611,7 +611,7 @@ export const TECHNIQUES = {
         "note": "Stop and return to normal breathing if you feel dizzy."
       },
       {
-        "name": "Notice your body, one part at a time",
+        "name": "Bring attention to your body",
         "by": "Jon Kabat-Zinn",
         "steps": [
           "Actively move your fingers and wrists.",
@@ -629,7 +629,7 @@ export const TECHNIQUES = {
         ]
       },
       {
-        "name": "Relax your shoulders and chest area",
+        "name": "Relax your shoulders and chest",
         "by": "Michael Singer",
         "steps": [
           "Allow your shoulders to drop.",
@@ -651,7 +651,7 @@ export const TECHNIQUES = {
         "note": "Stop and return to normal breathing if you feel dizzy."
       },
       {
-        "name": "Notice your body, one part at a time",
+        "name": "Bring attention to your body",
         "by": "Jon Kabat-Zinn",
         "steps": [
           "Sit or lie down.",
@@ -670,7 +670,7 @@ export const TECHNIQUES = {
         ]
       },
       {
-        "name": "Relax your shoulders and chest area",
+        "name": "Relax your shoulders and chest",
         "by": "Michael Singer",
         "steps": [
           "Allow your shoulders to drop.",
@@ -679,7 +679,7 @@ export const TECHNIQUES = {
         ]
       },
       {
-        "name": "Observe the difficult feelings in your body",
+        "name": "Observe difficult feelings in your body",
         "by": "Pema Chödrön",
         "steps": [
           "Pause, and notice where the negative emotion sits in your body.",
@@ -690,7 +690,7 @@ export const TECHNIQUES = {
     ],
     "under15": [
       {
-        "name": "Notice your body, one part at a time",
+        "name": "Bring attention to your body",
         "by": "Jon Kabat-Zinn",
         "steps": [
           "Sit or lie down.",
@@ -701,7 +701,7 @@ export const TECHNIQUES = {
         ]
       },
       {
-        "name": "Observe the difficult feelings in your body",
+        "name": "Observe difficult feelings in your body",
         "by": "Pema Chödrön",
         "steps": [
           "Pause, and notice where the emotion sits in your body.",
@@ -711,6 +711,21 @@ export const TECHNIQUES = {
       }
     ]
   }
+};
+
+// 27 Dec 2026 (Maria): techniques renamed in Notion ("Used techniques with steps").
+// Check-ins saved before then keep the old name on the phone, so the mood tracker
+// shows the new name instead.
+export const RENAMED_TECHNIQUES = {
+  'Notice things you are grateful for': 'Notice what you are grateful for',
+  'Notice things you can appreciate': 'Notice what you can appreciate',
+  'Send loving kindness to yourself and others': 'Send kindness to yourself and others',
+  'Notice where your happiness lives in the body': 'Feel happiness in your body',
+  'Accept your negative emotions as part of life': 'Accept your difficult emotions',
+  'Reframe your negative thoughts': 'Question your negative thoughts',
+  'Notice your body, one part at a time': 'Bring attention to your body',
+  'Observe the difficult feelings in your body': 'Observe difficult feelings in your body',
+  'Relax your shoulders and chest area': 'Relax your shoulders and chest',
 };
 
 // Default timer length (minutes) for each choice on S7.
