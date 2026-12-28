@@ -33,9 +33,9 @@ export function journalItems(checkins, entries) {
   return [...notes, ...own].sort((a, b) => timeOf(b.at) - timeOf(a.at));
 }
 
-// The practice to show with an entry: none if a full practice was chosen but never started.
+// The practice to show with a check-in or an entry: only if its timer went to the end
+// (Maria, 28 Dec). After "Not now" the app saves the short practice it displays, without
+// knowing whether the person did it, so that one is never shown as done.
 export function practiceDone(checkin) {
-  if (!checkin || !checkin.technique) return null;
-  if (checkin.path === 'B' && checkin.completed == null) return null;
-  return checkin.technique;
+  return checkin && checkin.completed === true ? checkin.technique || null : null;
 }

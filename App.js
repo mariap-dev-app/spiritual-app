@@ -1877,14 +1877,11 @@ function MoodTracker({ checkins }) {
                         {formatTime(new Date(c.createdAt))} · {groupById(c.group)?.label}
                         {c.emotion ? ` (${c.emotion})` : ''}
                       </Text>
-                      <Text style={styles.small}>Practice: {RENAMED_TECHNIQUES[c.technique] || c.technique}</Text>
-                      {c.path === 'B' ? (
+                      {/* 28 Dec (Maria): a practice shows only when its timer went to the end */}
+                      {practiceDone(c) ? <Text style={styles.small}>Practice: {techniqueLabel(practiceDone(c))}</Text> : null}
+                      {practiceDone(c) ? (
                         <Text style={styles.small}>
-                          {c.completed === true
-                            ? `Done, ${Math.round((c.timeSpentSec || 0) / 60)} min`
-                            : c.completed === false
-                            ? `Stopped after ${Math.round((c.timeSpentSec || 0) / 60)} min`
-                            : 'Not started'}
+                          {`Done, ${Math.round((c.timeSpentSec || 0) / 60)} min`}
                           {c.afterChange
                             ? ` · After: ${{ better: TEXTS.afterBetter, same: TEXTS.afterSame, worse: TEXTS.afterWorse }[c.afterChange]}`
                             : c.afterGroup
@@ -1909,24 +1906,6 @@ function MoodTracker({ checkins }) {
 const AFTER_LABEL = { better: TEXTS.afterBetter, same: TEXTS.afterSame, worse: TEXTS.afterWorse };
 const stateLabel = (c) => `${groupById(c.group)?.label || ''}${c.emotion ? ` (${c.emotion})` : ''}`;
 const techniqueLabel = (name) => RENAMED_TECHNIQUES[name] || name;
-
-// The state's bubble, or a pencil for an entry that isn't linked to a check-in
-function JournalMark({ checkin }) {
-  if (checkin) {
-    return (
-      <View style={styles.journalMark}>
-        <SoapBubble size={26} tint={BUBBLE_TINT[checkin.group] || BUBBLE_TINT.blue} showSpot={false} />
-      </View>
-    );
-  }
-  return (
-    <View style={styles.journalMark}>
-      <Svg width={26} height={26} viewBox="0 0 24 24">
-        <Path d="M5 19 L6 15 L16 5 L19 8 L9 18 Z M14 7 L17 10" stroke={C.accent} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" fill="none" />
-      </Svg>
-    </View>
-  );
-}
 
 function JournalList({ items, month, onMonth, onWrite, onOpen }) {
   const shown = items.filter((item) => {
@@ -1969,12 +1948,9 @@ function JournalList({ items, month, onMonth, onWrite, onOpen }) {
                 accessibilityRole="button"
                 style={({ pressed }) => [styles.entry, styles.journalCard, pressed && { opacity: 0.6 }]}
               >
-                <View style={styles.journalHead}>
-                  <JournalMark checkin={item.checkin} />
-                  <Text style={[styles.entryTitle, { flex: 1 }]}>
-                    {formatTime(new Date(item.at))} · {item.checkin ? stateLabel(item.checkin) : TEXTS.journalFree}
-                  </Text>
-                </View>
+                <Text style={styles.entryTitle}>
+                  {formatTime(new Date(item.at))} · {item.checkin ? stateLabel(item.checkin) : TEXTS.journalFree}
+                </Text>
                 <Text style={[styles.body, styles.m0]} numberOfLines={4}>{item.text}</Text>
                 {practice ? <Text style={styles.small}>Practice: {techniqueLabel(practice)}</Text> : null}
               </Pressable>
@@ -2018,10 +1994,7 @@ function JournalEntry({ item, onEdit, onDelete }) {
       <Gap h={10} />
       {c ? (
         <View style={[styles.entry, styles.journalCard]}>
-          <View style={styles.journalHead}>
-            <JournalMark checkin={c} />
-            <Text style={[styles.entryTitle, { flex: 1 }]}>{stateLabel(c)}</Text>
-          </View>
+          <Text style={styles.entryTitle}>{stateLabel(c)}</Text>
           {practice ? row('Practice', techniqueLabel(practice)) : null}
           {AFTER_LABEL[c.afterChange] ? row('After', AFTER_LABEL[c.afterChange]) : null}
         </View>
@@ -3799,8 +3772,6 @@ function makeStyles() {
   calendarDay: { color: C.text, fontSize: 14, fontWeight: '600' },
   noteInput: { minHeight: 96, borderWidth: 1, borderColor: C.line, borderRadius: 16, padding: 14, fontSize: 16, lineHeight: 22, color: C.text, textAlignVertical: 'top' },
   journalCard: { gap: 8, paddingVertical: 16, paddingHorizontal: 18 },
-  journalHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  journalMark: { width: 26, height: 26 },
   journalRow: { flexDirection: 'row', gap: 12 },
   journalRowLabel: { width: 64, lineHeight: 24 },
   journalInput: { backgroundColor: C.surface, lineHeight: 24 },
