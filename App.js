@@ -1387,14 +1387,17 @@ function CheckinStage({ phase, question, onTapBubble, onPick, hint, onBubbleRect
           <BreathingBubble restartKey={phase} breathing={phase !== 'home'} />
         </Pressable>
       </Animated.View>
-      <Animated.View
-        pointerEvents={phase === 'checkin' ? 'auto' : 'none'}
-        style={[styles.bubbleGrid, styles.bubbleGrid2, { opacity: fade, transform: [{ translateY: rise }] }]}
-      >
-        {GROUPS.map((g) => (
-          <Bubble key={g.id} label={g.label} groupId={g.id} onPress={() => onPick(g.id)} />
-        ))}
-      </Animated.View>
+      {/* 28 Dec (Maria, TestFlight): the four groups are removed on Home instead of only made
+          invisible, because the iPhone sometimes kept showing them after the check-in */}
+      {phase === 'checkin' ? (
+        <Animated.View
+          style={[styles.bubbleGrid, styles.bubbleGrid2, { opacity: fade, transform: [{ translateY: rise }] }]}
+        >
+          {GROUPS.map((g) => (
+            <Bubble key={g.id} label={g.label} groupId={g.id} onPress={() => onPick(g.id)} />
+          ))}
+        </Animated.View>
+      ) : null}
     </>
   );
 }
