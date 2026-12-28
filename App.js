@@ -5,10 +5,12 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
+  Alert,
   AppState,
   Animated,
   Easing,
   Image,
+  Keyboard,
   Linking,
   Pressable as RNPressable,
   ScrollView,
@@ -41,6 +43,7 @@ import {
   TECHNIQUES,
   TEXTS,
 } from './src/content';
+import { checkinToLink, journalItems, practiceDone } from './src/journal';
 
 // ---------- Notifications setup ----------
 
@@ -497,7 +500,7 @@ async function askPermission() {
 
 // ---------- Storage ----------
 
-const KEYS = { settings: 'settings_v2', checkins: 'checkins_v2' };
+const KEYS = { settings: 'settings_v2', checkins: 'checkins_v2', journal: 'journal_v1' };
 const DEFAULT_SETTINGS = {
   onboarded: false,
   homeHintSeen: false, // 7 Dec: the spotlight on the main bubble shows once, on the first Home after onboarding
@@ -1901,6 +1904,176 @@ function MoodTracker({ checkins }) {
   );
 }
 
+// ---------- Journal (28 Dec 2026, from the drawing "Mousse Journal page") ----------
+
+const AFTER_LABEL = { better: TEXTS.afterBetter, same: TEXTS.afterSame, worse: TEXTS.afterWorse };
+const stateLabel = (c) => `${groupById(c.group)?.label || ''}${c.emotion ? ` (${c.emotion})` : ''}`;
+const techniqueLabel = (name) => RENAMED_TECHNIQUES[name] || name;
+
+// The state's bubble, or a pencil for an entry that isn't linked to a check-in
+function JournalMark({ checkin }) {
+  if (checkin) {
+    return (
+      <View style={styles.journalMark}>
+        <SoapBubble size={26} tint={BUBBLE_TINT[checkin.group] || BUBBLE_TINT.blue} showSpot={false} />
+      </View>
+    );
+  }
+  return (
+    <View style={styles.journalMark}>
+      <Svg width={26} height={26} viewBox="0 0 24 24">
+        <Path d="M5 19 L6 15 L16 5 L19 8 L9 18 Z M14 7 L17 10" stroke={C.accent} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      </Svg>
+    </View>
+  );
+}
+
+function JournalList({ items, month, onMonth, onWrite, onOpen }) {
+  const shown = items.filter((item) => {
+    const d = new Date(item.at);
+    return d.getFullYear() === month.getFullYear() && d.getMonth() === month.getMonth();
+  });
+  const days = [];
+  shown.forEach((item) => {
+    const k = dayKey(new Date(item.at));
+    const last = days[days.length - 1];
+    if (last && last.k === k) last.items.push(item);
+    else days.push({ k, items: [item] });
+  });
+  const move = (step) => onMonth(new Date(month.getFullYear(), month.getMonth() + step, 1));
+  return (
+    <>
+      <Title>{TEXTS.journalTitle}</Title>
+      <Gap h={10} />
+      <Button label={TEXTS.journalWrite} onPress={onWrite} />
+      <Gap h={8} />
+      <View style={styles.monthRow}>
+        <Pressable onPress={() => move(-1)} hitSlop={8} accessibilityRole="button" accessibilityLabel="Previous month">
+          <Text style={styles.monthNav}>‹</Text>
+        </Pressable>
+        <Text style={[styles.subtitle, styles.m0]}>{month.toLocaleString('en-GB', { month: 'long', year: 'numeric' })}</Text>
+        <Pressable onPress={() => move(1)} hitSlop={8} accessibilityRole="button" accessibilityLabel="Next month">
+          <Text style={styles.monthNav}>›</Text>
+        </Pressable>
+      </View>
+      {days.length ? null : <Text style={[styles.body, styles.center, { marginTop: 24 }]}>{TEXTS.journalMonthEmpty}</Text>}
+      {days.map((day) => (
+        <View key={day.k} style={{ marginTop: 12 }}>
+          <Text style={[styles.small, { marginBottom: 4 }]}>{formatDay(new Date(day.items[0].at))}</Text>
+          {day.items.map((item) => {
+            const practice = practiceDone(item.checkin);
+            return (
+              <Pressable
+                key={item.key}
+                onPress={() => onOpen(item.key)}
+                accessibilityRole="button"
+                style={({ pressed }) => [styles.entry, styles.journalCard, pressed && { opacity: 0.6 }]}
+              >
+                <View style={styles.journalHead}>
+                  <JournalMark checkin={item.checkin} />
+                  <Text style={[styles.entryTitle, { flex: 1 }]}>
+                    {formatTime(new Date(item.at))} · {item.checkin ? stateLabel(item.checkin) : TEXTS.journalFree}
+                  </Text>
+                </View>
+                <Text style={[styles.body, styles.m0]} numberOfLines={4}>{item.text}</Text>
+                {practice ? <Text style={styles.small}>Practice: {techniqueLabel(practice)}</Text> : null}
+              </Pressable>
+            );
+          })}
+        </View>
+      ))}
+    </>
+  );
+}
+
+function JournalEmpty({ onWrite }) {
+  return (
+    <>
+      <View style={{ width: 150, height: 150, alignSelf: 'center' }}>
+        <SoapBubble size={150} />
+      </View>
+      <Title>{TEXTS.journalEmptyTitle}</Title>
+      <Gap h={16} />
+      <Text style={[styles.body, styles.m0, styles.center, { paddingHorizontal: 32 }]}>{TEXTS.journalEmptyBody}</Text>
+      <View style={styles.after}>
+        <Button label={TEXTS.journalWrite} onPress={onWrite} />
+      </View>
+    </>
+  );
+}
+
+function JournalEntry({ item, onEdit, onDelete }) {
+  const c = item.checkin;
+  const practice = practiceDone(c);
+  const at = new Date(item.at);
+  const row = (label, value) => (
+    <View style={styles.journalRow}>
+      <Text style={[styles.small, styles.journalRowLabel]}>{label}</Text>
+      <Text style={[styles.body, styles.m0, { flex: 1 }]}>{value}</Text>
+    </View>
+  );
+  return (
+    <>
+      <Title>{`${formatDay(at)}, ${formatTime(at)}`}</Title>
+      <Gap h={10} />
+      {c ? (
+        <View style={[styles.entry, styles.journalCard]}>
+          <View style={styles.journalHead}>
+            <JournalMark checkin={c} />
+            <Text style={[styles.entryTitle, { flex: 1 }]}>{stateLabel(c)}</Text>
+          </View>
+          {practice ? row('Practice', techniqueLabel(practice)) : null}
+          {AFTER_LABEL[c.afterChange] ? row('After', AFTER_LABEL[c.afterChange]) : null}
+        </View>
+      ) : null}
+      <View style={styles.entry}>
+        <Text style={[styles.body, styles.m0]}>{item.text}</Text>
+      </View>
+      <View style={styles.after}>
+        <Button label={TEXTS.journalEdit} kind="secondary" onPress={onEdit} />
+        <Pressable onPress={onDelete} accessibilityRole="button" style={({ pressed }) => [styles.buttonLink, pressed && { opacity: 0.6 }]}>
+          <Text style={[styles.buttonTextLink, { color: C.warning }]}>{TEXTS.journalDelete}</Text>
+        </Pressable>
+      </View>
+    </>
+  );
+}
+
+// New entry, or an existing one being edited. The writing space gets shorter while the
+// keyboard is open, so that Save stays visible above it.
+function JournalWriter({ draft, onChange, onSave }) {
+  const { height } = useWindowDimensions();
+  const [keyboard, setKeyboard] = useState(0);
+  useEffect(() => {
+    const show = Keyboard.addListener('keyboardWillShow', (e) => setKeyboard(e.endCoordinates.height));
+    const hide = Keyboard.addListener('keyboardWillHide', () => setKeyboard(0));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
+  const at = new Date(draft.at);
+  return (
+    <>
+      <Title>{TEXTS.journalQuestion}</Title>
+      <Gap h={8} />
+      <Text style={[styles.small, styles.center]}>{`${formatDay(at)}, ${formatTime(at)}`}</Text>
+      <Gap h={16} />
+      <TextInput
+        style={[styles.noteInput, styles.journalInput, { height: Math.max(140, Math.min(400, height - keyboard - 330)) }]}
+        multiline
+        value={draft.text}
+        onChangeText={onChange}
+        placeholder={TEXTS.journalPlaceholder}
+        placeholderTextColor={C.accent}
+        accessibilityLabel={TEXTS.journalQuestion}
+      />
+      <Gap h={16} />
+      <Button label={TEXTS.journalSave} onPress={onSave} disabled={!draft.text.trim()} />
+    </>
+  );
+}
+
 // Every screen change fades the new screen in (1.4 s), with no movement, over the
 // background that stays in place. Home and the check-in share one key: no fade between them.
 function ScreenFadeInner({ children }) {
@@ -1937,6 +2110,11 @@ export default function App() {
   const [checkins, setCheckins] = useState([]);
   const [screen, setScreen] = useState('home');
   const [session, setSession] = useState({});
+  // Journal (28 Dec): entries written on the Journal page; notes after a practice stay in the check-ins
+  const [journal, setJournal] = useState([]);
+  const [journalMonth, setJournalMonth] = useState(new Date());
+  const [journalOpen, setJournalOpen] = useState(null); // key of the entry being read
+  const [journalDraft, setJournalDraft] = useState(null); // { at, text, saved, item }; item: the entry being edited
   const [reminderReturn, setReminderReturn] = useState('home');
   const [reminderDraft, setReminderDraft] = useState(new Date());
   const [reminderOrigin, setReminderOrigin] = useState('settings');
@@ -1956,6 +2134,7 @@ export default function App() {
   const reduceMotion = useReduceMotion();
 
   const checkinsRef = useRef([]);
+  const journalRef = useRef([]);
   const settingsRef = useRef(DEFAULT_SETTINGS);
   const handledResponses = useRef(new Set());
 
@@ -2035,6 +2214,9 @@ export default function App() {
       startAmbient();
       await cancelOldNotifications(s.reminder?.id);
       const c = await loadJSON(KEYS.checkins, []);
+      const entries = await loadJSON(KEYS.journal, []);
+      journalRef.current = entries;
+      setJournal(entries);
       if (s.onboarded) s.randomPlan = await planRandomReminders(s, { checkins: c });
       settingsRef.current = s;
       setSettings(s);
@@ -2115,6 +2297,81 @@ export default function App() {
     checkinsRef.current = next;
     setCheckins(next);
     saveJSON(KEYS.checkins, next);
+  };
+
+  // ----- Journal -----
+  const saveJournal = (next) => {
+    journalRef.current = next;
+    setJournal(next);
+    saveJSON(KEYS.journal, next);
+  };
+
+  const openJournal = () => {
+    setJournalMonth(new Date());
+    setScreen('journal');
+  };
+
+  const writeEntry = () => {
+    // Text left unsaved (for example when a reminder was tapped while writing) is still there
+    const kept = journalDraft && !journalDraft.item ? journalDraft.text : '';
+    setJournalDraft({ at: new Date().toISOString(), text: kept, saved: '', item: null });
+    setScreen('journalWrite');
+  };
+
+  const editEntry = (item) => {
+    setJournalDraft({ at: item.at, text: item.text, saved: item.text, item });
+    setScreen('journalWrite');
+  };
+
+  const saveDraft = () => {
+    const { at, item } = journalDraft;
+    const text = journalDraft.text.trim();
+    if (!text) return;
+    if (!item) {
+      const linked = checkinToLink(checkinsRef.current, at);
+      saveJournal([...journalRef.current, { id: newId(), createdAt: at, text, checkinId: linked ? linked.id : null }]);
+      setJournalMonth(new Date(at));
+    } else if (item.source === 'note') {
+      updateRecord(item.id, { afterNote: text });
+    } else {
+      saveJournal(journalRef.current.map((e) => (e.id === item.id ? { ...e, text } : e)));
+    }
+    Keyboard.dismiss();
+    setJournalDraft(null);
+    setScreen(item ? 'journalEntry' : 'journal');
+  };
+
+  // Back or Home while writing: ask first if there is text that isn't saved
+  const leaveDraft = (leave) => {
+    const go = () => {
+      setJournalDraft(null);
+      leave();
+    };
+    Keyboard.dismiss();
+    if (!journalDraft || journalDraft.text.trim() === journalDraft.saved.trim()) {
+      go();
+      return;
+    }
+    Alert.alert(TEXTS.journalLeaveTitle, TEXTS.journalLeaveBody, [
+      { text: TEXTS.journalLeaveStay, style: 'cancel' },
+      { text: TEXTS.journalLeaveGo, style: 'destructive', onPress: go },
+    ]);
+  };
+
+  const deleteEntry = (item) => {
+    Alert.alert(TEXTS.journalDeleteTitle, TEXTS.journalDeleteBody, [
+      { text: TEXTS.journalDeleteCancel, style: 'cancel' },
+      {
+        text: TEXTS.journalDeleteConfirm,
+        style: 'destructive',
+        onPress: () => {
+          // A note written after a practice: only the note goes, the check-in stays in the mood tracker
+          if (item.source === 'note') updateRecord(item.id, { afterNote: null });
+          else saveJournal(journalRef.current.filter((e) => e.id !== item.id));
+          setScreen('journal');
+        },
+      },
+    ]);
   };
 
   // ----- Notification taps (E3 and timer end) -----
@@ -2355,7 +2612,10 @@ export default function App() {
 
   const resetApp = async () => {
     await Notifications.cancelAllScheduledNotificationsAsync();
-    await AsyncStorage.multiRemove([KEYS.settings, KEYS.checkins]);
+    await AsyncStorage.multiRemove([KEYS.settings, KEYS.checkins, KEYS.journal]);
+    journalRef.current = [];
+    setJournal([]);
+    setJournalDraft(null);
     checkinsRef.current = [];
     setCheckins([]);
     settingsRef.current = { ...DEFAULT_SETTINGS, analyticsId: newId() };
@@ -2389,10 +2649,13 @@ export default function App() {
     options: 'time',
     technique: 'options',
     tracker: 'menu',
+    journal: 'menu',
+    journalEntry: 'journal',
     settings: 'menu',
   };
   let backHandler = null;
   if (screen === 'reminder') backHandler = () => setScreen(reminderBack);
+  else if (screen === 'journalWrite') backHandler = () => leaveDraft(() => setScreen(journalDraft?.item ? 'journalEntry' : 'journal'));
   else if (screen === 'technique' && session.timerEndAt) backHandler = null;
   else if (BACK[screen]) {
     backHandler = () => {
@@ -2656,7 +2919,7 @@ export default function App() {
           <View style={{ marginTop: 16 }}>
             {[
               { label: TEXTS.menuTracker, onPress: () => setScreen('tracker') },
-              { label: TEXTS.menuJournaling, soon: true },
+              { label: TEXTS.menuJournaling, onPress: openJournal }, // 28 Dec
               { label: TEXTS.menuVisionBoard, soon: true },
               { label: TEXTS.menuResources, soon: true }, // 7 Dec
               { label: TEXTS.menuSettings, onPress: () => { setMessage(''); setNotifMessage(''); setScreen('settings'); } },
@@ -3161,6 +3424,50 @@ export default function App() {
       );
       break;
 
+    // Journal (28 Dec)
+    case 'journal': {
+      const items = journalItems(checkins, journal);
+      body = (
+        <Screen onBack={goHome} centered={!items.length}>
+          {items.length ? (
+            <JournalList
+              items={items}
+              month={journalMonth}
+              onMonth={setJournalMonth}
+              onWrite={writeEntry}
+              onOpen={(key) => {
+                setJournalOpen(key);
+                setScreen('journalEntry');
+              }}
+            />
+          ) : (
+            <JournalEmpty onWrite={writeEntry} />
+          )}
+        </Screen>
+      );
+      break;
+    }
+
+    case 'journalEntry': {
+      const item = journalItems(checkins, journal).find((i) => i.key === journalOpen);
+      body = (
+        <Screen onBack={goHome}>
+          {item ? <JournalEntry item={item} onEdit={() => editEntry(item)} onDelete={() => deleteEntry(item)} /> : null}
+        </Screen>
+      );
+      break;
+    }
+
+    case 'journalWrite':
+      body = (
+        <Screen onBack={() => leaveDraft(goHome)}>
+          {journalDraft ? (
+            <JournalWriter draft={journalDraft} onChange={(text) => setJournalDraft((d) => (d ? { ...d, text } : d))} onSave={saveDraft} />
+          ) : null}
+        </Screen>
+      );
+      break;
+
     default:
       body = (
         <Screen>
@@ -3491,6 +3798,12 @@ function makeStyles() {
   calendarSelected: { borderWidth: 2, borderColor: C.text }, // navy outline on the selected day
   calendarDay: { color: C.text, fontSize: 14, fontWeight: '600' },
   noteInput: { minHeight: 96, borderWidth: 1, borderColor: C.line, borderRadius: 16, padding: 14, fontSize: 16, lineHeight: 22, color: C.text, textAlignVertical: 'top' },
+  journalCard: { gap: 8, paddingVertical: 16, paddingHorizontal: 18 },
+  journalHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  journalMark: { width: 26, height: 26 },
+  journalRow: { flexDirection: 'row', gap: 12 },
+  journalRowLabel: { width: 64, lineHeight: 24 },
+  journalInput: { backgroundColor: C.surface, lineHeight: 24 },
   entry: { backgroundColor: C.surface, borderWidth: 1, borderColor: C.surfaceBorder, borderRadius: 22, padding: 20, marginVertical: 6 },
   entryTitle: { fontSize: 16, lineHeight: 24, fontWeight: '600', color: C.text },
   choiceRow: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 8, justifyContent: 'space-between' }, // 2 x 2 grid

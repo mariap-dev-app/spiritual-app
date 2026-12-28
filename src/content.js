@@ -111,6 +111,27 @@ export const TEXTS = {
   afterContinue: 'Save', // 7 Dec (was Continue)
   afterNoteLabel: 'Note',
 
+  // Journal (28 Dec, texts from the drawing "Mousse Journal page")
+  journalTitle: 'Journal',
+  journalWrite: 'Write a new entry',
+  journalFree: 'Free entry', // written more than an hour after the last check-in
+  journalMonthEmpty: 'No entries this month.',
+  journalEmptyTitle: 'Your journal starts here',
+  journalEmptyBody: 'Notes you add after a practice are kept on this page. You can also write whenever you like.',
+  journalQuestion: 'What would you like to write down?',
+  journalPlaceholder: 'Something you noticed, what helped, or how your day is going.',
+  journalSave: 'Save',
+  journalEdit: 'Edit',
+  journalDelete: 'Delete this entry',
+  journalDeleteTitle: 'Delete this entry?',
+  journalDeleteBody: "You can't undo this.",
+  journalDeleteCancel: 'Cancel',
+  journalDeleteConfirm: 'Delete',
+  journalLeaveTitle: 'Leave without saving?',
+  journalLeaveBody: 'What you wrote will be lost.',
+  journalLeaveStay: 'Keep writing',
+  journalLeaveGo: 'Leave',
+
   specifyQuestion: 'Would you like to be more specific?', // 2 Dec
   specifySkip: 'Skip',
 
