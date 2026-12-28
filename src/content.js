@@ -114,7 +114,7 @@ export const TEXTS = {
   // Journal (28 Dec, texts from the drawing "Mousse Journal page")
   journalTitle: 'Journal',
   journalWrite: 'Write a new entry',
-  journalFree: 'Free entry', // written more than an hour after the last check-in
+  journalFree: 'Free entry', // written on the Journal page, without a state
   journalMonthEmpty: 'No entries this month.',
   journalEmptyTitle: 'Your journal starts here',
   journalEmptyBody: 'Notes you add after a practice are kept on this page. You can also write whenever you like.',

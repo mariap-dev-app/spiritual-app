@@ -43,7 +43,7 @@ import {
   TECHNIQUES,
   TEXTS,
 } from './src/content';
-import { checkinToLink, journalItems, practiceDone } from './src/journal';
+import { journalItems, practiceDone } from './src/journal';
 
 // ---------- Notifications setup ----------
 
@@ -2301,8 +2301,7 @@ export default function App() {
     const text = journalDraft.text.trim();
     if (!text) return;
     if (!item) {
-      const linked = checkinToLink(checkinsRef.current, at);
-      saveJournal([...journalRef.current, { id: newId(), createdAt: at, text, checkinId: linked ? linked.id : null }]);
+      saveJournal([...journalRef.current, { id: newId(), createdAt: at, text }]);
       setJournalMonth(new Date(at));
     } else if (item.source === 'note') {
       updateRecord(item.id, { afterNote: text });
