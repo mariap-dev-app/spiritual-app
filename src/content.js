@@ -89,6 +89,13 @@ export const TEXTS = {
   homeHintTitle: 'Your moment starts here',
   homeHintBody: 'Whenever you want to check in, tap any bubble. Try it now.', // 22 Dec (Maria), was "tap the bubble"
   homeHintClose: 'Not now',
+  // 28 Dec (Maria): one-time pop-up on Home announcing the 1.1.0 features (people who already used the app)
+  whatsNewTitle: `New in ${APP_NAME}`,
+  whatsNewItems: [
+    { lead: 'Journal:', text: "write freely whenever you like, and find the notes you wrote after your practices. It's in the Menu." },
+    { lead: 'Set times for reminders:', text: 'choose the moments that suit you, in Settings.' },
+  ],
+  whatsNewClose: 'Close',
   menuLink: 'Menu',
   menuTitle: 'Menu',
   menuTracker: 'Mood tracker',

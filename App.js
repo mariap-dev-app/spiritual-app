@@ -503,6 +503,7 @@ async function askPermission() {
 const KEYS = { settings: 'settings_v2', checkins: 'checkins_v2', journal: 'journal_v1' };
 const DEFAULT_SETTINGS = {
   onboarded: false,
+  whatsNew110Seen: false, // 28 Dec (Maria): 1.1.0 'New in Mousse' pop-up shown once to people who already used the app
   homeHintSeen: false, // 7 Dec: the spotlight on the main bubble shows once, on the first Home after onboarding
   notificationsOn: true,
   reminder: null, // one-off reminder (S9a): { id, at }
@@ -1285,6 +1286,31 @@ function HomeHint({ rect, onTapBubble, onClose }) {
         <Text style={[styles.body, styles.m0, styles.center, { marginTop: 8 }]}>{TEXTS.homeHintBody}</Text>
         <View style={{ marginTop: 8 }}>
           <Button label={TEXTS.homeHintClose} kind="link" onPress={onClose} />
+        </View>
+      </View>
+    </Animated.View>
+  );
+}
+
+// 28 Dec (Maria): one-time "New in Mousse" card on Home, same style as the Home hint, with only a Close button
+function WhatsNew({ onClose }) {
+  const fade = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.timing(fade, { toValue: 1, duration: 600, easing: Easing.inOut(Easing.ease), useNativeDriver: true }).start();
+  }, [fade]);
+  const light = currentMode === 'light';
+  return (
+    <Animated.View style={[StyleSheet.absoluteFill, { opacity: fade, zIndex: 10, justifyContent: 'center' }]}>
+      <Pressable style={[StyleSheet.absoluteFill, { backgroundColor: light ? 'rgba(30,58,95,0.45)' : 'rgba(0,0,0,0.6)' }]} onPress={onClose} accessibilityLabel={TEXTS.whatsNewClose} />
+      <View style={[styles.whatsNewCard, { backgroundColor: light ? '#FFFFFF' : '#141A24' }]}>
+        <Text style={styles.hintTitle}>{TEXTS.whatsNewTitle}</Text>
+        {TEXTS.whatsNewItems.map((it) => (
+          <Text key={it.lead} style={[styles.body, styles.m0, styles.center, { marginTop: 12 }]}>
+            <Text style={{ fontWeight: '600' }}>{it.lead}</Text> {it.text}
+          </Text>
+        ))}
+        <View style={{ alignSelf: 'stretch', marginTop: 16 }}>
+          <Button label={TEXTS.whatsNewClose} onPress={onClose} />
         </View>
       </View>
     </Animated.View>
@@ -2642,7 +2668,7 @@ export default function App() {
   // End of onboarding → Home (S1). Called by S0b Continue, or by S0a when notifications are not
   // allowed (2 Dec evening: S0b is skipped then; the frequency stays at every 3 hours, changeable in Settings).
   const finishOnboarding = async (extra = {}) => {
-    await updateAndReplan({ ...extra, onboarded: true });
+    await updateAndReplan({ ...extra, onboarded: true, whatsNew110Seen: true }); // 28 Dec: new users never see the 1.1.0 pop-up
     t('onboarding_done', {
       frequency_hours: settingsRef.current.frequencyHours,
       reminder_mode: settingsRef.current.reminderMode,
@@ -3366,15 +3392,21 @@ export default function App() {
             />
           </View>
 
-          {/* Card 4 (24 Dec): About, replaces the beta survey card before the App Store release */}
-          <View style={styles.settingsCard}>
-            <Text style={[styles.subtitle, styles.cardHeading]}>{TEXTS.settingsAbout}</Text>
-            <Text style={[styles.small, { marginBottom: 12 }]}>{TEXTS.notMedicalAdvice}</Text>
-            <Button label={TEXTS.privacyButton} kind="secondary" onPress={() => Linking.openURL(CONFIG.privacyUrl).catch(() => {})} />
-          </View>
-
           {/* 8 Dec: studio name (Maria Pushkina is the seller on the App Store) */}
           <Text style={[styles.small, styles.center, { color: C.text, opacity: 0.6, marginTop: 28 }]}>{TEXTS.madeBy}</Text>
+          {/* 28 Dec (Maria): the About card is replaced by small text under "Made by", with the
+              privacy policy link right after it, in the same colour, underlined */}
+          <Text style={[styles.center, { marginTop: 8, paddingHorizontal: 8, fontSize: 13, lineHeight: 20, color: C.text, opacity: 0.6 }]}>
+            {TEXTS.notMedicalAdvice}{' '}
+            <Text
+              accessibilityRole="link"
+              suppressHighlighting={false}
+              onPress={() => Linking.openURL(CONFIG.privacyUrl).catch(() => {})}
+              style={{ textDecorationLine: 'underline' }}
+            >
+              {TEXTS.privacyButton}
+            </Text>
+          </Text>
 
           {/* 23 Dec (Maria): the reset shows in Expo Go (__DEV__) too, never in the TestFlight / App Store build */}
           {CONFIG.showTestTools || __DEV__ ? (
@@ -3492,6 +3524,14 @@ export default function App() {
             {reminderOpening ? TEXTS.reminderOpening : APP_NAME}
           </Animated.Text>
         </Animated.View>
+      ) : null}
+      {screen === 'home' && splashGone && settings.onboarded && settings.homeHintSeen && !settings.whatsNew110Seen ? (
+        <WhatsNew
+          onClose={() => {
+            t('whats_new', { action: 'closed' });
+            updateSettings({ whatsNew110Seen: true });
+          }}
+        />
       ) : null}
       {screen === 'home' && splashGone && settings.onboarded && !settings.homeHintSeen && hintRect ? (
         <HomeHint
@@ -3758,6 +3798,7 @@ function makeStyles() {
   rowHeading: { marginTop: 0, marginBottom: 0 }, // no extra margin, so the title is centred on its switch
   splash: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   hintCard: { position: 'absolute', left: 32, right: 32, borderRadius: 20, paddingVertical: 20, paddingHorizontal: 20, alignItems: 'center' },
+  whatsNewCard: { marginHorizontal: 32, borderRadius: 20, paddingTop: 24, paddingBottom: 16, paddingHorizontal: 20, alignItems: 'center' },
   hintTitle: { fontFamily: SERIF, fontSize: 22, lineHeight: 30, fontWeight: '400', color: C.title, textAlign: 'center' },
   splashTitle: { fontFamily: SERIF, fontSize: 44, lineHeight: 52, fontWeight: '400', color: C.text }, // light chart: navy
   reminderOpeningText: { fontFamily: SERIF, fontSize: 28, lineHeight: 38, fontWeight: '400', color: C.text, textAlign: 'center', paddingHorizontal: 40 }, // 23 Dec
