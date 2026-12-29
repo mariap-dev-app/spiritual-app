@@ -84,7 +84,7 @@ export const TEXTS = {
   setTimesRemove: 'Remove',
 
   reminderOpening: 'Slow down.\nTake a few moments for yourself.', // 23 Dec (Maria): short screen after tapping a reminder, slowly appearing; 28 Dec: second sentence on a new line
-  homeTap: 'Tap any bubbles to check in', // 22 Dec (Maria), was "Tap the bubble to check in"
+  homeTap: 'Tap any bubble to check in', // 29 Dec (Maria): "bubble", no s (22 Dec: was "Tap the bubble to check in")
   // 7 Dec: spotlight on the main bubble, first Home after onboarding
   homeHintTitle: 'Your moment starts here',
   homeHintBody: 'Whenever you want to check in, tap any bubble. Try it now.', // 22 Dec (Maria), was "tap the bubble"
