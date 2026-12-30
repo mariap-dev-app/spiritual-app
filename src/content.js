@@ -245,8 +245,9 @@ export const GROUPS = [
     label: 'Strong positive',
     colors: ['#74465A', '#55324A'],
     emotions: [
-      'Joyful', 'Excited', 'Enthusiastic', 'Inspired', 'Passionate',
-      'Proud', 'Confident', 'Energised', 'Eager',
+      // 30 Dec (Maria): Excited -> Playful, Eager -> Optimistic (Notion 5.3 "Emotion groups")
+      'Joyful', 'Playful', 'Enthusiastic', 'Inspired', 'Passionate',
+      'Proud', 'Confident', 'Energised', 'Optimistic',
     ],
     explanation:
       'Strong positive emotions carry a lot of energy. This is a good moment to enjoy it fully, and to set an intention for what you want next in your life.', // 27 Dec (Maria)
@@ -257,8 +258,9 @@ export const GROUPS = [
     label: 'Low positive',
     colors: ['#76495C', '#56364A'],
     emotions: [
-      'Calm', 'Peaceful', 'Content', 'Relaxed', 'Grateful',
-      'Serene', 'At ease', 'Secure', 'Fulfilled',
+      // 30 Dec (Maria): Peaceful -> Relieved, Serene -> Hopeful, At ease -> Loved
+      'Calm', 'Relieved', 'Content', 'Relaxed', 'Grateful',
+      'Hopeful', 'Loved', 'Secure', 'Fulfilled',
     ],
     explanation:
       'You feel calm and steady. If you focus on this state now, it can get easier to return to it after a difficult moment.', // 30 Dec (Maria)
@@ -270,7 +272,8 @@ export const GROUPS = [
     colors: ['#684458', '#4C2F41'],
     emotions: [
       // 22 Dec (Maria): order set so long words sit in big bubbles (Discouraged in Drained's old bubble)
-      'Sad', 'Tired', 'Disappointed', 'Lonely', 'Bored',
+      // 30 Dec (Maria): Tired -> Guilty
+      'Sad', 'Guilty', 'Disappointed', 'Lonely', 'Bored',
       'Drained', 'Empty', 'Numb', 'Discouraged',
     ],
     explanation:
@@ -284,7 +287,8 @@ export const GROUPS = [
     emotions: [
       // 22 Dec: Overwhelmed moved out of the centre into a big bubble
       'Angry', 'Anxious', 'Stressed', 'Frustrated', 'Afraid',
-      'Overwhelmed', 'Irritated', 'Restless', 'Jealous',
+      // 30 Dec (Maria): Irritated -> Hurt
+      'Overwhelmed', 'Hurt', 'Restless', 'Jealous',
     ],
     explanation:
       'Strong emotions can feel like a lot at first. Accepting them and gently focusing on them in your body can bring more ease.', // 16 Dec
