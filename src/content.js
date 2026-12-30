@@ -83,7 +83,7 @@ export const TEXTS = {
   reminderSummaryNone: "You won't get any check-in reminders.",
   setTimesRemove: 'Remove',
 
-  reminderOpening: 'Slow down.\nTake a few moments for yourself.', // 23 Dec (Maria): short screen after tapping a reminder, slowly appearing; 28 Dec: second sentence on a new line
+  reminderOpening: 'Slow down.\nYour emotions shape the way you see things.', // 23 Dec (Maria): short screen after tapping a reminder, slowly appearing; 28 Dec: second sentence on a new line; 30 Dec (Maria): new second sentence, says why to pause
   homeTap: 'Tap any bubble to check in', // 29 Dec (Maria): "bubble", no s (22 Dec: was "Tap the bubble to check in")
   // 7 Dec: spotlight on the main bubble, first Home after onboarding
   homeHintTitle: 'Your moment starts here',
