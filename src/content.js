@@ -448,8 +448,8 @@ export const TECHNIQUES = {
         "by": "Martin Seligman",
         "steps": [
           "Name one thing you feel grateful for right now.",
-          "Notice why it matters to you.",
-          "Continue until you have 5 things."
+          "Reflect on why it matters to you.",
+          "If you have time, think of another thing to be grateful for."
         ]
       },
       {
