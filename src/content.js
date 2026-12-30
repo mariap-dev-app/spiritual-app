@@ -26,7 +26,7 @@ export const APP_NAME = 'Mousse';
 export const TEXTS = {
   welcomeTitle: `Welcome to ${APP_NAME}`, // 7 Dec (no exclamation mark)
   // Two paragraphs, split by a blank line (\n\n)
-  welcomeBody: `Not everything that happens in life is in your hands, but how you respond often is. When things get busy, it's easy to forget this.\n\n${APP_NAME} is here to bring more mindfulness into each day, to help you stay aware of your feelings, and to gently support you with a short practice that suits your mood and the time you have.\n\nOver time, these small pauses add up, so you're more likely to feel positive and balanced.`, // 28 Dec (Maria): last sentence in its own paragraph
+  welcomeBody: `Not everything that happens in life is in your hands, but how you respond often is. When things get busy, it's easy to forget this.\n\n${APP_NAME} is here to bring more mindfulness into each day, to help you stay aware of your feelings, and to gently support you with a practice that suits your mood and the time you have.\n\nOver time, these small pauses add up, so you're more likely to feel positive and balanced.`, // 28 Dec (Maria): last sentence in its own paragraph; 30 Dec: "a practice" (no "short")
   methodTitle: 'How it works',
   // 7 Dec: six steps (were four)
   methodSteps: [
@@ -261,7 +261,7 @@ export const GROUPS = [
       'Serene', 'At ease', 'Secure', 'Fulfilled',
     ],
     explanation:
-      'You feel calm and steady. The more often you pause to notice this state, the easier it can become to return to it after a difficult moment.', // 27 Dec (Maria)
+      'You feel calm and steady. If you focus on this state now, it can get easier to return to it after a difficult moment.', // 30 Dec (Maria)
     question: 'Would you like to take a moment to anchor this feeling?', // 2 Dec
   },
   {
