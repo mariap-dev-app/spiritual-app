@@ -26,7 +26,7 @@ export const APP_NAME = 'Mousse';
 export const TEXTS = {
   welcomeTitle: `Welcome to ${APP_NAME}`, // 7 Dec (no exclamation mark)
   // Two paragraphs, split by a blank line (\n\n)
-  welcomeBody: `Not everything that happens in life is in your hands, but how you respond often is. When things get busy, it's easy to forget this.\n\n${APP_NAME} is here to bring more mindfulness into each day, to help you stay aware of your feelings, and to gently support you with a short practice that suits your mood and the time you have.\n\nOver time, these small pauses add up, so you're more likely to feel positive and balanced.`, // 28 Dec (Maria): last sentence in its own paragraph
+  welcomeBody: `Not everything that happens in life is in your hands, but how you respond often is. When things get busy, it's easy to forget this.\n\n${APP_NAME} is here to bring more mindfulness into each day, to help you stay aware of your feelings, and to gently support you with a practice that suits your mood and the time you have.\n\nGradually, these small pauses add up, so you're more likely to feel positive and balanced.`, // 28 Dec (Maria): last sentence in its own paragraph; 30 Dec: "a practice" (no "short"); 31 Dec: "Gradually," (was "Over time,", "time" was repeated)
   methodTitle: 'How it works',
   // 7 Dec: six steps (were four)
   methodSteps: [
@@ -83,7 +83,7 @@ export const TEXTS = {
   reminderSummaryNone: "You won't get any check-in reminders.",
   setTimesRemove: 'Remove',
 
-  reminderOpening: 'Slow down.\nTake a few moments for yourself.', // 23 Dec (Maria): short screen after tapping a reminder, slowly appearing; 28 Dec: second sentence on a new line
+  reminderOpening: 'Slow down.\nYour emotions shape the way you see things.', // 23 Dec (Maria): short screen after tapping a reminder, slowly appearing; 28 Dec: second sentence on a new line; 30 Dec (Maria): new second sentence, says why to pause
   homeTap: 'Tap any bubble to check in', // 29 Dec (Maria): "bubble", no s (22 Dec: was "Tap the bubble to check in")
   // 7 Dec: spotlight on the main bubble, first Home after onboarding
   homeHintTitle: 'Your moment starts here',
@@ -245,8 +245,9 @@ export const GROUPS = [
     label: 'Strong positive',
     colors: ['#74465A', '#55324A'],
     emotions: [
-      'Joyful', 'Excited', 'Enthusiastic', 'Inspired', 'Passionate',
-      'Proud', 'Confident', 'Energised', 'Eager',
+      // 30 Dec (Maria): Excited -> Playful, Eager -> Optimistic (Notion 5.3 "Emotion groups")
+      'Joyful', 'Playful', 'Enthusiastic', 'Inspired', 'Passionate',
+      'Proud', 'Confident', 'Energised', 'Optimistic',
     ],
     explanation:
       'Strong positive emotions carry a lot of energy. This is a good moment to enjoy it fully, and to set an intention for what you want next in your life.', // 27 Dec (Maria)
@@ -257,12 +258,13 @@ export const GROUPS = [
     label: 'Low positive',
     colors: ['#76495C', '#56364A'],
     emotions: [
-      'Calm', 'Peaceful', 'Content', 'Relaxed', 'Grateful',
-      'Serene', 'At ease', 'Secure', 'Fulfilled',
+      // 30 Dec (Maria): Peaceful -> Relieved, Serene -> Hopeful, At ease -> Loved
+      'Calm', 'Relieved', 'Content', 'Relaxed', 'Grateful',
+      'Hopeful', 'Loved', 'Secure', 'Fulfilled',
     ],
     explanation:
-      'You feel calm and steady. The more often you pause to notice this state, the easier it can become to return to it after a difficult moment.', // 27 Dec (Maria)
-    question: 'Would you like to take a moment to anchor this feeling?', // 2 Dec
+      'You feel calm and steady. If you focus on this state now, it can get easier to return to it after a difficult moment.', // 30 Dec (Maria)
+    question: 'Would you like to anchor this feeling?', // 2 Dec; 31 Dec (Maria): shorter, "moment" was repeated
   },
   {
     id: 'lowNegative',
@@ -270,7 +272,8 @@ export const GROUPS = [
     colors: ['#684458', '#4C2F41'],
     emotions: [
       // 22 Dec (Maria): order set so long words sit in big bubbles (Discouraged in Drained's old bubble)
-      'Sad', 'Tired', 'Disappointed', 'Lonely', 'Bored',
+      // 30 Dec (Maria): Tired -> Guilty
+      'Sad', 'Guilty', 'Disappointed', 'Lonely', 'Bored',
       'Drained', 'Empty', 'Numb', 'Discouraged',
     ],
     explanation:
@@ -284,7 +287,8 @@ export const GROUPS = [
     emotions: [
       // 22 Dec: Overwhelmed moved out of the centre into a big bubble
       'Angry', 'Anxious', 'Stressed', 'Frustrated', 'Afraid',
-      'Overwhelmed', 'Irritated', 'Restless', 'Jealous',
+      // 30 Dec (Maria): Irritated -> Hurt
+      'Overwhelmed', 'Hurt', 'Restless', 'Jealous',
     ],
     explanation:
       'Strong emotions can feel like a lot at first. Accepting them and gently focusing on them in your body can bring more ease.', // 16 Dec
@@ -448,8 +452,8 @@ export const TECHNIQUES = {
         "by": "Martin Seligman",
         "steps": [
           "Name one thing you feel grateful for right now.",
-          "Notice why it matters to you.",
-          "Continue until you have 5 things."
+          "Reflect on why it matters to you.",
+          "If you have time, think of another thing to be grateful for."
         ]
       },
       {
