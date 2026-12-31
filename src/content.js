@@ -264,7 +264,7 @@ export const GROUPS = [
     ],
     explanation:
       'You feel calm and steady. If you focus on this state now, it can get easier to return to it after a difficult moment.', // 30 Dec (Maria)
-    question: 'Would you like to take a moment to anchor this feeling?', // 2 Dec
+    question: 'Would you like to anchor this feeling?', // 2 Dec; 31 Dec (Maria): shorter, "moment" was repeated
   },
   {
     id: 'lowNegative',
