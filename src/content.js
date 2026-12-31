@@ -26,7 +26,7 @@ export const APP_NAME = 'Mousse';
 export const TEXTS = {
   welcomeTitle: `Welcome to ${APP_NAME}`, // 7 Dec (no exclamation mark)
   // Two paragraphs, split by a blank line (\n\n)
-  welcomeBody: `Not everything that happens in life is in your hands, but how you respond often is. When things get busy, it's easy to forget this.\n\n${APP_NAME} is here to bring more mindfulness into each day, to help you stay aware of your feelings, and to gently support you with a practice that suits your mood and the time you have.\n\nOver time, these small pauses add up, so you're more likely to feel positive and balanced.`, // 28 Dec (Maria): last sentence in its own paragraph; 30 Dec: "a practice" (no "short")
+  welcomeBody: `Not everything that happens in life is in your hands, but how you respond often is. When things get busy, it's easy to forget this.\n\n${APP_NAME} is here to bring more mindfulness into each day, to help you stay aware of your feelings, and to gently support you with a practice that suits your mood and the time you have.\n\nGradually, these small pauses add up, so you're more likely to feel positive and balanced.`, // 28 Dec (Maria): last sentence in its own paragraph; 30 Dec: "a practice" (no "short"); 31 Dec: "Gradually," (was "Over time,", "time" was repeated)
   methodTitle: 'How it works',
   // 7 Dec: six steps (were four)
   methodSteps: [
