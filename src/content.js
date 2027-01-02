@@ -1046,7 +1046,7 @@ export const TECHNIQUE_INFO = {
     'Bring attention to your body': "Moving your attention from your thoughts to the sensations in your body stops feeding the negative emotion. This lets it pass more easily.",
     'Focus on a calming word': "Choosing the word you need most, like \"peace\" or \"calm\", shows you what matters to you right now and helps you stop spiralling. Repeating it calmly gives your mind a single thing to rest on, so your body can move out of stress.",
     'Name what you feel': "Putting a feeling into words calms the brain's alarm centre. The more specific you are, the quicker your mind settles.",
-    'Notice what you can appreciate': "Focusing on what you can appreciate right now helps you notice even more pleasant things around you and in other areas of your life. Over time, this makes your outlook more positive.",
+    'Notice what you can appreciate': "Focusing on what you can appreciate right now helps you notice even more pleasant things in other areas of your life. Over time, this makes your outlook more positive.",
     'Observe difficult feelings in your body': "Moving your attention from your thoughts to the sensations in your body stops feeding the negative emotion. This lets it pass more easily. The heavier the feeling, the longer it might take to go away.",
     'Pause and widen your attention': "Moving your attention from your thoughts to the sensations in your body stops feeding the negative emotion. This lets it pass more easily.",
     'Question your negative thoughts': "Past negative experiences can make you see new situations in the same way. Pausing to challenge your perspective opens your mind to other possibilities, so your mood and reaction can shift.",
