@@ -33,7 +33,7 @@ export const TEXTS = {
     'A few times a day, a reminder invites you to check in and notice how you feel.',
     'Breathe in and out slowly, then tap the bubble that matches your state.',
     'The app suggests a couple of practices that are most relevant to your state and the time you have.',
-    'Choose the practice that feels best to you in the moment.',
+    'Choose the practice that feels best to you in the moment. Each practice comes with a short explanation of how it works, behind the "i" next to its name.', // 2 Jan 2027 (Maria)
     'After the practice, record how you feel, so you can track your progress over time in your Mood tracker.', // 7 Dec (additional comment)
     'Repeat the process with the next reminder or whenever you need support.',
   ],
@@ -43,7 +43,7 @@ export const TEXTS = {
   benefits: [ // 23 Dec (Maria), final wording
     'Get better at staying mindful throughout the day, with gentle reminders.',
     'Discover practices that suit any mood and the time you have.',
-    'Learn how you usually feel and see how it changes over the weeks, with the mood tracker.',
+    'Understand why each practice works, so the habit is easier to keep.', // 2 Jan 2027 (Maria): replaces the mood tracker benefit (her Notion key benefit 4)
   ],
 
   permissionTitle: 'Allow notifications',
