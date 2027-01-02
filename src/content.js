@@ -1021,32 +1021,32 @@ export const TECHNIQUE_CATEGORIES = {
 
 // 2 Jan 2027 (Maria): "i" next to the practice name on the practice screen opens a pop-up
 // "Why it works" with this text. Copied word for word from the Notion database "Approved techniques",
-// view "Used techniques with steps", column "Information about the technique aka i" (read 2 Jan 2027).
+// view "Used techniques with steps", column "Information about the technique aka i" (read again 2 Jan 2027, 17:30 Paris, after Maria's updates).
 // One text per emotion group and practice. Edit in Notion first, then copy here.
 export const TECHNIQUE_INFO = {
   strongPositive: {
-    'Feel happiness in your body': "Feeling a positive emotion in your body makes it easier to come back to. Gradually, it becomes part of who you are rather than a passing sensation.",
+    'Feel happiness in your body': "Feeling a positive emotion in your body makes it easier to come back to, even when nothing special is happening. Gradually, it becomes part of who you are rather than a passing sensation.",
     'Imagine your future self': "Picturing your desired self while feeling strong positive emotions gives you more confidence that you can become it. You also see more possibilities to get where you want to be.",
-    'Notice what you are grateful for': "Focusing on what you're grateful for helps you notice even more pleasant things around you. Over time, this makes your outlook on life more positive.",
-    'Send kindness to yourself and others': "When you feel fulfilled, thinking of someone with love makes you more connected to them and to other people. This increases your sense of love and belonging.",
+    'Notice what you are grateful for': "Focusing on what you're grateful for helps you notice more pleasant things in other areas of your life. Over time, this makes your outlook more positive.",
+    'Send kindness to yourself and others': "When you feel fulfilled, thinking of someone with kindness makes you feel more connected to them and to other people. This increases your sense of love and belonging.",
     'Write a gratitude list': "Writing down what you're grateful for, and why, focuses you on these things and on how they make you feel. It then becomes easier to see similar things in other areas of your life. Writing down something you intend to have keeps it in your mind, so you notice more opportunities to actually get it.",
     'Write about your future self': "Writing about your future self while feeling strong positive emotions helps you clarify your intentions and feel more confident about getting there.",
   },
   lowPositive: {
-    'Feel happiness in your body': "Feeling a positive emotion in your body makes it easier to come back to. Gradually, it becomes part of who you are rather than a passing sensation.",
-    'Notice what you are grateful for': "Focusing on what you're grateful for helps you notice even more pleasant things around you. Over time, this makes your outlook on life more positive.",
+    'Feel happiness in your body': "Feeling a positive emotion in your body makes it easier to come back to, even when nothing special is happening. Gradually, it becomes part of who you are rather than a passing sensation.",
+    'Notice what you are grateful for': "Focusing on what you're grateful for helps you notice more pleasant things in other areas of your life. Over time, this makes your outlook more positive.",
     'Pause and widen your attention': "Moving your attention from your thoughts to your breath, then to your whole body, brings you fully into the present moment. This lets you notice your calm and enjoy it for longer.",
-    'Send kindness to yourself and others': "When you feel fulfilled, thinking of someone with love makes you more connected to them and to other people. This increases your sense of love and belonging.",
+    'Send kindness to yourself and others': "When you feel fulfilled, thinking of someone with kindness makes you feel more connected to them and to other people. This increases your sense of love and belonging.",
     'Write a gratitude list': "Writing down what you're grateful for, and why, focuses you on these things and on how they make you feel. It then becomes easier to see similar things in other areas of your life. Writing down something you intend to have keeps it in your mind, so you notice more opportunities to actually get it.",
     'Write about your future self': "Writing about your future self while feeling positive emotions helps you clarify your intentions and feel more confident about getting there.",
   },
   lowNegative: {
-    'Accept your difficult emotions': "Resisting a negative emotion can leave you even more tense and exhausted. Gently accepting it as it is helps it pass.",
-    'Allow yourself to do nothing': "Resisting a negative emotion can leave you even more tense and exhausted. Gently accepting it as it is helps it pass.",
+    'Accept your difficult emotions': "Resisting or justifying a negative emotion can leave you even more tense and exhausted. Gently accepting it as it is helps it pass and brings your energy back.",
+    'Allow yourself to do nothing': "Resisting or justifying a negative emotion can leave you even more tense and exhausted. Gently accepting it as it is helps it pass and brings your energy back.",
     'Bring attention to your body': "Moving your attention from your thoughts to the sensations in your body stops feeding the negative emotion. This lets it pass more easily.",
-    'Focus on a calming word': "Choosing the word you need most, like \"peace\" or \"calm\", shows you what matters to you right now. Repeating it calmly gives your mind a single thing to rest on, so your body can move out of stress.",
-    'Name what you feel': "Putting a feeling into words calms the brain's alarm centre. People who can tell their emotions apart, for example sad or disappointed, cope better with difficult moments.",
-    'Notice what you can appreciate': "Focusing on what you're grateful for helps you notice even more pleasant things around you. Over time, this makes your outlook on life more positive.",
+    'Focus on a calming word': "Choosing the word you need most, like \"peace\" or \"calm\", shows you what matters to you right now and helps you stop spiralling. Repeating it calmly gives your mind a single thing to rest on, so your body can move out of stress.",
+    'Name what you feel': "Putting a feeling into words calms the brain's alarm centre. The more specific you are, the quicker your mind settles.",
+    'Notice what you can appreciate': "Focusing on what you can appreciate right now helps you notice even more pleasant things around you and in other areas of your life. Over time, this makes your outlook more positive.",
     'Observe difficult feelings in your body': "Moving your attention from your thoughts to the sensations in your body stops feeding the negative emotion. This lets it pass more easily. The heavier the feeling, the longer it might take to go away.",
     'Pause and widen your attention': "Moving your attention from your thoughts to the sensations in your body stops feeding the negative emotion. This lets it pass more easily.",
     'Question your negative thoughts': "Past negative experiences can make you see new situations in the same way. Pausing to challenge your perspective opens your mind to other possibilities, so your mood and reaction can shift.",
@@ -1055,10 +1055,10 @@ export const TECHNIQUE_INFO = {
     'Write freely about your feelings': "Putting your thoughts on paper can stop your brain from overthinking the situation. It also clarifies your understanding and your intentions to move forward.",
   },
   strongNegative: {
-    'Ask yourself if you can let go': "Fighting a strong feeling keeps your body tense. Welcoming it first, then asking if you can let it go, gives you a little distance from it.",
+    'Ask yourself if you can let go': "Fighting a strong feeling keeps your body tense. Welcoming it first, then asking if you can let it go, brings you back a sense of control and signals your brain that it has a choice.",
     'Bring attention to your body': "Moving your attention from your thoughts to the sensations in your body stops feeding the negative emotion. This lets it pass more easily.",
-    'Focus on a calming word': "Choosing the word you need most, like \"peace\" or \"calm\", shows you what matters to you right now. Repeating it calmly gives your mind a single thing to rest on, so your body can move out of stress.",
-    'Name what you feel': "Putting a feeling into words calms the brain's alarm centre. People who can tell their emotions apart, for example sad or disappointed, cope better with difficult moments.",
+    'Focus on a calming word': "Choosing the word you need most, like \"peace\" or \"calm\", shows you what matters to you right now and helps you stop spiralling. Repeating it calmly gives your mind a single thing to rest on, so your body can move out of stress.",
+    'Name what you feel': "Putting a feeling into words calms the brain's alarm centre. The more specific you are, the quicker your mind stops panicking and settles.",
     'Observe difficult feelings in your body': "Moving your attention from your thoughts to the sensations in your body stops feeding the negative emotion. This lets it pass more easily. The heavier the feeling, the longer it might take to go away.",
     'Pause and widen your attention': "Moving your attention from your thoughts to the sensations in your body stops feeding the negative emotion. This lets it pass more easily.",
     'Practice calming breath': "Your heart naturally slows a little each time you breathe out. This sends your brain the signal that all is fine and helps it calm down.",
@@ -1066,7 +1066,7 @@ export const TECHNIQUE_INFO = {
     'Slow down your breath and movements': "Slowing down as much as you can releases the sense of urgency and signals to your brain that you are safe. Staying with this feeling lets you choose better thoughts and actions.",
     'Talk your body into calm': "Moving your attention from your thoughts to the sensations in your body stops feeding the negative emotion. This lets it pass more easily.",
     'Tense and release your muscles': "Tensing and releasing your muscles focuses your attention on your body, so your mind can pause and turn off its alarm. Afterwards, you can feel calmer and make better decisions.",
-    'Write freely about your feelings': "Writing about a difficult experience can bring small benefits to mood and health over time. Many people feel worse right after writing. This usually passes.",
+    'Write freely about your feelings': "Putting your thoughts on paper can stop your brain from overthinking the situation. It also clarifies your understanding and your intentions to move forward.",
   },
 };
 
