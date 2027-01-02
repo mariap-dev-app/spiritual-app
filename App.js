@@ -2224,6 +2224,11 @@ export default function App() {
       const launch = await Notifications.getLastNotificationResponseAsync().catch(() => null);
       const launchKind = launch?.notification?.request?.content?.data?.kind;
       const fromReminder = launchKind === 'checkin' || launchKind === 'random';
+      // 2 Jan 2027 (Maria): opened by tapping the "practice is over" notification → no loading
+      // screen, straight to "How are you feeling after the practice?" (checked below, once the
+      // check-ins are loaded).
+      const practiceOverId = launchKind === 'timerEnd' ? launch?.notification?.request?.content?.data?.recordId : null;
+      if (practiceOverId) splashFade.stopAnimation();
       if (fromReminder) {
         splashFade.stopAnimation();
         splashFade.setValue(0);
@@ -2239,7 +2244,7 @@ export default function App() {
       if (!s.analyticsId) s.analyticsId = newId();
       playSound = s.sound;
       // 17 Dec: background bubbles from the loading screen on (quiet straight away when opened from a reminder)
-      if (fromReminder) { ambientQuiet = true; ambientKey = 'ambient'; } // reminder opening: "parts" straight away (no loading sound)
+      if (fromReminder || practiceOverId) { ambientQuiet = true; ambientKey = 'ambient'; } // reminder opening: "parts" straight away (no loading sound)
       ambientAllowed = true;
       startAmbient();
       await cancelOldNotifications(s.reminder?.id);
@@ -2256,6 +2261,18 @@ export default function App() {
       // The tap itself is handled below (handleResponse), as before; here we only open on S2
       // so the home screen never shows first.
       setScreen(!s.onboarded ? 'welcome' : fromReminder ? 'checkin' : 'home');
+      const practiceOver = s.onboarded && practiceOverId ? c.find((x) => x.id === practiceOverId && x.completed == null) : null;
+      if (practiceOver) {
+        // Skip the loading screen and open the after-practice question (handleResponse sets S15).
+        splashFade.setValue(0);
+        contentFade.setValue(1);
+        setSplashTimeUp(true);
+        setSplashGone(true);
+        handleResponse(launch);
+      } else if (practiceOverId) {
+        splashFade.setValue(0);
+        Animated.timing(splashFade, { toValue: 1, duration: 2400, easing: Easing.inOut(Easing.ease), useNativeDriver: true }).start();
+      }
       setLoaded(true);
       track(s.analyticsId, 'app_opened');
     })();
