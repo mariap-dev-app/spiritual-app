@@ -3463,6 +3463,14 @@ export default function App() {
           {CONFIG.showTestTools || __DEV__ ? (
             <>
               <Text style={[styles.subtitle, { marginTop: 32 }]}>For testing</Text>
+              <Button
+                label={'Show the "New in Mousse" pop-up'}
+                kind="link"
+                onPress={async () => {
+                  await updateSettings({ whatsNewInfoSeen: false, homeHintSeen: true });
+                  goHome();
+                }}
+              />
               <Button label="Reset the app (deletes all data)" kind="link" onPress={resetApp} />
             </>
           ) : null}
