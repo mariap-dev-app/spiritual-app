@@ -89,11 +89,11 @@ export const TEXTS = {
   homeHintTitle: 'Your moment starts here',
   homeHintBody: 'Whenever you want to check in, tap any bubble. Try it now.', // 22 Dec (Maria), was "tap the bubble"
   homeHintClose: 'Not now',
-  // 28 Dec (Maria): one-time pop-up on Home announcing the 1.1.0 features (people who already used the app)
+  // 2 Jan 2027 (Maria): one-time pop-up on Home announcing the "i" (people who already used the app).
+  // Replaces the 28 Dec one (Journal + Set times for reminders), which no longer shows.
   whatsNewTitle: `New in ${APP_NAME}`,
   whatsNewItems: [
-    { lead: 'Journal:', text: "write freely whenever you like, and find the notes you wrote after your practices. It's in the Menu." },
-    { lead: 'Set times for reminders:', text: 'choose the moments that suit you, in Settings.' },
+    { lead: 'Why it works:', text: 'each practice now comes with a short explanation. Tap the "i" next to its name to read it.' },
   ],
   whatsNewClose: 'Close',
   // 2 Jan 2027 (Maria): "i" pop-up on the practice screen (drawing i-as-popup.png)
