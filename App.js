@@ -40,6 +40,7 @@ import {
   GROUPS,
   RENAMED_TECHNIQUES,
   TECHNIQUE_CATEGORIES,
+  TECHNIQUE_INFO,
   TECHNIQUES,
   TEXTS,
 } from './src/content';
@@ -1317,6 +1318,28 @@ function WhatsNew({ onClose }) {
   );
 }
 
+// 2 Jan 2027 (Maria): "Why it works" pop-up, opened by the "i" next to the practice name.
+// Same style as the "New in Mousse" pop-up; the text comes from TECHNIQUE_INFO (Notion "i" column).
+function PracticeInfo({ text, onClose }) {
+  const fade = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.timing(fade, { toValue: 1, duration: 300, easing: Easing.inOut(Easing.ease), useNativeDriver: true }).start();
+  }, [fade]);
+  const light = currentMode === 'light';
+  return (
+    <Animated.View style={[StyleSheet.absoluteFill, { opacity: fade, zIndex: 10, justifyContent: 'center' }]}>
+      <Pressable style={[StyleSheet.absoluteFill, { backgroundColor: light ? 'rgba(30,58,95,0.45)' : 'rgba(0,0,0,0.6)' }]} onPress={onClose} accessibilityLabel={TEXTS.infoClose} />
+      <View style={[styles.whatsNewCard, { backgroundColor: light ? '#FFFFFF' : '#141A24' }]}>
+        <Text style={styles.hintTitle}>{TEXTS.infoTitle}</Text>
+        <Text style={[styles.body, styles.m0, styles.center, { marginTop: 12 }]}>{text}</Text>
+        <View style={{ alignSelf: 'stretch', marginTop: 16 }}>
+          <Button label={TEXTS.infoClose} onPress={onClose} />
+        </View>
+      </View>
+    </Animated.View>
+  );
+}
+
 function CheckinStage({ phase, question, onTapBubble, onPick, hint, onBubbleRect }) {
   const fade = useRef(new Animated.Value(0)).current;
   const still = useReduceMotion();
@@ -2131,7 +2154,11 @@ export default function App() {
   const contentFade = useRef(new Animated.Value(0)).current; // first screen, revealed under it
   const [splashGone, setSplashGone] = useState(false);
   const [reminderOpening, setReminderOpening] = useState(false); // 23 Dec: opened from a reminder
+  const [infoOpen, setInfoOpen] = useState(false); // 2 Jan 2027: "Why it works" pop-up on the practice screen
   const [benefitsDone, setBenefitsDone] = useState(false); // 23 Dec: benefit cards all shown
+  useEffect(() => {
+    if (screen !== 'technique') setInfoOpen(false); // 2 Jan 2027: the pop-up never stays open on another screen
+  }, [screen]);
   const benefitsCta = useRef(new Animated.Value(0)).current; // 23 Dec: Continue fades in after the last card
   const reduceMotion = useReduceMotion();
 
@@ -3109,6 +3136,7 @@ export default function App() {
     // S8 Technique description with timer setup → Start; the timer then runs on the same screen,
     // under the instructions (1 Dec), with Stop below it
     case 'technique': {
+      const techniqueInfo = (TECHNIQUE_INFO[session.group] || {})[session.technique.name];
       const remaining = session.timerEndAt ? (session.timerEndAt - now) / 1000 : session.timerMinutes * 60;
       const running = Boolean(session.timerEndAt);
       body = (
@@ -3135,7 +3163,26 @@ export default function App() {
             )
           }
         >
-          <Title style={{ color: C.accent }}>{session.technique.name}</Title>
+          {/* 2 Jan 2027 (Maria): "i" next to the practice name opens "Why it works" */}
+          {techniqueInfo ? (
+            <View style={styles.titleRow}>
+              <Title style={[styles.titleInRow, { color: C.accent }]}>{session.technique.name}</Title>
+              <Pressable
+                onPress={() => {
+                  t('practice_info_opened', { group: session.group, technique: session.technique.name });
+                  setInfoOpen(true);
+                }}
+                hitSlop={12}
+                accessibilityRole="button"
+                accessibilityLabel={TEXTS.infoOpen}
+                style={({ pressed }) => [styles.infoButton, pressed && { opacity: 0.6 }]}
+              >
+                <Text style={styles.infoButtonText}>i</Text>
+              </Pressable>
+            </View>
+          ) : (
+            <Title style={{ color: C.accent }}>{session.technique.name}</Title>
+          )}
           <Gap h={16} />
           <View style={[styles.card, styles.m0]}>
             <Steps steps={session.technique.steps} note={session.technique.note} />
@@ -3528,6 +3575,9 @@ export default function App() {
           </Animated.Text>
         </Animated.View>
       ) : null}
+      {screen === 'technique' && infoOpen && session.technique && (TECHNIQUE_INFO[session.group] || {})[session.technique.name] ? (
+        <PracticeInfo text={TECHNIQUE_INFO[session.group][session.technique.name]} onClose={() => setInfoOpen(false)} />
+      ) : null}
       {screen === 'home' && splashGone && settings.onboarded && settings.homeHintSeen && !settings.whatsNew110Seen ? (
         <WhatsNew
           onClose={() => {
@@ -3708,6 +3758,11 @@ function makeStyles() {
     marginTop: 24, marginBottom: 0, textAlign: 'center', // gaps after a title come from <Gap>
   },
   titleSmallSize: { fontSize: 19, lineHeight: 27 }, // 1 Dec: was 20/28
+  // 2 Jan 2027: practice name with the "i" beside it (drawing i-as-popup.png)
+  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginTop: 24 },
+  titleInRow: { marginTop: 0, flexShrink: 1 },
+  infoButton: { width: 26, height: 26, borderRadius: 13, borderWidth: 1.5, borderColor: C.accent, alignItems: 'center', justifyContent: 'center', marginLeft: 8 },
+  infoButtonText: { fontFamily: SERIF, fontSize: 15, lineHeight: 18, color: C.accent, fontWeight: '600' },
   subtitle: { fontSize: 16, lineHeight: 24, fontWeight: '600', color: C.text, marginTop: 8, marginBottom: 4 },
   titleSpace: { height: 88 },
   stageTitles: { height: 96 }, // room for a two-line title (24 + 64 + 8) above the main bubble
