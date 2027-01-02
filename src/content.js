@@ -39,7 +39,7 @@ export const TEXTS = {
   ],
   welcomeButton: 'Continue',
   // 23 Dec (Maria): one screen after the welcome, the three benefits in separate cards appearing one by one
-  benefitsTitle: `How ${APP_NAME} can help`, // Maria: "Key benefits or something"
+  benefitsTitle: `${APP_NAME} helps you`, // 2 Jan 2027 (Maria): each card completes the title (was "How Mousse can help") // Maria: "Key benefits or something"
   benefits: [ // 23 Dec (Maria), final wording
     'Get better at staying mindful throughout the day, with gentle reminders.',
     'Discover practices that suit any mood and the time you have.',
