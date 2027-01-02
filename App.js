@@ -504,7 +504,8 @@ async function askPermission() {
 const KEYS = { settings: 'settings_v2', checkins: 'checkins_v2', journal: 'journal_v1' };
 const DEFAULT_SETTINGS = {
   onboarded: false,
-  whatsNew110Seen: false, // 28 Dec (Maria): 1.1.0 'New in Mousse' pop-up shown once to people who already used the app
+  whatsNew110Seen: false, // 28 Dec (Maria): 1.1.0 'New in Mousse' pop-up (journal, set times); no longer shown since 2 Jan 2027
+  whatsNewInfoSeen: false, // 2 Jan 2027 (Maria): 'New in Mousse' pop-up for the "i" (Why it works), shown once to people who already used the app
   homeHintSeen: false, // 7 Dec: the spotlight on the main bubble shows once, on the first Home after onboarding
   notificationsOn: true,
   reminder: null, // one-off reminder (S9a): { id, at }
@@ -2698,7 +2699,7 @@ export default function App() {
   // End of onboarding → Home (S1). Called by S0b Continue, or by S0a when notifications are not
   // allowed (2 Dec evening: S0b is skipped then; the frequency stays at every 3 hours, changeable in Settings).
   const finishOnboarding = async (extra = {}) => {
-    await updateAndReplan({ ...extra, onboarded: true, whatsNew110Seen: true }); // 28 Dec: new users never see the 1.1.0 pop-up
+    await updateAndReplan({ ...extra, onboarded: true, whatsNew110Seen: true, whatsNewInfoSeen: true }); // new users never see the 'New in Mousse' pop-ups (onboarding tells them about the "i")
     t('onboarding_done', {
       frequency_hours: settingsRef.current.frequencyHours,
       reminder_mode: settingsRef.current.reminderMode,
@@ -3578,11 +3579,11 @@ export default function App() {
       {screen === 'technique' && infoOpen && session.technique && (TECHNIQUE_INFO[session.group] || {})[session.technique.name] ? (
         <PracticeInfo text={TECHNIQUE_INFO[session.group][session.technique.name]} onClose={() => setInfoOpen(false)} />
       ) : null}
-      {screen === 'home' && splashGone && settings.onboarded && settings.homeHintSeen && !settings.whatsNew110Seen ? (
+      {screen === 'home' && splashGone && settings.onboarded && settings.homeHintSeen && !settings.whatsNewInfoSeen ? (
         <WhatsNew
           onClose={() => {
-            t('whats_new', { action: 'closed' });
-            updateSettings({ whatsNew110Seen: true });
+            t('whats_new', { action: 'closed', version: 'why_it_works' });
+            updateSettings({ whatsNewInfoSeen: true, whatsNew110Seen: true });
           }}
         />
       ) : null}
